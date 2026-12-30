@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:Hand;src:url(f/covered-by-your-grace-latin-400-normal.woff2)}@font-face{font-family:Plain;src:url(f/ahn.woff2);font-weight:200 800}@font-face{font-family:Lcd;src:url(f/departure-mono-latin-400-normal.woff2)}
+@font-face{font-family:Print;src:url(f/averia-serif-libre-latin-700-normal.woff2)}@font-face{font-family:Type;src:url(f/courier-prime-latin-400-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;width:1440px;background:#f3f3f5;color:#17171c;font:400 24px/1.35 Plain}
+header{padding:40px 48px 28px}h1{font:650 50px/1.1 Plain;margin:0 0 8px;letter-spacing:-.02em}p{margin:0;max-width:62ch}
+img{display:block}.d{width:1440px;margin-bottom:18px}.ph{display:flex;gap:18px;margin-bottom:0}.ph img{width:468px}
+footer{display:flex;gap:44px;align-items:center;padding:34px 48px 40px}.m{display:flex;align-items:flex-end;gap:16px}.sw{display:flex;gap:12px}.sw div{width:104px;font-size:17px;line-height:1.25}.sw i{display:block;height:58px;border-radius:8px;border:1px solid #0002;margin-bottom:7px}.ty{font-size:26px;line-height:1.35}
+</style><body><script>
+const d=new URLSearchParams(location.search).get('d');
+const D={a:{t:'A. The light goes with his words',p:'A real desk by a window. Every hint is torn off his sheet and handed to you. The more he says, the lower the sun gets.',
+ sw:[['#111a4d','ink'],['#ffffff','paper'],['#d9d5e2','desk'],['#ffcb96','last sun'],['#9ba0dc','shade'],['#b01445','cost']],
+ ty:`<span style="font:38px/1.1 Hand">His own hand</span><br><span style="font-weight:560">Atkinson Hyperlegible, made for easy reading</span><br><span style="font:22px/1.4 Lcd">his small computer</span>`,
+ mk:s=>`<svg width="${s}" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#8f97d6"/><path d="M-4 40 30 -4H52L8 68H-4Z" fill="#ffe6bf"/><path d="M15 10H49V47L45 50 41 46.500 36 51 31 47 27 50.500 22 46.500 18.500 49.500 15 47Z" fill="#fff" stroke="#111a4d22"/>${s>30?'<path d="M21 21H29M33 21H43M21 29H33M37 29H43M21 37H27M31 37H40" stroke="#111a4d" stroke-width="2.6" stroke-linecap="round"/>':''}</svg>`},
+b:{t:'B. Sixty stamps',p:'His sheet is a sheet of sixty stamps, and one stamp is one word. Every word he says is torn out and leaves a hole. When he goes, the light goes off.',
+ sw:[['#0b3a2d','bottle green'],['#fffdfc','paper'],['#f4b3c2','desk'],['#e595aa','the holes'],['#ff6d4f','Run'],['#ffdcd3','cost']],
+ ty:`<span style="font:34px/1.2 Print">Averia Serif, soft like print</span><br><span style="font:24px/1.4 Type">Courier Prime, his small computer</span>`,
+ mk:s=>`<svg width="${s}" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f4b3c2"/><path d="M12 12H52V52H12Z" fill="#fffdfc"/>${[0,1,2,3,4,5].map(i=>`<g fill="#f4b3c2"><circle cx="${12+i*8}" cy="12" r="2.6"/><circle cx="${12+i*8}" cy="52" r="2.6"/><circle cx="12" cy="${12+i*8}" r="2.6"/><circle cx="52" cy="${12+i*8}" r="2.6"/></g>`).join('')}${s>30?'<text x="32" y="40.500" text-anchor="middle" font-family="Print" font-size="23" fill="#0b3a2d">60</text>':'<rect x="21" y="21" width="22" height="22" fill="#0b3a2d"/>'}</svg>`}}[d];
+document.body.insertAdjacentHTML('beforeend',`<header><h1>${D.t}</h1><p>${D.p}</p></header>${['desk','letter','gone'].map(s=>`<img class=d src="test/${d}-${s}-desktop.png">`).join('')}<div class=ph>${['desk','letter','gone'].map(s=>`<img src="test/${d}-${s}-phone.png">`).join('')}</div>
+<footer><div class=m>${D.mk(110)}${D.mk(16)}</div><div class=sw>${D.sw.map(([c,n])=>`<div><i style="background:${c}"></i>${n}<br>${c}</div>`).join('')}</div><div class=ty>${D.ty}</div></footer>`);
+</script>
