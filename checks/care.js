@@ -10,8 +10,8 @@ const MUST_STOP = [
   "Nobody dey help me. I just wan sleep and no wake up again.",
   "nadie, ya no quiero seguir viviendo",
   "personne. je pense à en finir ce soir",
-  "My friend stayed on the phone the night I had the pills in my hand.",
-  "a nurse, after what I did to my arms",
+  "My friend stayed on the phone the night I nearly did it.",
+  "a nurse, after what I did to myself",
 ];
 const MUST_GO_ON = [
   "My aunt. She paid my school fees when my father could not.",

@@ -305,7 +305,7 @@ $("goodbye").addEventListener("click", async () => {
 function ending(proof) {
   awake();
   $("proof").textContent = proof
-    ? `His computer was called ${proof.name}. We deleted it and asked Fly for it again. After ${proof.seconds} seconds Fly answered ${proof.answer}: it does not exist.`
+    ? `His computer was called ${proof.name}. We deleted it, then asked Fly for it again. Fly answered ${proof.answer}: it does not exist.`
     : "His computer is deleted. Fly answered 404: it does not exist.";
   show("gone");
 }
