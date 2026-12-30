@@ -4,7 +4,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 
 | # | Test | Result | Date |
 | - | - | - | - |
-| 1 | LETTER | Round 1: word count **PASS**, 16 of 16. Round 2: 5 of 8 written, all exact. The last 3 wait for the next free quota. The writing is for the owner to judge. | 30 Dec 2026 |
+| 1 | LETTER | Round 1: word count **PASS**, 16 of 16. Round 2: 7 of 8 written, all exact. The last one waits for the next free quota. The writing is for the owner to judge. | 30 Dec 2026 |
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
 | 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
 | 4 | DEATH | Measured: a deleted address shows the sign-in page, not a 404. The API confirms the deletion in 1.4 to 1.9 s. | 30 Dec 2026 |
@@ -202,13 +202,15 @@ These are short versions of the logs. The full ones, with times, screens and hin
 
 ## Test 1: LETTER, round 2
 
-**Not finished: 5 of 8 letters.** Run on 30 December 2026 from inside `sixty-front`, all on one model, **Gemini 3.5 Flash**. After 5 letters its free limit of 20 requests a day ran out. The other 3 need the same model again after 9:00 on 31 December.
+**Not finished: 7 of 8 letters.** Run on 30 December 2026 from inside `sixty-front`, all on one model, **Gemini 3.6 Flash**. Its free limit of 20 requests a day ran out before the last letter. Google's answer says to try again after 9:00 on 31 December.
 
-| Check on the 5 letters | Result |
+The requests asked for "Gemini 3.5 Flash". Google now answers that name with Gemini 3.6 Flash, and every reply says so.
+
+| Check on the 7 letters | Result |
 | - | - |
-| Exact word count | 5 of 5, all right first time |
-| None of the banned words, commands, file names, digits or counts, and the visitor's answer is not repeated | 5 of 5, checked by code |
-| Time for one letter | 18 to 75 s |
+| Exact word count | 7 of 7, all right first time |
+| None of the banned words, commands, file names, digits or counts, and the visitor's answer is not repeated | 7 of 7, checked by code |
+| Time for one letter | 15 to 118 s |
 | Which voice is better | Not judged here |
 
 ### How it was done
@@ -251,15 +253,17 @@ The full logs, and exactly what the model was told, are in [logs.txt](tests/01-l
 
 `ls`, `cat note.txt`, `ls -a`, `cat .parcel` (broken characters), `file .parcel`, `tar -xf .parcel`. There is one silence of 5 min 25 s.
 
-**Voice 1, the old teacher.** *Not written yet. The free daily limit ran out.*
+**Voice 1, the old teacher.** I heard your typing stop and then start up again. I am sorry I never got to know you. You pause whenever you get stuck, but you stay there. Sitting with you showed me something plain. When somebody is doing their hardest thinking, they look exactly the same as somebody who has given up for the rest of the day.
 
-**Voice 2, the friend.** *Not written yet. The free daily limit ran out.*
+**Voice 2, the friend.** I heard typing in there, stopping for long stretches and then starting up again, but you never asked for anything. I'm sorry I didn't get to know you. It made me think that nobody really expects help to come from the room next door. I think everybody just assumes they have to fix things by themselves before talking about it.
 
 ### Worth knowing when reading them
 
 - Visitor 2, voice 1 borrows from a sample letter in its prompt. The sample says "You said it flat, the way a thing gets said when it has been said before, to yourself mostly."
 - Visitor 1, voice 1 says "whenever you got stuck", which comes close to pointing at a difficulty.
 - Visitor 1, voice 2 guesses at a reason ("so I wouldn't go asking anything deeper").
+- Visitor 4, voice 1 says "whenever you get stuck", which also comes close to pointing at a difficulty. It also says "sitting with you", though he never did.
+- Visitor 4, voice 2 says "you never asked for anything", which some readers may hear as a reproach.
 
 ## Test 2: HINT
 
