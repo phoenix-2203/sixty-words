@@ -24,7 +24,9 @@ test("a writer's letter is used only if the count is exact", async () => {
   assert.deepEqual(await letters.write({ left: 30, asked: true }), { text: wordy(30), by: "right" });
 });
 
-test("a writer that never answers does not keep anyone waiting", async () => {
+test("a writer that never answers does not keep anyone waiting", async (t) => {
+  const awake = setInterval(() => {}, 1000); // the server's open port does this job in real life
+  t.after(() => clearInterval(awake));
   const stuck = writer("stuck", (_, signal) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason))));
   const letter = await new Letters({ writers: [stuck], deadlineMs: 50 }).write({ left: 30, asked: true });
   assert.equal(letter.by, "saved");
