@@ -56,7 +56,8 @@ export class Sheet {
   }
 
   #fly(slot, target) {
-    if (calm()) return void target.removeAttribute("data-waiting");
+    const hidden = !slot.offsetParent; // the visitor has already gone on, for example from the replay to the desk
+    if (calm() || hidden) return void target.removeAttribute("data-waiting");
     const [from, to] = [slot.getBoundingClientRect(), target.getBoundingClientRect()];
     const word = Object.assign(document.createElement("span"), { className: "flying", textContent: target.textContent });
     word.style.left = `${from.left + scrollX}px`;

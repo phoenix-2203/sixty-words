@@ -53,6 +53,7 @@ let quietTimer, stuckTimer, waitTimer;
 const parts = [...document.querySelectorAll("[data-part]")];
 function show(name) {
   for (const part of parts) part.hidden = part.dataset.part !== name;
+  for (const word of document.querySelectorAll(".flying")) word.remove();
   document.body.dataset.part = name;
   scrollTo(0, 0);
   if (name !== "first") parts.find((part) => part.dataset.part === name).querySelector("h2").focus();
