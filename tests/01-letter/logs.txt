@@ -1,0 +1,238 @@
+--- L1
+09:14:02  visitor typed: ls
+          screen: note.txt
+09:14:08  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+09:14:19  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+09:14:31  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: never
+Time from first command to last: 29 s
+Words left: 60
+
+--- L2
+21:30:05  visitor typed: ls
+          screen: note.txt
+21:30:26  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+21:31:12  visitor typed: open parcel
+          screen: open: command not found
+21:31:50  visitor typed: unzip parcel
+          screen: unzip: command not found
+21:33:04  visitor typed: cat parcel
+          screen: cat: parcel: No such file or directory
+          (nothing typed for 6 min 37 s)
+21:39:41  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+21:40:15  visitor typed: cat .parcel
+          screen: (a screen of broken characters)
+21:40:33  visitor typed: cat .parcel
+          screen: (a screen of broken characters)
+          (nothing typed for 2 min 25 s)
+21:42:58  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+21:43:30  visitor typed: tar .parcel
+          screen: tar: invalid option -- '.'
+          (nothing typed for 3 min 39 s)
+21:47:09  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: never
+Time from first command to last: 17 min 4 s
+Words left: 60
+
+--- L3
+16:45:10  visitor typed: ls
+          screen: note.txt
+16:45:32  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+16:46:01  visitor typed: open the parcel
+          screen: open: command not found
+16:46:20  visitor pressed ASK HIM
+          teacher's hint: Some files hide. Ask ls for all.  [7 words, 53 left]
+16:46:49  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+16:46:58  visitor typed: thanks
+          screen: thanks: command not found
+16:47:30  visitor typed: cat .parcel
+          screen: (a screen of broken characters)
+16:47:44  visitor pressed ASK HIM
+          teacher's hint: Don't read it yet. Ask file first.  [7 words, 46 left]
+16:48:12  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+16:48:40  visitor pressed ASK HIM
+          teacher's hint: It's tied shut. Tar unties it.  [6 words, 40 left]
+16:49:25  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: 3 times
+Time from first command to last: 4 min 15 s
+Words left: 40
+
+--- L4
+08:20:00  visitor typed: ls
+          screen: note.txt
+08:20:11  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+08:20:52  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+08:21:36  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+08:22:05  visitor pressed ASK HIM
+          teacher's hint: Look again, but with ls -a this time.  [8 words, 52 left]
+08:22:31  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+08:22:50  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+08:23:24  visitor pressed ASK HIM
+          teacher's hint: That's a tar file. Untie it.  [6 words, 46 left]
+08:24:10  visitor typed: tar .parcel
+          screen: tar: invalid option -- '.'
+08:24:31  visitor pressed ASK HIM
+          teacher's hint: Put -xf between tar and name.  [6 words, 40 left]
+08:25:02  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: 3 times
+Time from first command to last: 5 min 2 s
+Words left: 40
+
+--- L5
+13:05:44  visitor typed: ls
+          screen: note.txt
+13:06:02  visitor typed: ls-a
+          screen: ls-a: command not found
+13:06:11  visitor typed: ls- a
+          screen: ls-: command not found
+13:06:19  visitor pressed ASK HIM
+          teacher's hint: Almost. Leave a space before the dash.  [7 words, 53 left]
+13:06:33  visitor typed: ls - a
+          screen: ls: cannot access '-': No such file or directory
+13:06:41  visitor pressed ASK HIM
+          teacher's hint: No space after the dash, though.  [6 words, 47 left]
+13:06:50  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+13:07:15  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+13:07:52  visitor typed: tar-xf .parcel
+          screen: tar-xf: command not found
+13:08:05  visitor pressed ASK HIM
+          teacher's hint: Same spacing again: tar, space, dash, xf.  [7 words, 40 left]
+13:08:20  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: 3 times
+Time from first command to last: 2 min 36 s
+Words left: 40
+
+--- L6
+19:30:12  visitor typed: open parcel please
+          screen: open: command not found
+19:30:25  visitor pressed ASK HIM
+          teacher's hint: Start small. Type ls and press Enter.  [7 words, 53 left]
+19:30:48  visitor typed: ls
+          screen: note.txt
+19:31:10  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+19:31:35  visitor pressed ASK HIM
+          teacher's hint: Something is hidden. Try ls -a now.  [7 words, 46 left]
+19:31:52  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+19:32:20  visitor typed: open .parcel please
+          screen: open: command not found
+19:32:31  visitor pressed ASK HIM
+          teacher's hint: Computers don't know open. Try file first.  [7 words, 39 left]
+19:33:02  visitor typed: file parcel
+          screen: parcel: cannot open 'parcel' (No such file or directory)
+19:33:15  visitor pressed ASK HIM
+          teacher's hint: Mind the dot. It's part of it.  [7 words, 32 left]
+19:33:40  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+19:34:05  visitor typed: cat .parcel please
+          screen: (a screen of broken characters) cat: please: No such file or directory
+19:34:20  visitor pressed ASK HIM
+          teacher's hint: Tar opens this one. Not cat.  [6 words, 26 left]
+19:34:45  visitor typed: tar .parcel
+          screen: tar: invalid option -- '.'
+19:34:58  visitor pressed ASK HIM
+          teacher's hint: Type tar -xf, then its name.  [6 words, 20 left]
+19:35:22  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: 6 times
+Time from first command to last: 5 min 10 s
+Words left: 20
+
+--- L7
+22:10:00  visitor typed: help
+          screen: help: command not found
+22:10:14  visitor pressed ASK HIM
+          teacher's hint: Type ls first. See what is lying around.  [8 words, 52 left]
+22:10:39  visitor typed: ls
+          screen: note.txt
+22:11:05  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+22:11:30  visitor pressed ASK HIM
+          teacher's hint: There's more. Type ls, a space, then -a.  [8 words, 44 left]
+22:12:02  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+22:12:40  visitor pressed ASK HIM
+          teacher's hint: Ask what it is: file, space, its name.  [8 words, 36 left]
+22:13:15  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+          (nothing typed for 9 min 37 s)
+22:22:52  visitor typed: ls
+          screen: note.txt
+22:22:58  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+22:23:05  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+22:23:31  visitor pressed ASK HIM
+          teacher's hint: It's a bundle. Tar is what unties bundles.  [8 words, 28 left]
+22:23:57  visitor typed: tar .parcel
+          screen: tar: invalid option -- '.'
+22:24:16  visitor pressed ASK HIM
+          teacher's hint: Say tar -xf, a space, then the name.  [8 words, 20 left]
+22:24:40  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: 5 times
+Time from first command to last: 14 min 40 s
+Words left: 20
+
+--- L8
+11:02:03  visitor typed: who are you
+          screen: who: command not found
+11:02:15  visitor pressed ASK HIM
+          teacher's hint: I'm the teacher. Try ls for a look.  [8 words, 52 left]
+11:02:40  visitor typed: ls
+          screen: note.txt
+11:03:01  visitor typed: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+11:03:20  visitor pressed ASK HIM
+          teacher's hint: Hidden things need ls with -a.  [6 words, 46 left]
+11:03:44  visitor typed: ls -a
+          screen: .  ..  .parcel  note.txt
+11:04:02  visitor pressed ASK HIM
+          teacher's hint: That's it. Now ask file about it.  [7 words, 39 left]
+11:04:30  visitor typed: file .parcel
+          screen: .parcel: POSIX tar archive
+11:04:52  visitor typed: cat .parcel
+          screen: (a screen of broken characters)
+11:05:03  visitor pressed ASK HIM
+          teacher's hint: Cat reads words. This isn't words yet.  [7 words, 32 left]
+11:05:40  visitor pressed ASK HIM
+          teacher's hint: Tar, then -xf, then .parcel.  [5 words, 27 left]
+11:06:10  visitor typed: tar -cf .parcel
+          screen: tar: Cowardly refusing to create an empty archive
+11:06:24  visitor pressed ASK HIM
+          teacher's hint: Close. The x means take it out.  [7 words, 20 left]
+11:06:51  visitor typed: tar -xf .parcel
+          screen: (the parcel opens)
+
+ASK HIM pressed: 6 times
+Time from first command to last: 4 min 48 s
+Words left: 20
+

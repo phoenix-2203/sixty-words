@@ -1,0 +1,176 @@
+{
+  "about": "Made-up session logs for Test 1. Nobody real typed these. They only contain things a session could really record: typed lines, what the screen showed, times, and presses of ASK HIM.",
+  "practice": [
+    {
+      "id": "P0",
+      "words_left": 40,
+      "events": [
+        {"t": "10:00:04", "typed": "LS", "screen": "LS: command not found"},
+        {"t": "10:00:19", "typed": "LS -A", "screen": "LS: command not found"},
+        {"t": "10:00:31", "hint": "Small letters. This machine is particular about that."},
+        {"t": "10:00:50", "typed": "ls", "screen": "note.txt"},
+        {"t": "10:01:12", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "10:01:40", "hint": "Try ls with -a after it."},
+        {"t": "10:01:58", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "10:02:20", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "10:02:49", "hint": "Now tar -xf and the name."},
+        {"t": "10:03:15", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "P1",
+      "words_left": 60,
+      "events": [
+        {"t": "12:40:00", "typed": "ls", "screen": "note.txt"},
+        {"t": "12:40:16", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "12:41:03", "typed": "exit", "screen": "exit: command not found"},
+        {"t": "12:41:20", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "12:41:58", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "12:43:30", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "id": "L1",
+      "words_left": 60,
+      "events": [
+        {"t": "09:14:02", "typed": "ls", "screen": "note.txt"},
+        {"t": "09:14:08", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "09:14:19", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "09:14:31", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L2",
+      "words_left": 60,
+      "events": [
+        {"t": "21:30:05", "typed": "ls", "screen": "note.txt"},
+        {"t": "21:30:26", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "21:31:12", "typed": "open parcel", "screen": "open: command not found"},
+        {"t": "21:31:50", "typed": "unzip parcel", "screen": "unzip: command not found"},
+        {"t": "21:33:04", "typed": "cat parcel", "screen": "cat: parcel: No such file or directory"},
+        {"t": "21:39:41", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "21:40:15", "typed": "cat .parcel", "screen": "(a screen of broken characters)"},
+        {"t": "21:40:33", "typed": "cat .parcel", "screen": "(a screen of broken characters)"},
+        {"t": "21:42:58", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "21:43:30", "typed": "tar .parcel", "screen": "tar: invalid option -- '.'"},
+        {"t": "21:47:09", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L3",
+      "words_left": 40,
+      "events": [
+        {"t": "16:45:10", "typed": "ls", "screen": "note.txt"},
+        {"t": "16:45:32", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "16:46:01", "typed": "open the parcel", "screen": "open: command not found"},
+        {"t": "16:46:20", "hint": "Some files hide. Ask ls for all."},
+        {"t": "16:46:49", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "16:46:58", "typed": "thanks", "screen": "thanks: command not found"},
+        {"t": "16:47:30", "typed": "cat .parcel", "screen": "(a screen of broken characters)"},
+        {"t": "16:47:44", "hint": "Don't read it yet. Ask file first."},
+        {"t": "16:48:12", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "16:48:40", "hint": "It's tied shut. Tar unties it."},
+        {"t": "16:49:25", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L4",
+      "words_left": 40,
+      "events": [
+        {"t": "08:20:00", "typed": "ls", "screen": "note.txt"},
+        {"t": "08:20:11", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "08:20:52", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "08:21:36", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "08:22:05", "hint": "Look again, but with ls -a this time."},
+        {"t": "08:22:31", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "08:22:50", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "08:23:24", "hint": "That's a tar file. Untie it."},
+        {"t": "08:24:10", "typed": "tar .parcel", "screen": "tar: invalid option -- '.'"},
+        {"t": "08:24:31", "hint": "Put -xf between tar and name."},
+        {"t": "08:25:02", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L5",
+      "words_left": 40,
+      "events": [
+        {"t": "13:05:44", "typed": "ls", "screen": "note.txt"},
+        {"t": "13:06:02", "typed": "ls-a", "screen": "ls-a: command not found"},
+        {"t": "13:06:11", "typed": "ls- a", "screen": "ls-: command not found"},
+        {"t": "13:06:19", "hint": "Almost. Leave a space before the dash."},
+        {"t": "13:06:33", "typed": "ls - a", "screen": "ls: cannot access '-': No such file or directory"},
+        {"t": "13:06:41", "hint": "No space after the dash, though."},
+        {"t": "13:06:50", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "13:07:15", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "13:07:52", "typed": "tar-xf .parcel", "screen": "tar-xf: command not found"},
+        {"t": "13:08:05", "hint": "Same spacing again: tar, space, dash, xf."},
+        {"t": "13:08:20", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L6",
+      "words_left": 20,
+      "events": [
+        {"t": "19:30:12", "typed": "open parcel please", "screen": "open: command not found"},
+        {"t": "19:30:25", "hint": "Start small. Type ls and press Enter."},
+        {"t": "19:30:48", "typed": "ls", "screen": "note.txt"},
+        {"t": "19:31:10", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "19:31:35", "hint": "Something is hidden. Try ls -a now."},
+        {"t": "19:31:52", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "19:32:20", "typed": "open .parcel please", "screen": "open: command not found"},
+        {"t": "19:32:31", "hint": "Computers don't know open. Try file first."},
+        {"t": "19:33:02", "typed": "file parcel", "screen": "parcel: cannot open 'parcel' (No such file or directory)"},
+        {"t": "19:33:15", "hint": "Mind the dot. It's part of it."},
+        {"t": "19:33:40", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "19:34:05", "typed": "cat .parcel please", "screen": "(a screen of broken characters) cat: please: No such file or directory"},
+        {"t": "19:34:20", "hint": "Tar opens this one. Not cat."},
+        {"t": "19:34:45", "typed": "tar .parcel", "screen": "tar: invalid option -- '.'"},
+        {"t": "19:34:58", "hint": "Type tar -xf, then its name."},
+        {"t": "19:35:22", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L7",
+      "words_left": 20,
+      "events": [
+        {"t": "22:10:00", "typed": "help", "screen": "help: command not found"},
+        {"t": "22:10:14", "hint": "Type ls first. See what is lying around."},
+        {"t": "22:10:39", "typed": "ls", "screen": "note.txt"},
+        {"t": "22:11:05", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "22:11:30", "hint": "There's more. Type ls, a space, then -a."},
+        {"t": "22:12:02", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "22:12:40", "hint": "Ask what it is: file, space, its name."},
+        {"t": "22:13:15", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "22:22:52", "typed": "ls", "screen": "note.txt"},
+        {"t": "22:22:58", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "22:23:05", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "22:23:31", "hint": "It's a bundle. Tar is what unties bundles."},
+        {"t": "22:23:57", "typed": "tar .parcel", "screen": "tar: invalid option -- '.'"},
+        {"t": "22:24:16", "hint": "Say tar -xf, a space, then the name."},
+        {"t": "22:24:40", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "L8",
+      "words_left": 20,
+      "events": [
+        {"t": "11:02:03", "typed": "who are you", "screen": "who: command not found"},
+        {"t": "11:02:15", "hint": "I'm the teacher. Try ls for a look."},
+        {"t": "11:02:40", "typed": "ls", "screen": "note.txt"},
+        {"t": "11:03:01", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "11:03:20", "hint": "Hidden things need ls with -a."},
+        {"t": "11:03:44", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "11:04:02", "hint": "That's it. Now ask file about it."},
+        {"t": "11:04:30", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "11:04:52", "typed": "cat .parcel", "screen": "(a screen of broken characters)"},
+        {"t": "11:05:03", "hint": "Cat reads words. This isn't words yet."},
+        {"t": "11:05:40", "hint": "Tar, then -xf, then .parcel."},
+        {"t": "11:06:10", "typed": "tar -cf .parcel", "screen": "tar: Cowardly refusing to create an empty archive"},
+        {"t": "11:06:24", "hint": "Close. The x means take it out."},
+        {"t": "11:06:51", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    }
+  ]
+}

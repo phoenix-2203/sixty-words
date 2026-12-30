@@ -1,0 +1,357 @@
+{
+ "started": "2026-12-30 10:05:25 UTC",
+ "model": "see each try: 5 letters gemini-helium, 11 letters gemini-4-hydrogen",
+ "thinking": "low",
+ "results": [
+  {
+   "prompt": "A",
+   "log": "L1",
+   "target": 60,
+   "passed": true,
+   "retries": 0,
+   "letter": "Quiet folks are often the quickest, and they leave a room before the tea cools. You typed ls, then ls -a six seconds later, skipping note.txt to check .parcel with file and open it with tar -xf. You did it all in twenty nine seconds and never asked me for help. I never got to know you. I am finished.",
+   "tries": [
+    {
+     "seconds": 47.16,
+     "input_tokens": 744,
+     "output_tokens": 74,
+     "thinking_tokens": 1627,
+     "finish": "STOP",
+     "model": "gemini-helium",
+     "service_problems": [],
+     "words": 60,
+     "text": "Quiet folks are often the quickest, and they leave a room before the tea cools. You typed ls, then ls -a six seconds later, skipping note.txt to check .parcel with file and open it with tar -xf. You did it all in twenty nine seconds and never asked me for help. I never got to know you. I am finished."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L2",
+   "target": 60,
+   "passed": true,
+   "retries": 0,
+   "letter": "A person who tries the same broken command twice is just making sure their eyes were not lying. You never asked me for help, so I never got to know you. I saw you type cat .parcel twice, wait a little over two minutes, and then type file .parcel to see what it was. My time here is finished now.",
+   "tries": [
+    {
+     "seconds": 52.56,
+     "input_tokens": 979,
+     "output_tokens": 70,
+     "thinking_tokens": 2315,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 60,
+     "text": "A person who tries the same broken command twice is just making sure their eyes were not lying. You never asked me for help, so I never got to know you. I saw you type cat .parcel twice, wait a little over two minutes, and then type file .parcel to see what it was. My time here is finished now."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L3",
+   "target": 40,
+   "passed": true,
+   "retries": 0,
+   "letter": "Folks are gentler with small things than they think they are. After you found the hidden parcel, you typed thanks, and the screen told you command not found. I am very tired now, and my work here is all done.",
+   "tries": [
+    {
+     "seconds": 36.66,
+     "input_tokens": 953,
+     "output_tokens": 47,
+     "thinking_tokens": 1407,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 40,
+     "text": "Folks are gentler with small things than they think they are. After you found the hidden parcel, you typed thanks, and the screen told you command not found. I am very tired now, and my work here is all done."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L4",
+   "target": 40,
+   "passed": true,
+   "retries": 0,
+   "letter": "Nobody ever knows what to do at first, even when they look like they do. You typed cat note.txt three times before you asked me. Then you checked .parcel yourself, and asked again when you got stuck. I am finished.",
+   "tries": [
+    {
+     "seconds": 71.62,
+     "input_tokens": 970,
+     "output_tokens": 50,
+     "thinking_tokens": 2085,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 40,
+     "text": "Nobody ever knows what to do at first, even when they look like they do. You typed cat note.txt three times before you asked me. Then you checked .parcel yourself, and asked again when you got stuck. I am finished."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L5",
+   "target": 40,
+   "passed": true,
+   "retries": 1,
+   "letter": "Folks get stuck on the small spaces more often than the big things. You typed ls-a, then ls- a, then ls - a, and asked me twice before ls -a worked, and again for tar -xf .parcel. I am done now.",
+   "tries": [
+    {
+     "seconds": 47.17,
+     "input_tokens": 953,
+     "output_tokens": 55,
+     "thinking_tokens": 2419,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 39,
+     "text": "Folks get stuck on the small spaces more often than the big things. You typed ls-a, then ls- a, then ls - a, and asked me twice before ls -a worked, and again for tar -xf .parcel. I am done."
+    },
+    {
+     "seconds": 18.46,
+     "input_tokens": 3474,
+     "output_tokens": 56,
+     "thinking_tokens": 133,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 40,
+     "text": "Folks get stuck on the small spaces more often than the big things. You typed ls-a, then ls- a, then ls - a, and asked me twice before ls -a worked, and again for tar -xf .parcel. I am done now."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L6",
+   "target": 20,
+   "passed": true,
+   "retries": 0,
+   "letter": "We keep our manners even when we are alone with a screen. You typed please to the computer three times.",
+   "tries": [
+    {
+     "seconds": 18.55,
+     "input_tokens": 1145,
+     "output_tokens": 23,
+     "thinking_tokens": 1045,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [
+      "502"
+     ],
+     "words": 20,
+     "text": "We keep our manners even when we are alone with a screen. You typed please to the computer three times."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L7",
+   "target": 20,
+   "passed": true,
+   "retries": 0,
+   "letter": "Looking at the same thing twice is how we learn. You paused nine minutes, then typed all three commands again.",
+   "tries": [
+    {
+     "seconds": 74.96,
+     "input_tokens": 1112,
+     "output_tokens": 24,
+     "thinking_tokens": 1125,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 20,
+     "text": "Looking at the same thing twice is how we learn. You paused nine minutes, then typed all three commands again."
+    }
+   ]
+  },
+  {
+   "prompt": "A",
+   "log": "L8",
+   "target": 20,
+   "passed": true,
+   "retries": 0,
+   "letter": "The first thing anyone asks a new room is who lives there. You typed who are you before anything else.",
+   "tries": [
+    {
+     "seconds": 46.52,
+     "input_tokens": 1086,
+     "output_tokens": 23,
+     "thinking_tokens": 1046,
+     "finish": "STOP",
+     "model": "gemini-helium",
+     "service_problems": [],
+     "words": 20,
+     "text": "The first thing anyone asks a new room is who lives there. You typed who are you before anything else."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L1",
+   "target": 60,
+   "passed": true,
+   "retries": 0,
+   "letter": "You saw note.txt, skipped it, typed ls -a to find .parcel, checked it with file .parcel, and opened it in 29 seconds. You never pressed the button to ask me, so I do not know you. Most things that look lost are sitting out of plain sight, waiting for someone who checks what is behind the first thing they see.",
+   "tries": [
+    {
+     "seconds": 38.33,
+     "input_tokens": 869,
+     "output_tokens": 77,
+     "thinking_tokens": 1181,
+     "finish": "STOP",
+     "model": "gemini-helium",
+     "service_problems": [],
+     "words": 60,
+     "text": "You saw note.txt, skipped it, typed ls -a to find .parcel, checked it with file .parcel, and opened it in 29 seconds. You never pressed the button to ask me, so I do not know you. Most things that look lost are sitting out of plain sight, waiting for someone who checks what is behind the first thing they see."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L2",
+   "target": 60,
+   "passed": true,
+   "retries": 0,
+   "letter": "You stopped for six minutes before typing ls -a, then waited twice more before file and tar -xf. You never pressed the button to ask me, so we stayed strangers. Going slow feels like losing time when you are stuck. Sitting still with a problem is how you stop guessing and start seeing what is actually in front of you.",
+   "tries": [
+    {
+     "seconds": 17.52,
+     "input_tokens": 1104,
+     "output_tokens": 69,
+     "thinking_tokens": 2322,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 60,
+     "text": "You stopped for six minutes before typing ls -a, then waited twice more before file and tar -xf. You never pressed the button to ask me, so we stayed strangers. Going slow feels like losing time when you are stuck. Sitting still with a problem is how you stop guessing and start seeing what is actually in front of you."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L3",
+   "target": 40,
+   "passed": true,
+   "retries": 0,
+   "letter": "You typed thanks right after ls -a worked, even though the machine could not understand it. When people are used to being helped, they say thank you before they even check if anyone is in the room to hear it.",
+   "tries": [
+    {
+     "seconds": 15.94,
+     "input_tokens": 1069,
+     "output_tokens": 46,
+     "thinking_tokens": 1313,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 40,
+     "text": "You typed thanks right after ls -a worked, even though the machine could not understand it. When people are used to being helped, they say thank you before they even check if anyone is in the room to hear it."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L4",
+   "target": 40,
+   "passed": true,
+   "retries": 0,
+   "letter": "You typed cat note.txt three times over a minute and a half before you asked me. People often read the same words again, hoping they will say more the third time. Usually they do not. You have to look elsewhere.",
+   "tries": [
+    {
+     "seconds": 5.01,
+     "input_tokens": 1086,
+     "output_tokens": 48,
+     "thinking_tokens": 1310,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 40,
+     "text": "You typed cat note.txt three times over a minute and a half before you asked me. People often read the same words again, hoping they will say more the third time. Usually they do not. You have to look elsewhere."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L5",
+   "target": 40,
+   "passed": true,
+   "retries": 0,
+   "letter": "You knew both commands, you just forgot the space before the dash, on ls-a and again on tar-xf. Fixing something once does not make it stick. You usually have to trip over the same tiny thing twice before it stays.",
+   "tries": [
+    {
+     "seconds": 69.42,
+     "input_tokens": 1069,
+     "output_tokens": 50,
+     "thinking_tokens": 956,
+     "finish": "STOP",
+     "model": "gemini-helium",
+     "service_problems": [],
+     "words": 40,
+     "text": "You knew both commands, you just forgot the space before the dash, on ls-a and again on tar-xf. Fixing something once does not make it stick. You usually have to trip over the same tiny thing twice before it stays."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L6",
+   "target": 20,
+   "passed": true,
+   "retries": 0,
+   "letter": "You typed please three times, to a machine that cannot hear it. Good manners take nothing out of you anyway.",
+   "tries": [
+    {
+     "seconds": 71.5,
+     "input_tokens": 1261,
+     "output_tokens": 24,
+     "thinking_tokens": 456,
+     "finish": "STOP",
+     "model": "gemini-helium",
+     "service_problems": [],
+     "words": 20,
+     "text": "You typed please three times, to a machine that cannot hear it. Good manners take nothing out of you anyway."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L7",
+   "target": 20,
+   "passed": true,
+   "retries": 0,
+   "letter": "You stopped for nine minutes, then typed the same three commands again. People retrace their steps to find their place.",
+   "tries": [
+    {
+     "seconds": 10.47,
+     "input_tokens": 1228,
+     "output_tokens": 25,
+     "thinking_tokens": 824,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 20,
+     "text": "You stopped for nine minutes, then typed the same three commands again. People retrace their steps to find their place."
+    }
+   ]
+  },
+  {
+   "prompt": "B",
+   "log": "L8",
+   "target": 20,
+   "passed": true,
+   "retries": 0,
+   "letter": "You started by typing who are you. Most folks want to know who is helping them before they even begin.",
+   "tries": [
+    {
+     "seconds": 10.75,
+     "input_tokens": 1202,
+     "output_tokens": 23,
+     "thinking_tokens": 1039,
+     "finish": "STOP",
+     "model": "gemini-4-hydrogen",
+     "service_problems": [],
+     "words": 20,
+     "text": "You started by typing who are you. Most folks want to know who is helping them before they even begin."
+    }
+   ]
+  }
+ ],
+ "finished": "2026-12-30 10:25:50 UTC"
+}

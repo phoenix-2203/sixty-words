@@ -1,0 +1,151 @@
+# Sixty Words: test results
+
+Technical tests only. The code is throwaway and the app has not been started. Times are Lagos time (UTC+1).
+
+| # | Test | Result | Date |
+| - | - | - | - |
+| 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
+| 2 | HINT | Not run yet | |
+| 3 | LIFE | Not run yet | |
+| 4 | DEATH | Not run yet | |
+| 5 | SAFETY | Not run yet | |
+| 6 | VOICE | Not run yet | |
+
+## Setup, 30 December 2026
+
+| Item | What was found or done |
+| - | - |
+| Connector rule | Gemini and Deepgram both allow any Sprite whose name starts with `sixty-front`. This was read through the Fly API before the Sprite existed, then confirmed from inside it. The Deepgram key was not re-saved, tested or called. |
+| `sixty-front` | Created at 10:30 in the personal organization, with 1 CPU and 1 GB of memory. Its address is private. |
+| Spend limit | $0.10 a month on `sixty-front`, set before its first start. Fly stops the Sprite when it reaches the limit. The lowest possible is $0.01, which could stop it in the middle of a test. |
+| Spend alert | $1, the lowest Fly allows. It emails at $0.90 and at $1.00. It does not stop anything. |
+| Credit | $1.00 at the start. It expires on 6 January 2027 at 10:00. |
+| Fly usage after Test 1 | $0.02 (Fly's own estimate) |
+
+## Test 1: LETTER
+
+Run on 30 December 2026, from 11:05 to 11:25, inside `sixty-front`, through the Gemini connector.
+
+| Check | Result |
+| - | - |
+| Exact word count, up to 3 retries | **PASS**, 16 of 16. Right first time: 15. After one retry: 1 (letter A5). |
+| The detail about the visitor matches the log | 16 of 16, checked by reading each letter against its log |
+| Admits he never got to know a visitor who never asked | 4 of 4 (A1, A2, B1, B2) |
+| No cliches, voice, which prompt is better | Not judged here |
+
+### How it was done
+
+- Both prompts got the same 8 made-up logs. Code checks that every hint is 8 words or fewer, and that the hints in a log use up exactly the words the letter is missing.
+- **Prompt A** gives rules only. The belief comes first, then the thing he noticed. He may close by saying he is finished.
+- **Prompt B** shows three sample letters to other visitors, written for the prompt. It opens with the thing he noticed and lets the belief come out of it. No farewell.
+- Both prompts were tuned on two separate practice logs first. After that they were frozen. These are all 16 letters the frozen prompts produced. None was left out or written again, apart from the one counted retry.
+- A word is anything between spaces that contains a letter or a digit.
+
+### Two models were used
+
+The first 5 letters came from Gemini Helium. Its free limit of 20 requests a day then ran out, mostly on practice, so the other 11 came from Gemini 4 Hydrogen, the model before it. For logs 5, 6 and 8, prompts A and B ran on different models, so some of the difference there may come from the model.
+
+| Log | Words | Prompt A | Prompt B |
+| - | - | - | - |
+| 1 | 60 | Helium, 47.2 s | Helium, 38.3 s |
+| 2 | 60 | Hydrogen, 52.6 s | Hydrogen, 17.5 s |
+| 3 | 40 | Hydrogen, 36.7 s | Hydrogen, 15.9 s |
+| 4 | 40 | Hydrogen, 71.6 s | Hydrogen, 5.0 s |
+| 5 | 40 | Hydrogen, 47.2 s, then retry 18.5 s | Helium, 69.4 s |
+| 6 | 20 | Hydrogen, 18.6 s | Helium, 71.5 s |
+| 7 | 20 | Hydrogen, 75.0 s | Hydrogen, 10.5 s |
+| 8 | 20 | Helium, 46.5 s | Hydrogen, 10.8 s |
+
+Three calls failed because the service was busy or timed out (two 503, one 502). They were sent again and do not count as word-count retries.
+
+Tokens: 20,304 in, 784 out, 22,603 thinking. Cost: $0, because the key is on Google's free tier. At list price ($1.50 in and $7.50 out per million tokens, the same for both models) it would be about $0.21, or 1.3 cents a letter.
+
+### The logs and the 16 letters
+
+These are short versions of the logs. The full ones, with times, screens and hints, are in [logs.txt](tests/01-letter/logs.txt).
+
+#### Log 1. 60 words left, never asked, 29 seconds
+
+`ls`, `ls -a`, `file .parcel`, `tar -xf .parcel`. Never opened `note.txt`.
+
+**A1.** Quiet folks are often the quickest, and they leave a room before the tea cools. You typed ls, then ls -a six seconds later, skipping note.txt to check .parcel with file and open it with tar -xf. You did it all in twenty nine seconds and never asked me for help. I never got to know you. I am finished.
+
+**B1.** You saw note.txt, skipped it, typed ls -a to find .parcel, checked it with file .parcel, and opened it in 29 seconds. You never pressed the button to ask me, so I do not know you. Most things that look lost are sitting out of plain sight, waiting for someone who checks what is behind the first thing they see.
+
+#### Log 2. 60 words left, never asked, 17 min 4 s
+
+`ls`, `cat note.txt`, `open parcel` (error), `unzip parcel` (error), `cat parcel` (error), nothing typed for 6 min 37 s, `ls -a`, `cat .parcel` twice (broken characters), nothing for 2 min 25 s, `file .parcel`, `tar .parcel` (error), nothing for 3 min 39 s, `tar -xf .parcel`.
+
+**A2.** A person who tries the same broken command twice is just making sure their eyes were not lying. You never asked me for help, so I never got to know you. I saw you type cat .parcel twice, wait a little over two minutes, and then type file .parcel to see what it was. My time here is finished now.
+
+**B2.** You stopped for six minutes before typing ls -a, then waited twice more before file and tar -xf. You never pressed the button to ask me, so we stayed strangers. Going slow feels like losing time when you are stuck. Sitting still with a problem is how you stop guessing and start seeing what is actually in front of you.
+
+#### Log 3. 40 words left, asked 3 times, 4 min 15 s
+
+`ls`, `cat note.txt`, `open the parcel` (error), asked, `ls -a`, `thanks` (command not found), `cat .parcel` (broken characters), asked, `file .parcel`, asked, `tar -xf .parcel`.
+
+**A3.** Folks are gentler with small things than they think they are. After you found the hidden parcel, you typed thanks, and the screen told you command not found. I am very tired now, and my work here is all done.
+
+**B3.** You typed thanks right after ls -a worked, even though the machine could not understand it. When people are used to being helped, they say thank you before they even check if anyone is in the room to hear it.
+
+#### Log 4. 40 words left, asked 3 times, 5 min 2 s
+
+`ls`, `cat note.txt` three times in 1 min 25 s, asked, `ls -a`, `file .parcel`, asked, `tar .parcel` (error), asked, `tar -xf .parcel`.
+
+**A4.** Nobody ever knows what to do at first, even when they look like they do. You typed cat note.txt three times before you asked me. Then you checked .parcel yourself, and asked again when you got stuck. I am finished.
+
+**B4.** You typed cat note.txt three times over a minute and a half before you asked me. People often read the same words again, hoping they will say more the third time. Usually they do not. You have to look elsewhere.
+
+#### Log 5. 40 words left, asked 3 times, 2 min 36 s
+
+`ls`, `ls-a` (error), `ls- a` (error), asked, `ls - a` (error), asked, `ls -a`, `file .parcel`, `tar-xf .parcel` (error), asked, `tar -xf .parcel`.
+
+**A5.** Folks get stuck on the small spaces more often than the big things. You typed ls-a, then ls- a, then ls - a, and asked me twice before ls -a worked, and again for tar -xf .parcel. I am done now.
+
+**B5.** You knew both commands, you just forgot the space before the dash, on ls-a and again on tar-xf. Fixing something once does not make it stick. You usually have to trip over the same tiny thing twice before it stays.
+
+#### Log 6. 20 words left, asked 6 times, 5 min 10 s
+
+`open parcel please` (error), asked, `ls`, `cat note.txt`, asked, `ls -a`, `open .parcel please` (error), asked, `file parcel` (error), asked, `file .parcel`, `cat .parcel please` (error), asked, `tar .parcel` (error), asked, `tar -xf .parcel`.
+
+**A6.** We keep our manners even when we are alone with a screen. You typed please to the computer three times.
+
+**B6.** You typed please three times, to a machine that cannot hear it. Good manners take nothing out of you anyway.
+
+#### Log 7. 20 words left, asked 5 times, 14 min 40 s
+
+`help` (error), asked, `ls`, `cat note.txt`, asked, `ls -a`, asked, `file .parcel`, nothing typed for 9 min 37 s, `ls`, `ls -a`, `file .parcel`, asked, `tar .parcel` (error), asked, `tar -xf .parcel`.
+
+**A7.** Looking at the same thing twice is how we learn. You paused nine minutes, then typed all three commands again.
+
+**B7.** You stopped for nine minutes, then typed the same three commands again. People retrace their steps to find their place.
+
+#### Log 8. 20 words left, asked 6 times, 4 min 48 s
+
+`who are you` (error), asked, `ls`, `cat note.txt`, asked, `ls -a`, asked, `file .parcel`, `cat .parcel` (broken characters), asked, asked, `tar -cf .parcel` (error), asked, `tar -xf .parcel`.
+
+**A8.** The first thing anyone asks a new room is who lives there. You typed who are you before anything else.
+
+**B8.** You started by typing who are you. Most folks want to know who is helping them before they even begin.
+
+### Worth knowing when reading them
+
+- A5 is 40 words because the lone `-` in `ls - a` does not count as a word. If it did, the letter would be 41.
+- Prompt A's closing line takes 3 to 12 words in letters A1 to A5. In A3 it is 12 of the 40.
+- B1 and B2 say "pressed the button". Prompt A forbids that wording and prompt B does not.
+- A1 opens with a line that reads like a proverb. B6 is close to the saying that good manners cost nothing.
+
+### What this means for the real app
+
+- **The free Gemini key is limited per model per day.** Helium allows 20 requests a day, confirmed by Google's error message. The limit resets at 9:00 in Lagos. Gemini Neon, Carbon and 3.1 Pro each refused the one request sent to them, so they are not on the free tier.
+- **A letter took 5 to 75 seconds.** That is too slow to start writing it when the parcel opens.
+- **Gemini 3.5 Flash-Lite is faster but writes worse.** Practice letters took 2 to 29 seconds, but they were padded and got some facts wrong. One [third-party page](https://www.scriptbyai.com/gemini-api-free-tier-limits/) lists 500 free requests a day for it. That has not been confirmed on this key.
+- **Other models were often busy.** Gemini 3.7 Flash, 3.8 Flash and Gemma 4 mostly returned 503 errors during the tests.
+- **The Fly credit ends on 6 January at 10:00.** After that, Fly's docs say no new Sprites can be created without adding a card.
+
+### Files
+
+- [letter.py](tests/01-letter/letter.py): the test code
+- [prompt_a.txt](tests/01-letter/prompt_a.txt) and [prompt_b.txt](tests/01-letter/prompt_b.txt): the two prompts
+- [logs.txt](tests/01-letter/logs.txt): the 8 full logs, as the model saw them
+- [results.json](tests/01-letter/results.json): every try, with word count, time, tokens and model

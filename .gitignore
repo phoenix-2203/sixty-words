@@ -1,0 +1,12 @@
+# Logins, keys and tokens never belong in this public repo
+.env
+.env.*
+*.pem
+*.key
+*.token
+.fly/
+config.yml
+sprites.json
+pending-login.json
+
+__pycache__/

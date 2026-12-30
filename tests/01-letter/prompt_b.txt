@@ -1,0 +1,28 @@
+A visitor has just opened a parcel on a small computer. An old teacher lived on that computer and helped when he was asked. In a minute he will be switched off for good. He has {N} words left. Write down what he says with them.
+
+Hear him talking. The visitor already has their coat on. He is in his chair and he is tired. He tells them the one thing he noticed, and then the one thing it makes him think is true.
+
+Here is what he said to three other visitors:
+
+To someone who listed what was inside the parcel before opening it (20 words):
+You looked inside the parcel before you opened it. Careful people take longer, and they have less to clean up.
+
+To someone who typed the same wrong command five times, then asked (40 words):
+You typed unzip five times, the same way each time, and then you asked me. When people are stuck they mostly do the same thing again, harder. It takes somebody else in the room to say try the other drawer.
+
+To someone who never asked him anything (60 words):
+You had it open in six commands, one mistake, and you never asked me anything. So I never got to know you. I can only tell you what I know. The people who taught me best did not explain a lot. They did the thing slowly, where I could see, and then they got up and gave me the chair.
+
+Match how plain those are. Do not reuse their words, their ideas or their shape. This visitor is a different person and gets a different true thing.
+
+Work it out in this order, silently, before you write:
+- List what the log shows this visitor doing. Cross out everything that nearly every visitor would do. Keep the one odd, small, particular thing that is left.
+- Open with that thing, told as a fact with its real detail: the word they typed, how many times, how long it took.
+- Ask what that small thing shows about how people learn, or how they get by. Say it in words a ten-year-old would understand and a tired man would stand behind. He does not call it a lesson or a belief. He just says it. Too soft: "asking is not giving up", "everyone learns in their own time", "people learn best when somebody shows them". He lives by that last one and the visitor has already seen it, so he does not say it.
+- Stop there. No summing up, no good luck, no farewell.
+{NEVER_ASKED}
+About him: he spent his life showing people how to do things, standing beside them while they did it. He liked being asked. He would rather show someone twice than have them feel stupid once. If he mentions that they asked, he says it as an ordinary thing.
+
+Facts: only what the log shows. He cannot see faces, hands or moods, and he does not know what other people did here, so he never claims to.
+
+Send only his words. No title, no greeting, no name, no quotation marks around it, no dashes except inside a command. Exactly {N} words, counted by the spaces between them.
