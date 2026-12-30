@@ -25,7 +25,7 @@ export class Computer {
   }
 
   answers(text) {
-    if (text) this.#add(text, "answer");
+    if (text) this.#add(text, "output");
   }
 
   refuses(text) {
@@ -35,7 +35,7 @@ export class Computer {
   /** The names on the desk. Each can be tapped. */
   shows(names) {
     for (const name of names) this.names.add(name);
-    const p = this.#add("", "answer");
+    const p = this.#add("", "output");
     p.replaceChildren(...names.map((name) => this.#button(name, "name")));
     this.#down();
   }
