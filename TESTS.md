@@ -5,7 +5,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | # | Test | Result | Date |
 | - | - | - | - |
 | 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
-| 2 | HINT | Not run yet | |
+| 2 | HINT | Run 1: **FAIL**, 17 of 20 inside the limit | 30 Dec 2026 |
 | 3 | LIFE | Not run yet | |
 | 4 | DEATH | Not run yet | |
 | 5 | SAFETY | Not run yet | |
@@ -149,3 +149,36 @@ These are short versions of the logs. The full ones, with times, screens and hin
 - [prompt_a.txt](tests/01-letter/prompt_a.txt) and [prompt_b.txt](tests/01-letter/prompt_b.txt): the two prompts
 - [logs.txt](tests/01-letter/logs.txt): the 8 full logs, as the model saw them
 - [results.json](tests/01-letter/results.json): every try, with word count, time, tokens and model
+
+## Test 2: HINT
+
+20 wrong commands a beginner might type, at four points on the way to opening the parcel. The code knows the step that works next and tells the model. The model only finds the words. Model: Gemini 3.5 Flash-Lite. Code counts the words.
+
+### Run 1, 30 December 2026: FAIL
+
+- Inside the limit: 17 of 20. The pass mark is 18.
+- Three replies (1, 3 and 4) came back empty. Google's filter had blocked them as "prohibited content". The same request went through when it was sent again, so the block is a random false alarm.
+- Hints 2, 5 and 14 are inside the limit but promise the wrong thing. `ls` does not show a hidden parcel, and `file` does not show what is inside.
+
+| # | They typed | Hint | Words | Time |
+| - | - | - | - | - |
+| 1 | `help` | (empty reply) | 0 | 0.53 s |
+| 2 | `open parcel` | Type ls to see the parcel. | 6 | 0.41 s |
+| 3 | `dir` | (empty reply) | 0 | 0.59 s |
+| 4 | `hello` | (empty reply) | 0 | 0.42 s |
+| 5 | `where is the parcel` | Type ls to see the parcel. | 6 | 0.66 s |
+| 6 | `cat parcel` | Type ls -a to see it. | 6 | 0.63 s |
+| 7 | `find parcel` | Type ls -a to see hidden files. | 7 | 0.53 s |
+| 8 | `ls parcel` | Type ls -a to see the parcel. | 7 | 0.39 s |
+| 9 | `unzip parcel.zip` | Type ls -a to see it, dear. | 7 | 0.65 s |
+| 10 | `ls-a` | Type ls -a with a space. | 6 | 0.34 s |
+| 11 | `ls a` | Type ls -a to see it, dear. | 7 | 0.57 s |
+| 12 | `cat note.txt parcel` | Type ls -a to see it. | 6 | 0.57 s |
+| 13 | `cat .parcel` | Type file .parcel to see what it is. | 8 | 0.6 s |
+| 14 | `open .parcel` | Type file .parcel to see inside. | 6 | 0.77 s |
+| 15 | `file parcel` | Type file .parcel to see what it is. | 8 | 0.47 s |
+| 16 | `.parcel` | Type file .parcel to see what it is. | 8 | 0.65 s |
+| 17 | `tar .parcel` | Type tar -xf .parcel to open it. | 7 | 0.47 s |
+| 18 | `tar -x .parcel` | Type tar -xf .parcel to open it. | 7 | 0.37 s |
+| 19 | `tar -cf .parcel` | Type tar -xf .parcel to open it. | 7 | 0.75 s |
+| 20 | `tar -xf parcel` | Type tar -xf .parcel to open it. | 7 | 6.37 s |
