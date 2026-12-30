@@ -52,3 +52,8 @@ test("an error in the middle of a 200 answer is still an error", async () => {
   const { sprites } = answering({ body: '{"type":"exec_status"}\n{"type":"error","error":{"code":"exec_timeout","message":"timed out"}}\n' });
   await assert.rejects(sprites.run("friend-1", ["ls"]), /timed out/);
 });
+
+test("a missing folder is an error, not something the visitor did", async () => {
+  const { sprites } = answering({ body: '{"type":"exec","exit_status":1,"stdout":"","stderr":"\\"session creation failed: No such file or directory (os error 2)\\""}\n' });
+  await assert.rejects(sprites.run("friend-1", ["ls"], { folder: "/gone" }), { status: 502 });
+});

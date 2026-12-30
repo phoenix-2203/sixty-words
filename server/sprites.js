@@ -38,7 +38,10 @@ export class Sprites {
     const events = await this.#call("POST", `/sprites/${name}/exec`, { argv, dir: folder, stream: false, timeout_ms: timeoutMs, max_output_bytes: 20_000 });
     const end = events.map((event) => (event.data && typeof event.data === "object" ? event.data : event)).findLast((event) => "exit_status" in event);
     if (!end) throw new SpritesError(502, "the command did not finish");
-    return { exit: end.exit_status, output: (end.stdout ?? "") + (end.stderr ?? "") };
+    const output = (end.stdout ?? "") + (end.stderr ?? "");
+    // Seen on 30 December 2026: a missing folder comes back as an ordinary failed command with this text.
+    if (end.exit_status !== 0 && /^"?session creation failed/.test(output)) throw new SpritesError(502, output);
+    return { exit: end.exit_status, output };
   }
 
   async remove(name) {
