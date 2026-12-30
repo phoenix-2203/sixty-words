@@ -75,6 +75,11 @@ export class Desks {
     return this.#seat(id).play.view;
   }
 
+  /** "I'm here": the ten quiet minutes start again. */
+  stay(id) {
+    this.#seat(id, ["playing", "opened", "leaving", "gone"]);
+  }
+
   /** Runs one line on the friend's computer, if the gate lets it through. */
   async run(id, line) {
     return this.#oneAtATime(id, ["playing"], async (seat) => {

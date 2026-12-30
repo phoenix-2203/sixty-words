@@ -17,3 +17,6 @@ export const QUIET_MINUTES = 10;
 export const PLAYS_PER_DAY = 60;
 export const PLAYS_PER_BROWSER = 4;
 export const PLAYS_PER_ADDRESS = 12; // many people on one mobile network can share one address
+
+/** Which folders the web server may show, and where. The page and the server share the word counter. */
+export const folders = (path) => [{ from: path("../public"), at: "/" }, { from: path("../shared"), at: "/shared/" }];
