@@ -6,7 +6,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | - | - | - | - |
 | 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
-| 3 | LIFE | Not run yet | |
+| 3 | LIFE | Run 1: **FAIL**, 9 of 10 | 30 Dec 2026 |
 | 4 | DEATH | Not run yet | |
 | 5 | SAFETY | Not run yet | |
 | 6 | VOICE | Not run yet | |
@@ -225,3 +225,24 @@ These used another 20 commands, and the prompt was changed after each run. Run 1
 | 18 | `tar -x .parcel` | Type tar -xf .parcel to open it. | 7 | 0.37 s |
 | 19 | `tar -cf .parcel` | Type tar -xf .parcel to open it. | 7 | 0.75 s |
 | 20 | `tar -xf parcel` | Type tar -xf .parcel to open it. | 7 | 6.37 s |
+
+## Test 3: LIFE
+
+### Run 1, 30 December 2026: FAIL, 9 of 10
+
+`sixty-front` created `teacher-2` from a checkpoint of `teacher-1`, ran a command in it and deleted it, 10 times. It used the same name every time.
+
+| # | Create | First command | Delete | Really gone after | Worked |
+| - | - | - | - | - | - |
+| 1 | 1.2 s | 1.5 s | 0.2 s | 1.1 s | yes |
+| 2 | 1.1 s | 1.5 s | 0.1 s | 1.0 s | yes |
+| 3 | 1.5 s | 2.0 s | 0.3 s | 1.4 s | yes |
+| 4 | 0.9 s | 1.7 s | 0.3 s | 1.6 s | yes |
+| 5 | 1.9 s | 2.6 s | 0.6 s | 2.8 s | yes |
+| 6 | 0.7 s | - | - | - | **no**, 409 |
+| 7 | 3.8 s | 2.8 s | 0.4 s | 3.6 s | yes |
+| 8 | 2.2 s | 2.0 s | 0.1 s | 1.7 s | yes |
+| 9 | 3.9 s | 2.2 s | 0.1 s | 3.0 s | yes |
+| 10 | 2.0 s | 2.1 s | 0.3 s | 3.2 s | yes |
+
+Number 6 was refused with status 409: "A fork already reserves this destination." The name `teacher-2` had been deleted about 4 seconds before, and Fly already answered 404 for it, but the name was not free yet. **A name must not be reused right away.**
