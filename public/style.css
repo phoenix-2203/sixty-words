@@ -59,7 +59,9 @@ h1, h2, .begin, .soft, .aside, .ask, .bye, .answer-line, .answer-note, .replay-b
 
 /* ---- paper ---- */
 
-.paper { position: relative; filter: drop-shadow(0 0 1px var(--ink-40)) drop-shadow(0 calc(3 * var(--u)) calc(2 * var(--u)) var(--ink-24)) drop-shadow(calc(10 * var(--u)) calc(22 * var(--u)) calc(22 * var(--u)) var(--ink-24)); }
+.paper { position: relative; filter: drop-shadow(0 0 1px var(--ink-40)); }
+/* The wide shadow belongs to a plain box behind the paper. As a filter it would be drawn again with every word. */
+.paper::before, .strip::before { content: ""; position: absolute; inset: calc(6 * var(--u)) calc(3 * var(--u)) calc(26 * var(--u)); box-shadow: 0 calc(14 * var(--u)) calc(16 * var(--u)) var(--ink-24), calc(10 * var(--u)) calc(40 * var(--u)) calc(44 * var(--u)) var(--ink-24); }
 .sheet {
   position: relative;
   margin: 0;
@@ -96,8 +98,10 @@ section { min-height: 100vh; min-height: 100dvh; }
 .ink.command { font: 0.6em / 1.7 var(--screen); letter-spacing: -0.02em; }
 
 /* A strip that he tore off, with what he said. */
-.strip { position: relative; width: max-content; max-width: 100%; color: var(--ink); filter: drop-shadow(0 0 1px var(--ink-40)) drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) var(--ink-24)) drop-shadow(calc(6 * var(--u)) calc(13 * var(--u)) calc(12 * var(--u)) var(--ink-24)); }
+.strip { position: relative; width: max-content; max-width: 100%; color: var(--ink); filter: drop-shadow(0 0 1px var(--ink-40)); }
+.strip::before { inset: calc(20 * var(--u)) calc(3 * var(--u)) calc(25 * var(--u)); box-shadow: 0 calc(13 * var(--u)) calc(14 * var(--u)) var(--ink-24), calc(6 * var(--u)) calc(27 * var(--u)) calc(26 * var(--u)) var(--ink-24); }
 .slip {
+  position: relative;
   background: var(--paper) url("art/paper.webp");
   padding: calc(21 * var(--u)) calc(30 * var(--u)) calc(26 * var(--u)) calc(26 * var(--u));
   font: calc(36 * var(--u)) / 1.14 var(--hand);
