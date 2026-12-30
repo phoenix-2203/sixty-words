@@ -1,7 +1,9 @@
 // The sixty words that visitors leave for the next person.
 //
 // Each envelope is one small file. A new one goes into "waiting", where no page can read it.
-// Only the owner can move it to "open", with the private command in bin/envelopes.js.
+// Only the owner can open it, with the private command in bin/envelopes.js. Opening it also says that
+// a real person wrote it, and visitors read that under the words. If the owner is not sure about that,
+// the envelope goes into "unsure" and visitors read only the words.
 
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
@@ -22,12 +24,13 @@ export function problemWith(text) {
 }
 
 export class Envelopes {
+  /** first: the envelope that is always there. A real person wrote it. */
   constructor({ folder, first }) {
-    this.waiting = join(folder, "waiting");
-    this.open = join(folder, "open");
+    for (const state of ["waiting", "open", "unsure"]) {
+      this[state] = join(folder, state);
+      mkdirSync(this[state], { recursive: true });
+    }
     this.first = first;
-    mkdirSync(this.waiting, { recursive: true });
-    mkdirSync(this.open, { recursive: true });
   }
 
   leave(text) {
@@ -39,24 +42,26 @@ export class Envelopes {
 
   /** One that the owner approved, or the very first one. */
   pick(random = Math.random) {
-    const texts = [this.first, ...this.list("open").map((envelope) => envelope.text)];
-    return texts[Math.floor(random() * texts.length)];
+    const from = (state, byPerson) => this.list(state).map(({ text }) => ({ text, byPerson }));
+    const all = [{ text: this.first, byPerson: true }, ...from("open", true), ...from("unsure", false)];
+    return all[Math.floor(random() * all.length)];
   }
 
   list(state) {
     return readdirSync(this[state]).filter((name) => NAME.test(name)).sort().map((name) => ({ name, text: readFileSync(join(this[state], name), "utf8") }));
   }
 
-  approve(name) {
-    renameSync(this.#path("waiting", name), join(this.open, name));
+  approve(name, { byPerson = true } = {}) {
+    renameSync(this.#find(name, ["waiting"]), join(byPerson ? this.open : this.unsure, name));
   }
 
   remove(name) {
-    rmSync(NAME.test(name) && existsSync(join(this.open, name)) ? join(this.open, name) : this.#path("waiting", name));
+    rmSync(this.#find(name, ["waiting", "open", "unsure"]));
   }
 
-  #path(state, name) {
-    if (!NAME.test(name) || !existsSync(join(this[state], name))) throw new Error(`There is no envelope called ${name}`);
-    return join(this[state], name);
+  #find(name, states) {
+    const path = NAME.test(name) && states.map((state) => join(this[state], name)).find(existsSync);
+    if (!path) throw new Error(`There is no envelope called ${name}`);
+    return path;
   }
 }

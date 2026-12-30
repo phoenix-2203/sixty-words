@@ -16,7 +16,7 @@ function place(t) {
 test("nothing a visitor writes is shown until the owner approves it", (t) => {
   const envelopes = new Envelopes({ folder: place(t), first: "the first one" });
   envelopes.leave("Hello,\n stranger. ");
-  const everyPick = () => new Set(Array.from({ length: 20 }, (_, i) => envelopes.pick(() => i / 20)));
+  const everyPick = () => new Set(Array.from({ length: 20 }, (_, i) => envelopes.pick(() => i / 20).text));
   assert.deepEqual([...everyPick()], ["the first one"]);
   const [{ name, text }] = envelopes.list("waiting");
   assert.equal(text, "Hello, stranger.");
@@ -24,6 +24,17 @@ test("nothing a visitor writes is shown until the owner approves it", (t) => {
   assert.deepEqual([...everyPick()].sort(), ["Hello, stranger.", "the first one"]);
   envelopes.remove(name);
   assert.deepEqual([...everyPick()], ["the first one"]);
+});
+
+test("visitors read that a real person wrote it only if the owner is sure", (t) => {
+  const envelopes = new Envelopes({ folder: place(t), first: "the first one" });
+  assert.equal(envelopes.pick().byPerson, true);
+  for (const text of ["sure", "unsure"]) envelopes.leave(text);
+  for (const { name, text } of envelopes.list("waiting")) envelopes.approve(name, { byPerson: text === "sure" });
+  const all = Array.from({ length: 30 }, (_, i) => envelopes.pick(() => i / 30));
+  assert.ok(all.filter(({ text }) => text === "sure").every(({ byPerson }) => byPerson));
+  assert.ok(all.filter(({ text }) => text === "unsure").every(({ byPerson }) => !byPerson));
+  assert.equal(new Set(all.map(({ text }) => text)).size, 3);
 });
 
 test("the private command approves and removes, and a strange name does nothing", (t) => {

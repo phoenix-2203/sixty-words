@@ -153,7 +153,7 @@ export class Desks {
 
   envelope(id) {
     this.#seat(id, ["gone"]);
-    return { text: this.envelopes.pick() };
+    return this.envelopes.pick();
   }
 
   async leaveEnvelope(id, text) {
