@@ -40,12 +40,12 @@ Read on 30 December 2026. "Per day" comes from Google's own error messages when 
 | Gemini 3.5 Flash | not read yet | **20** | 9 | letters |
 | Gemini 3 Flash | 5 | not read yet | 10 | weaker letters |
 | Gemini 3.5 Flash-Lite | 15 | not read yet, [listed as 500](https://www.scriptbyai.com/gemini-api-free-tier-limits/) | well over 100 | hints |
-| Gemini 3.1 Flash-Lite | not read yet | not read yet, listed as 500 on the same page | 25 | weaker letters |
+| Gemini 3.1 Flash-Lite | not read yet | not read yet, listed as 500 on the same page | 22 | weaker letters |
 | Gemma 4 31B and 26B | not read yet | not read yet | 1 each, almost always busy | not tested |
 
 Gemini Neon, Carbon and 3.1 Pro refuse this key. Gemini 2.5 Pro and 2.5 Flash are closed to new users. The daily limits reset at 9:00 in Lagos.
 
-**Failed calls cost quota too.** Gemini 3.5 Flash gave 9 answers and failed 4 times, and that used up all 20. So a "busy" answer seems to cost about 3 requests.
+**Failed calls cost quota too.** Gemini 3.5 Flash gave 9 answers. Another 4 calls failed or were cut off, and together that used up all 20. So a "busy" answer seems to cost about 3 requests.
 
 ### How many full plays a day
 
