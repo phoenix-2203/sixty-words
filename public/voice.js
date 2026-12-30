@@ -6,6 +6,8 @@ import { wait } from "./sheet.js";
 const COMMAND = /(?:ls -a|ls|file \S+|cat \S+|tar -\w+ \S+)$/;
 
 export class Voice {
+  #turn = 0; // grows with everything he says or does, so that an old gesture never covers a new word
+
   constructor(place) {
     this.place = place;
     place.classList.add("voice");
@@ -17,12 +19,14 @@ export class Voice {
   }
 
   clear() {
+    this.#turn++;
     this.lines.replaceChildren();
     this.ears.textContent = "";
   }
 
   /** Prepares his lines word by word. The sheet then sends each word here. Returns the places to fly to. */
   prepare(said) {
+    this.#turn++;
     this.lines.replaceChildren(...said.map((line) => {
       const p = document.createElement("p");
       const command = line.match(COMMAND)?.[0];
@@ -41,6 +45,7 @@ export class Voice {
 
   /** Something he does without words. It costs him nothing. */
   aside(text) {
+    this.#turn++;
     const p = Object.assign(document.createElement("p"), { className: "aside", textContent: text });
     this.lines.replaceChildren(p);
     this.ears.textContent = text;
@@ -48,7 +53,8 @@ export class Voice {
 
   async almost() {
     this.aside("…");
+    const turn = this.#turn;
     await wait(1400);
-    this.aside("He almost says something. Then he goes quiet.");
+    if (turn === this.#turn) this.aside("He almost says something. Then he goes quiet.");
   }
 }
