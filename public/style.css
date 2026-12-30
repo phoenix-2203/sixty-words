@@ -69,8 +69,24 @@ label { font-weight: 600; display: block; margin: 0.5rem 0 0.25rem; }
 /* On a phone the empty spaces are smaller, so that the paper and the computer fit on one screen. */
 @media (max-width: 40rem) {
   .sheet { padding: 0.9rem 1rem; }
-  .sheet:not(.written) .sheet-words { font-size: 1rem; line-height: 1.65; --wide: 0.5em; }
-  .voice { min-height: 3.6rem; }
+  .sheet:not(.written) .sheet-words { font-size: 1rem; line-height: 1.4; --wide: 0.46em; }
+  .sheet:not(.written) .slot { margin-right: 0.22em; }
+  .slot.gone { display: none; } /* the paper gets shorter with every word he says */
+  .sheet-count { margin-bottom: 0.1rem; }
+  .voice { min-height: 2.6rem; font-size: 1.1rem; }
+  .voice p { margin: 0.15rem 0; }
+  main { padding: 0.6rem 0.9rem; }
+  #desk { --gap: 0.6rem; }
+  #desk h2 { font-size: 1.25rem; margin: 0 0 0.4rem; }
+  #ask-box { display: flex; align-items: center; gap: 0.75rem; }
+  #ask-box button { white-space: nowrap; }
+  #ask-box p { margin: 0; line-height: 1.25; }
+  #question .small { font-size: 0.9rem; line-height: 1.3; }
+  .answer button { padding: 0.5rem 0.7rem; }
+  #desk .screen { height: 8.6rem; min-height: 0; max-height: none; font-size: 1rem; padding: 0.6rem 0.8rem; }
+  .words { gap: 0.4rem; margin-top: 0.5rem; }
+  .words button { padding: 0.3rem 0.5rem; min-width: 2.75rem; min-height: 2.75rem; }
+  #type label { margin-top: 0.2rem; font-size: 1rem; }
 }
 .flying { position: absolute; font-size: 1.2rem; pointer-events: none; z-index: 5; font-weight: 600; }
 
@@ -90,6 +106,13 @@ label { font-weight: 600; display: block; margin: 0.5rem 0 0.25rem; }
 .line input { font-family: inherit; min-width: 0; }
 .words { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
 .words button { font-family: ui-monospace, monospace; padding: 0.4rem 0.8rem; }
+.answer { display: flex; gap: 0.5rem; align-items: center; }
+.answer input { min-width: 0; }
+.answer button { white-space: nowrap; }
+
+/* a moment with one sentence and nothing else */
+#before, #gone { min-height: 60vh; display: grid; align-content: center; }
+.proof { margin-top: 3rem; font-size: 0.95rem; color: var(--soft); }
 
 blockquote { background: var(--paper); margin: 1rem 0; padding: 1.25rem; font-size: 1.3rem; line-height: 1.7; max-width: 46ch; white-space: pre-wrap; }
 .for-ears { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

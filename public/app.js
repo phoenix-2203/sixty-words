@@ -4,7 +4,7 @@ import { countWords, SHEET } from "../shared/words.js";
 import * as api from "./api.js";
 import { Replay } from "./replay.js";
 import { Screen } from "./screen.js";
-import { Sheet } from "./sheet.js";
+import { Sheet, wait } from "./sheet.js";
 import { Voice } from "./voice.js";
 
 const $ = (id) => document.getElementById(id);
@@ -34,6 +34,9 @@ const REFUSED = {
   tar: (line) => (/^tar( [^\s-]\S*)?$/.test(line) ? "tar needs one more word, so that it knows what to do." : "tar does not know that. It needs what to do, and then a name."),
   program: () => "This computer knows five commands. You can see them below.",
 };
+
+const READING_MS = 3_200; // long enough to read the line before the desk
+const QUIET_MS = 3_500; // after "He's gone." there is nothing else for a moment
 
 const COMMANDS = ["ls", "ls -a", "file", "cat", "tar"];
 const PROGRAMS = new Set(["ls", "file", "cat", "tar"]);
@@ -140,11 +143,10 @@ $("start").addEventListener("click", start);
 
 async function start() {
   if (api.isCopy) return void location.assign(`${api.LIVE}/?start`);
-  $("start").textContent = "Making his computer…";
-  const answer = await doing([$("start")], () => api.start(browserNumber()));
-  $("start").textContent = "Start";
-  if (!answer) return;
   replay?.stop();
+  show("before"); // who he is, while his computer is being made
+  const [answer] = await Promise.all([doing([$("start")], () => api.start(browserNumber())), wait(READING_MS)]);
+  if (!answer) return;
   play = api.play(answer.id);
   keep.set("play", answer.id);
   sitDown(answer);
@@ -161,17 +163,24 @@ function sitDown({ left, question }) {
   screen.clear();
   $("line").value = "";
   $("names").hidden = true;
-  $("computer").hidden = $("ask-box").hidden = false;
+  $("computer").hidden = false;
   $("goodbye-box").hidden = true;
   document.querySelector("#desk h2").textContent = "He left you a parcel. Open it.";
-  $("question").hidden = question !== "waiting";
-  screen.answers("This is his computer. It only does what you type.");
+  if (question === "waiting") voice.prepare(["Who helped you once?"]).forEach((word) => word.removeAttribute("data-waiting"));
+  listening(question === "waiting");
+  screen.answers("This was his computer. It only does what you type.");
   show("desk");
   if (!touch) $("line").focus();
 }
 
 function update({ mostAnAskCanCost }) {
   $("cost").textContent = mostAnAskCanCost ? `This can cost up to ${mostAnAskCanCost} of his words.` : "He is keeping his last words for your letter. Now he only points, and that is free.";
+}
+
+/** While he waits for an answer, the place to answer takes the place of the button. */
+function listening(yes) {
+  $("question").hidden = !yes;
+  $("ask-box").hidden = yes;
 }
 
 function busyButtons() {
@@ -185,7 +194,7 @@ function awake() {
   $("quiet").hidden = true;
   if (!play) return;
   quietTimer = setTimeout(() => { $("quiet").hidden = false; $("still-here").focus(); }, 9 * 60_000);
-  if (!$("ask-box").hidden) stuckTimer = setTimeout(almostSpeaks, 25_000);
+  stuckTimer = setTimeout(almostSpeaks, 25_000);
 }
 
 let lastAlmost = 0;
@@ -258,7 +267,7 @@ $("ask").addEventListener("click", async () => {
   $("ask").disabled = false;
   update(answer);
   if (answer.question === "waiting") {
-    $("question").hidden = false;
+    listening(true);
     if (!touch) $("answer").focus();
   }
 });
@@ -272,9 +281,9 @@ async function answerHim(text) {
   awake();
   const [yes, no] = [$("question").querySelector("[type=submit]"), $("skip")];
   const answer = await doing([yes, no], () => play.reply(text));
-  $("question").hidden = true;
-  $("answer").value = "";
   if (!answer) return;
+  listening(false);
+  $("answer").value = "";
   voice.aside(text ? "He nods. He is saving his words." : "He nods. That is fine.");
   if (!touch) $("line").focus();
 }
@@ -314,12 +323,17 @@ $("goodbye").addEventListener("click", async () => {
   if (answer) ending(answer.proof);
 });
 
-function ending(proof) {
+/** "He's gone." and nothing else. Then the empty desk, with the envelope. */
+async function ending(proof) {
   awake();
-  $("proof").textContent = proof
-    ? `His computer was called ${proof.name}. We deleted it, then asked Fly for it again. Fly answered ${proof.answer}: it does not exist.`
-    : "His computer is deleted. Fly answered 404: it does not exist.";
+  const text = proof
+    ? `Proof: his computer was ${proof.name}. We deleted it and asked Fly for it again. Fly answered ${proof.answer}, not found.`
+    : "Proof: we deleted his computer and asked Fly for it again. Fly answered 404, not found.";
+  for (const place of document.querySelectorAll(".proof")) place.textContent = text;
+  $("empty-desk").hidden = true;
   show("gone");
+  await wait(QUIET_MS);
+  $("empty-desk").hidden = false;
 }
 
 // ---- the envelope ----
@@ -329,6 +343,7 @@ $("open-envelope").addEventListener("click", async () => {
   const answer = await doing([$("open-envelope")], () => play.envelope());
   if (!answer) return;
   $("envelope-text").textContent = answer.text;
+  $("by-person").hidden = !answer.byPerson;
   show("envelope");
 });
 

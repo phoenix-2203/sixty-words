@@ -26,7 +26,7 @@ test("he says what the model wrote if it passes every check", async () => {
 });
 
 test("a long, useless or shaming hint is replaced by a saved one", async () => {
-  for (const bad of ["This one has more than eight words in it: file photo.jpg", "Trust me, it is a photo", "You forgot this: file photo.jpg", "file photo.jpg\nAlso, hello", "file photo.jpg", "Type file photo.jpg", ""]) {
+  for (const bad of ["This one has more than eight words in it: file photo.jpg", "Trust me, it is a photo", "You forgot this: file photo.jpg", "file photo.jpg\nAlso, hello", "file photo.jpg", "Type file photo.jpg", "Just add the flag. file photo.jpg", ""]) {
     assert.equal((await saying(bad).write(about)).by, "saved", bad);
   }
 });

@@ -29,6 +29,10 @@
       <p class="small">He is an AI on a real computer that we make for you. When you finish, that computer is really deleted.</p>
     </section>
 
+    <section id="before" data-part="before" hidden>
+      <h2 tabindex="-1">He had this desk before you. He leaves today.</h2>
+    </section>
+
     <section id="desk" data-part="desk" hidden>
       <h2 class="task" tabindex="-1">He left you a parcel. Open it.</h2>
       <div class="desk">
@@ -40,13 +44,12 @@
             <p id="cost" class="small"></p>
           </div>
           <form id="question" hidden>
-            <label for="answer">Who helped you once?</label>
-            <textarea id="answer" rows="2" maxlength="200" aria-describedby="answer-note"></textarea>
-            <p class="small" id="answer-note">Answering costs him nothing, and you can skip it. Your answer goes to an AI service, Google Gemini. Please leave out names and private details. We don't keep it.</p>
-            <div class="buttons">
+            <div class="answer">
+              <input id="answer" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your answer to him" aria-describedby="answer-note">
               <button type="submit">Tell him</button>
               <button type="button" id="skip">Skip</button>
             </div>
+            <p class="small" id="answer-note">Free. It goes to an AI service, Google Gemini. No names or private details, please. We don't keep it.</p>
           </form>
         </div>
         <div class="computer-side" id="computer">
@@ -76,16 +79,17 @@
 
     <section id="gone" data-part="gone" hidden>
       <h2 tabindex="-1">He's gone.</h2>
-      <p id="proof"></p>
-      <div id="envelope-closed">
+      <div id="empty-desk" role="status">
         <p>The desk is empty. There is an envelope on it.</p>
         <button type="button" id="open-envelope" class="main-button">Someone sat here before you</button>
+        <p class="proof"></p>
       </div>
     </section>
 
     <section id="envelope" data-part="envelope" hidden>
       <h2 tabindex="-1">Someone sat here before you.</h2>
       <blockquote id="envelope-text"></blockquote>
+      <p class="small" id="by-person">A real person wrote this.</p>
       <button type="button" id="my-turn" class="main-button">Go on</button>
     </section>
 
@@ -109,6 +113,7 @@
       <h2 tabindex="-1" id="end-title">Thank you.</h2>
       <p id="end-text"></p>
       <button type="button" id="again" class="main-button">Back to the start</button>
+      <p class="proof"></p>
     </section>
 
     <section id="care" data-part="care" hidden>

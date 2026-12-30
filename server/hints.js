@@ -8,6 +8,8 @@ const MODEL = "gemini-3.5-flash-lite";
 const FEWEST_OWN_WORDS = 2; // a hint is never only a command, unless he is almost out of words
 // Words that would tell a visitor they did badly.
 const SHAMING = /\b(wrong|mistakes?|mistyped|errors?|typos?|forgot|forget|missed|missing|careful|silly|simply|simple|easy|obvious|obviously|should|already told|pay attention)\b/i;
+// Words that someone who has never used a terminal would have to look up.
+const JARGON = /\b(flags?|options?|arguments?|parameters?|syntax|archives?|extract|director(y|ies)|terminal|commands?)\b/i;
 
 export class Hints {
   constructor({ gemini, timeoutMs = 5_000 }) {
@@ -35,6 +37,6 @@ export class Hints {
 
   #mayBeSaid(hint, next, longest) {
     const words = countWords(hint);
-    return words <= longest && hint.endsWith(next) && words - countWords(next) >= FEWEST_OWN_WORDS && !hint.includes("\n") && !SHAMING.test(hint);
+    return words <= longest && hint.endsWith(next) && words - countWords(next) >= FEWEST_OWN_WORDS && !hint.includes("\n") && !SHAMING.test(hint) && !JARGON.test(hint);
   }
 }
