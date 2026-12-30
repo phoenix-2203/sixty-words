@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { HINTS } from "../content/friend.js";
 import { countWords } from "../shared/words.js";
 import { NEXT_COMMAND } from "../server/desk.js";
-import { Gemini } from "../server/gemini.js";
+import { Gemini, nextFreeDay } from "../server/gemini.js";
 import { Hints } from "../server/hints.js";
 import { LONGEST_HINT, SHORTEST_HINT } from "../server/play.js";
 
@@ -50,4 +50,20 @@ test("Gemini is asked through the connector, with no key anywhere", async () => 
   assert.deepEqual(await gemini.ask({ model: "m", system: "s", text: "t" }), { text: "hello", model: "real-name" });
   assert.equal(sent.url, "http://connector.test/v1beta/models/m:generateContent");
   assert.deepEqual(Object.keys(sent.headers), ["Content-Type"]);
+});
+
+test("a model that is busy or used up is left alone, because failed calls count too", async () => {
+  const clock = { time: Date.parse("2026-12-31T10:00:00Z") };
+  const answers = [[503, "{}"], [429, '{"quotaId":"GenerateRequestsPerDayPerProjectPerModel-FreeTier"}']];
+  const gemini = new Gemini({ find: async () => "http://connector.test", now: () => clock.time, fetch: async () => { const [status, body] = answers.shift(); return new Response(body, { status }); } });
+  await assert.rejects(gemini.ask({ model: "m" }), /503/);
+  await assert.rejects(gemini.ask({ model: "m" }), /resting/);
+  assert.equal(gemini.canAsk("another"), true);
+  clock.time += 61_000;
+  await assert.rejects(gemini.ask({ model: "m" }), /429/);
+  clock.time = Date.parse("2027-01-01T07:59:00Z");
+  assert.equal(gemini.canAsk("m"), false);
+  clock.time = Date.parse("2027-01-01T08:00:00Z");
+  assert.equal(gemini.canAsk("m"), true);
+  assert.equal(nextFreeDay(Date.parse("2026-12-31T07:00:00Z")), Date.parse("2026-12-31T08:00:00Z"));
 });

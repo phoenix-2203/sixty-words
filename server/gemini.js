@@ -12,14 +12,37 @@ export async function findGemini() {
   return address;
 }
 
+const MINUTE = 60_000;
+
+/** Google starts a new free day at midnight in California: 8:00 UTC in winter. */
+export function nextFreeDay(now) {
+  const day = new Date(now);
+  day.setUTCHours(8, 0, 0, 0);
+  return day.getTime() > now ? day.getTime() : day.getTime() + 24 * 60 * MINUTE;
+}
+
 export class Gemini {
   #address;
   #find;
   #fetch;
+  #now;
+  #restUntil = new Map(); // models that are busy or have used up their free limit
 
-  constructor({ find = findGemini, fetch = globalThis.fetch } = {}) {
+  constructor({ find = findGemini, fetch = globalThis.fetch, now = Date.now } = {}) {
     this.#find = find;
     this.#fetch = fetch;
+    this.#now = now;
+  }
+
+  /** Every failed call also counts towards the free limit, so a model that can't answer is left alone for a while. */
+  canAsk(model) {
+    return (this.#restUntil.get(model) ?? 0) <= this.#now();
+  }
+
+  #rest(model, status, problem) {
+    const usedUp = status === 429 && /PerDay/i.test(problem);
+    if (usedUp) this.#restUntil.set(model, nextFreeDay(this.#now()));
+    else if (status === 429 || status >= 500) this.#restUntil.set(model, this.#now() + MINUTE);
   }
 
   /**
@@ -27,6 +50,7 @@ export class Gemini {
    * @returns {Promise<{text: string, model: string}>}  text is "" when Google's filter blocked the reply
    */
   async ask({ model, system, text, thinking = "minimal", mostTokens = 1000, timeoutMs = 10_000, signal }) {
+    if (!this.canAsk(model)) throw new Error(`${model} is resting`);
     this.#address ??= await this.#find();
     const timeout = AbortSignal.timeout(timeoutMs);
     const response = await this.#fetch(`${this.#address}/v1beta/models/${model}:generateContent`, {
@@ -39,7 +63,10 @@ export class Gemini {
       }),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
-    if (!response.ok) throw new Error(`Gemini answered ${response.status}`);
+    if (!response.ok) {
+      this.#rest(model, response.status, await response.text().catch(() => ""));
+      throw new Error(`${model} answered ${response.status}`);
+    }
     const reply = await response.json();
     const parts = reply.candidates?.[0]?.content?.parts ?? [];
     return { text: parts.filter((part) => part.text && !part.thought).map((part) => part.text).join("").trim(), model: reply.modelVersion ?? model };
