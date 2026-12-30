@@ -35,32 +35,34 @@ Read on 30 December 2026. "Per day" comes from Google's own error messages when 
 | Gemini Helium | 5 | **20** | 19 | letters |
 | Gemini 4 Hydrogen | 5 | not read yet | 13 | letters |
 | Gemini 3.8 Flash | 5 | **20** | 0, always busy | letters, not tested |
-| Gemini 3.7 Flash | not read yet | **20** | 0, always busy | letters, not tested |
-| Gemini 3.6 Flash | 5 | **20** | 5 | letters |
-| Gemini 3.5 Flash | not read yet | **20** | 9 | letters |
-| Gemini 3 Flash | 5 | not read yet | 10 | weaker letters |
+| Gemini 3.6 Flash | 5 | **20** | 16 | letters |
+| Gemini 3 Flash | 5 | not read yet | 11 | weaker letters |
 | Gemini 3.5 Flash-Lite | 15 | not read yet, [listed as 500](https://www.scriptbyai.com/gemini-api-free-tier-limits/) | well over 100 | hints |
-| Gemini 3.1 Flash-Lite | not read yet | not read yet, listed as 500 on the same page | 22 | weaker letters |
+| Gemini 3.1 Flash-Lite | not read yet | not read yet, listed as 500 on the same page | 23 | weaker letters |
 | Gemma 4 31B and 26B | not read yet | not read yet | 1 each, almost always busy | not tested |
+
+**Two names are not extra models.** Google answers "Gemini 3.5 Flash" with 3.6 Flash and "Gemini 3.7 Flash" with 3.8 Flash. Each pair shares one limit, so using both names gives nothing more.
 
 Gemini Neon, Carbon and 3.1 Pro refuse this key. Gemini 2.5 Pro and 2.5 Flash are closed to new users. The daily limits reset at 9:00 in Lagos.
 
-**Failed calls cost quota too.** Gemini 3.5 Flash gave 9 answers. Another 4 calls failed or were cut off, and together that used up all 20. So a "busy" answer seems to cost about 3 requests.
+**Failed calls count too.** Gemini 3.8 Flash was too busy to give a single answer today, and about 20 failed calls still used up its whole limit.
 
 ### How many full plays a day
 
-One play here is 3 hints on Gemini 3.5 Flash-Lite and one letter. Three hints is the average of the 12 made-up logs in round 1 and 2 (35 hints in 12 logs). A hint took 1.25 calls and a letter 1.05 calls in the tests.
+One play here is 3 hints on Gemini 3.5 Flash-Lite and one letter. Three hints is the average of the 12 made-up logs in round 1 and 2 (35 hints in 12 logs). A hint took 1.25 calls and a letter 1.04 calls in the tests.
 
 | Limit | Plays a day |
 | - | - |
 | Hints, if the listed 500 a day is right | about 130 |
-| Good letters: the 5 models confirmed at 20 a day, one after another | **about 95** |
-| The same, if Hydrogen also allows 20 | about 110 |
-| Good letters on a day as busy as today | **about 45** |
+| Good letters: the 3 models confirmed at 20 a day, one after another | **about 55** |
+| The same, if Hydrogen also allows 20 | about 75 |
+| Good letters on a day as busy as today, all four models together | **about 45** |
 
-So plan for **45 to 95 plays a day** with a good letter. After that, a weaker model could still write letters until the hints run out.
+So plan for **about 45 to 55 plays a day** with a good letter, or up to 75 if Hydrogen also allows 20. After that, a weaker model could still write letters until the hints run out.
 
 The Fly credit is a second limit, for all days together: about 500 plays on temporary disks (see Test 3).
+
+*Corrected on 30 December at 17:00. An earlier version counted 3.5 and 3.7 Flash as extra models and said 95 plays a day. It also said that a failed call costs about 3 requests. Both were wrong.*
 
 ### What happens on 6 January at 10:00, when the credit ends
 
