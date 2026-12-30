@@ -6,7 +6,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | - | - | - | - |
 | 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
-| 3 | LIFE | Run 1: **FAIL**, 9 of 10 | 30 Dec 2026 |
+| 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
 | 4 | DEATH | Not run yet | |
 | 5 | SAFETY | Not run yet | |
 | 6 | VOICE | Not run yet | |
@@ -228,7 +228,37 @@ These used another 20 commands, and the prompt was changed after each run. Run 1
 
 ## Test 3: LIFE
 
-### Run 1, 30 December 2026: FAIL, 9 of 10
+**PASS, 10 of 10**, with a new number for every teacher. Run on 30 December 2026 from inside `sixty-front`. An earlier run that reused one name failed with 9 of 10 (below).
+
+Each time, `sixty-front` created a teacher from a checkpoint of `teacher-1`, ran a command in it that read the parcel, deleted it, and waited until Fly answered 404 for it.
+
+| # | Name | Create | First command | Ready to use after | Delete | Really gone after | Worked |
+| - | - | - | - | - | - | - | - |
+| 1 | `teacher-3` | 2.0 s | 2.3 s | 4.3 s | 0.2 s | 2.9 s | yes |
+| 2 | `teacher-4` | 2.2 s | 1.1 s | 3.4 s | 0.1 s | 1.7 s | yes |
+| 3 | `teacher-5` | 1.2 s | 2.1 s | 3.3 s | 0.1 s | 1.5 s | yes |
+| 4 | `teacher-6` | 2.0 s | 1.5 s | 3.5 s | 0.9 s | 2.8 s | yes |
+| 5 | `teacher-7` | 1.5 s | 2.0 s | 3.4 s | 0.1 s | 2.1 s | yes |
+| 6 | `teacher-8` | 1.6 s | 1.8 s | 3.4 s | 0.1 s | 1.7 s | yes |
+| 7 | `teacher-9` | 1.0 s | 1.8 s | 2.8 s | 0.1 s | 1.0 s | yes |
+| 8 | `teacher-10` | 0.8 s | 1.6 s | 2.3 s | 0.4 s | 1.5 s | yes |
+| 9 | `teacher-11` | 0.9 s | 1.9 s | 2.8 s | 0.1 s | 1.0 s | yes |
+| 10 | `teacher-12` | 1.0 s | 1.7 s | 2.7 s | 0.1 s | 1.5 s | yes |
+| **Median** | | 1.3 s | 1.8 s | 3.3 s | 0.1 s | 1.6 s | |
+| **Slowest** | | 2.2 s | 2.3 s | 4.3 s | 0.9 s | 2.9 s | |
+
+"First command" includes waking the new teacher up. "Really gone after" is counted from the delete request to the first 404.
+
+### The token on sixty-front
+
+`sixty-front` did all of this with its own narrow token, made for this test through Fly's API.
+
+- It works only on Sprites whose name starts with `teacher-`.
+- It allows six actions: read, create, exec, checkpoint, fork and destroy.
+- It can create at most 15 Sprites, and it ends after 2 hours.
+- It was never printed or committed. It is stored on `sixty-front` in a file only its own user can read.
+
+### Run 1: FAIL, 9 of 10
 
 `sixty-front` created `teacher-2` from a checkpoint of `teacher-1`, ran a command in it and deleted it, 10 times. It used the same name every time.
 

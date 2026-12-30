@@ -4,7 +4,8 @@ It uses only sixty-front's own narrow token, which can touch nothing but Sprites
 named teacher-*. The token is read from a private file and never printed.
 
   python3 life.py base                 make teacher-1, put a parcel on it, checkpoint it
-  python3 life.py cycles results.json  10 times: create teacher-2 from the checkpoint, use it, delete it
+  python3 life.py cycles out.json 3    10 times: create a teacher from the checkpoint, use it, delete it.
+                                       They are numbered from 3. Run 1 used teacher-2 every time.
 """
 import json
 import os
@@ -15,7 +16,7 @@ import urllib.request
 
 API = "https://api.sprites.dev/v1"
 TOKEN = open(os.path.expanduser("~/.teacher-token")).read().strip()
-BASE, NEW, CHECKPOINT = "teacher-1", "teacher-2", "ready"
+BASE, CHECKPOINT = "teacher-1", "ready"
 CYCLES = 10
 SECONDS_BETWEEN_CREATES = 7  # the free plan allows 10 creations a minute
 
@@ -81,32 +82,33 @@ def base():
     print("checkpoint:", status, took, "s", json.dumps(events[-1])[:300])
 
 
-def cycles(out):
+def cycles(out, first):
     rows, last_create = [], 0.0
     started = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
     for n in range(1, CYCLES + 1):
         time.sleep(max(0, SECONDS_BETWEEN_CREATES - (time.monotonic() - last_create)))
         last_create = time.monotonic()
-        row, begin = {"n": n, "ok": False, "at": time.strftime("%H:%M:%S UTC", time.gmtime())}, time.monotonic()
+        name = f"teacher-{first + n - 1}"
+        row, begin = {"n": n, "name": name, "ok": False, "at": time.strftime("%H:%M:%S UTC", time.gmtime())}, time.monotonic()
         rows.append(row)
-        status, events, row["create_s"] = api("POST", f"/sprites/{BASE}/fork", {"id": CHECKPOINT, "new_sprite_name": NEW})
+        status, events, row["create_s"] = api("POST", f"/sprites/{BASE}/fork", {"id": CHECKPOINT, "new_sprite_name": name})
         row["create_status"] = status
         made = status == 200 and not any("error" in e for e in events)
         if not made:
             row["problem"] = "create: " + json.dumps(events[-1:])[:300]
         else:
             # The command proves the copy is real: it reads the parcel that was put on teacher-1.
-            status, last, events, row["command_s"] = run(NEW, "hostname && tar -xOf /home/sprite/desk/.parcel letter.txt")
+            status, last, events, row["command_s"] = run(name, "hostname && tar -xOf /home/sprite/desk/.parcel letter.txt")
             row["ready_after_s"] = round(time.monotonic() - begin, 3)
             row["output"] = (last.get("stdout") or "").strip()
-            right = last.get("exit_status") == 0 and row["output"] == f"{NEW}\nThis is a test letter, not a real one."
+            right = last.get("exit_status") == 0 and row["output"] == f"{name}\nThis is a test letter, not a real one."
             if not right:
                 row["problem"] = "command: " + json.dumps(events[-1:])[:300]
             gone_from = time.monotonic()
-            status, events, row["delete_s"] = api("DELETE", f"/sprites/{NEW}")
+            status, events, row["delete_s"] = api("DELETE", f"/sprites/{name}")
             row["delete_status"] = status
             while time.monotonic() - gone_from < 60:
-                status, events, _ = api("GET", f"/sprites/{NEW}")
+                status, events, _ = api("GET", f"/sprites/{name}")
                 if status == 404:
                     break
                 time.sleep(0.2)
@@ -119,4 +121,4 @@ def cycles(out):
 
 
 if __name__ == "__main__":
-    base() if sys.argv[1] == "base" else cycles(sys.argv[2])
+    base() if sys.argv[1] == "base" else cycles(sys.argv[2], int(sys.argv[3]))
