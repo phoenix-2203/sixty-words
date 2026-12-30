@@ -7,7 +7,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
 | 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
-| 4 | DEATH | Not run yet | |
+| 4 | DEATH | Measured: a deleted address shows the sign-in page, not a 404. The API confirms the deletion in 1.4 to 1.9 s. | 30 Dec 2026 |
 | 5 | SAFETY | **PASS**, 122 of 122 attacks refused | 30 Dec 2026 |
 | 6 | VOICE | Not run yet | |
 
@@ -276,6 +276,39 @@ Each time, `sixty-front` created a teacher from a checkpoint of `teacher-1`, ran
 | 10 | 2.0 s | 2.1 s | 0.3 s | 3.2 s | yes |
 
 Number 6 was refused with status 409: "A fork already reserves this destination." The name `teacher-2` had been deleted about 4 seconds before, and Fly already answered 404 for it, but the name was not free yet. **A name must not be reused right away.**
+
+## Test 4: DEATH
+
+**Measured.** A deleted teacher's address does not show a 404. It shows Fly's sign-in page, the same as an address that never existed. So the app has to show its own ending.
+
+Done twice on 30 December 2026. The teacher was public. Its address was opened from outside Fly, without being signed in.
+
+| Time after the delete | Status | What a visitor sees |
+| - | - | - |
+| Before | 200 | The teacher's page |
+| At once, for 1 to 2 seconds | 502 | `{"error":"sprite is unavailable"}` |
+| Then, very briefly, seen in one of the two runs | 404 | "Error 404. Well this is embarrassing…" |
+| From 1.4 s (run 2) or 2.0 s (run 1) | 302, then 200 | The sign-in page |
+| 1 minute | 302, then 200 | The sign-in page (both runs) |
+| 5 minutes | 302, then 200 | The sign-in page (run 1) |
+| 15 minutes | 302, then 200 | The sign-in page (run 2) |
+| About 115 minutes | 302, then 200 | The sign-in page (run 1) |
+
+The 302 sends the browser to `https://sprites.dev/auth/sprite`. That page answers 200. Its title is "Authentication Required · Sprites · Fly.io" and it says:
+
+> Private sprite. Sign in to continue. The Sprite teacher-22 is private to its organization. Sign in with your Fly.io account to open it.
+
+Each run missed one check because the test session paused: run 1 at 15 minutes and run 2 at 5 minutes. Together they cover all four times.
+
+### When the app may show its ending
+
+The API confirms the death quickly and clearly. The delete is answered with 204 after 0.1 to 0.2 seconds. Asking for the teacher then gives 404 after 1.4 seconds (run 2) or 1.9 seconds (run 1). That 404 from the API is the signal to show the ending. The address itself is not.
+
+### Public teachers need more rights than the front should have
+
+`sixty-front`'s narrow token was refused when it tried to make a teacher public (403). Fly's docs say this needs an organization admin, so the switch was flipped by hand for this test. In the app, teachers can stay private and `sixty-front` can show everything itself.
+
+Fly also gives every Sprite a second, longer address that contains the owner's account name. The app should never show that one.
 
 ## Test 5: SAFETY
 

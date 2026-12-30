@@ -1,0 +1,132 @@
+{
+ "about": "What a public teacher address answers around its deletion. Opened from outside Fly, not signed in. Seconds are counted from the moment sixty-front sent the delete.",
+ "run_1": {
+  "teacher": "teacher-20",
+  "date": "2026-12-30",
+  "clock_error_s": 0.36,
+  "delete_status": 204,
+  "delete_answer_s": 0.11,
+  "api_404_after_s": 1.91,
+  "changes": [
+   {
+    "seconds": -2.45,
+    "status": 200,
+    "sent_to": null,
+    "text": "teacher The teacher is here. This is a test page."
+   },
+   {
+    "seconds": 0.32,
+    "status": 502,
+    "sent_to": null,
+    "text": "{\"error\":\"sprite is unavailable\"}"
+   },
+   {
+    "seconds": 1.96,
+    "status": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "text": "You are being redirected."
+   }
+  ],
+  "later": [
+   {
+    "seconds": 14,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-20 is private to its organization. Sign in with your Fly.io account to open it."
+   },
+   {
+    "seconds": 60.0,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-20 is private to its organization. Sign in with your Fly.io account to open it."
+   },
+   {
+    "seconds": 300.0,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-20 is private to its organization. Sign in with your Fly.io account to open it."
+   },
+   {
+    "seconds": 6921,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-20 is private to its organization. Sign in with your Fly.io account to open it.",
+    "note": "the 15 minute check of this run was missed, this is about 115 minutes"
+   }
+  ]
+ },
+ "run_2": {
+  "teacher": "teacher-22",
+  "date": "2026-12-30",
+  "clock_error_s": 0.35,
+  "delete_status": 204,
+  "delete_answer_s": 0.22,
+  "api_404_after_s": 1.37,
+  "changes": [
+   {
+    "seconds": -2.72,
+    "status": 200,
+    "sent_to": null,
+    "text": "teacher The teacher is here. This is a test page."
+   },
+   {
+    "seconds": 0.03,
+    "status": 502,
+    "sent_to": null,
+    "text": "{\"error\":\"sprite is unavailable\"}"
+   },
+   {
+    "seconds": 1.05,
+    "status": 404,
+    "sent_to": null,
+    "text": "404 Not Found · Sprites · Fly.io Error 404 Well this is embarrassing…"
+   },
+   {
+    "seconds": 1.37,
+    "status": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "text": "You are being redirected ."
+   }
+  ],
+  "later": [
+   {
+    "seconds": 16.0,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-22 is private to its organization. Sign in with your Fly.io account to open it."
+   },
+   {
+    "seconds": 60.0,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-22 is private to its organization. Sign in with your Fly.io account to open it."
+   },
+   {
+    "seconds": 900.0,
+    "first_answer": 302,
+    "sent_to": "https://sprites.dev/auth/sprite",
+    "final_status": 200,
+    "title": "Authentication Required · Sprites · Fly.io",
+    "text": "Private sprite. Sign in to continue. The Sprite teacher-22 is private to its organization. Sign in with your Fly.io account to open it.",
+    "note": "the 5 minute check of this run was missed"
+   }
+  ]
+ },
+ "made_up_address": {
+  "name": "teacher-999, which never existed",
+  "first_answer": 302,
+  "sent_to": "https://sprites.dev/auth/sprite"
+ }
+}
