@@ -285,7 +285,7 @@ body:not([data-part="first"], [data-part="end"]) footer { display: none; }
   .scene > .mark { position: absolute; inset: auto calc(12 * var(--u)) calc(16 * var(--u)); height: calc(214 * var(--u)); }
   .glass { width: 100%; height: calc(134 * var(--u)); padding: calc(8 * var(--u)) calc(12 * var(--u)); font-size: max(16px, calc(16.5 * var(--u))); border-radius: calc(9 * var(--u)); }
   .keys { flex: 1; gap: calc(6 * var(--u)); margin: 0; }
-  .key { min-height: calc(44 * var(--u)); font-size: calc(16.5 * var(--u)); border-radius: calc(8 * var(--u)); }
+  .key, .key.wide { flex: 1 1 auto; min-height: calc(44 * var(--u)); padding-inline: calc(4 * var(--u)); font-size: calc(16.5 * var(--u)); border-radius: calc(8 * var(--u)); }
   .key.run { position: static; width: calc(68 * var(--u)); flex: none; font-size: calc(17 * var(--u)); }
 
   #first { width: auto; max-width: calc(390 * var(--page)); padding: calc(22 * var(--page)) calc(18 * var(--page)) calc(20 * var(--page)); display: flex; flex-direction: column; }
