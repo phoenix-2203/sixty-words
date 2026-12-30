@@ -22,6 +22,46 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | Credit | $1.00 at the start. It expires on 6 January 2027 at 10:00. |
 | Fly usage after Test 1 | $0.02 (Fly's own estimate) |
 
+## What $0 allows
+
+The rule for this project: no card on Fly, no billing on Google.
+
+### Free limits of every Gemini model this key can use
+
+Read on 30 December 2026. "Per day" comes from Google's own error messages when a limit was reached. "Per minute" comes from the owner's AI Studio page. "Useful answers" counts what each model really delivered during today's tests.
+
+| Model | Per minute | Per day | Useful answers today | Good for |
+| - | - | - | - | - |
+| Gemini Helium | 5 | **20** | 19 | letters |
+| Gemini 4 Hydrogen | 5 | not read yet | 13 | letters |
+| Gemini 3.8 Flash | 5 | **20** | 0, always busy | letters, not tested |
+| Gemini 3.7 Flash | not read yet | **20** | 0, always busy | letters, not tested |
+| Gemini 3.6 Flash | 5 | **20** | 5 | letters |
+| Gemini 3.5 Flash | not read yet | **20** | 9 | letters |
+| Gemini 3 Flash | 5 | not read yet | 10 | weaker letters |
+| Gemini 3.5 Flash-Lite | 15 | not read yet, [listed as 500](https://www.scriptbyai.com/gemini-api-free-tier-limits/) | well over 100 | hints |
+| Gemini 3.1 Flash-Lite | not read yet | not read yet, listed as 500 on the same page | 25 | weaker letters |
+| Gemma 4 31B and 26B | not read yet | not read yet | 1 each, almost always busy | not tested |
+
+Gemini Neon, Carbon and 3.1 Pro refuse this key. Gemini 2.5 Pro and 2.5 Flash are closed to new users. The daily limits reset at 9:00 in Lagos.
+
+**Failed calls cost quota too.** Gemini 3.5 Flash gave 9 answers and failed 4 times, and that used up all 20. So a "busy" answer seems to cost about 3 requests.
+
+### How many full plays a day
+
+One play here is 3 hints on Gemini 3.5 Flash-Lite and one letter. Three hints is the average of the 12 made-up logs in round 1 and 2 (35 hints in 12 logs). A hint took 1.25 calls and a letter 1.05 calls in the tests.
+
+| Limit | Plays a day |
+| - | - |
+| Hints, if the listed 500 a day is right | about 130 |
+| Good letters: the 5 models confirmed at 20 a day, one after another | **about 95** |
+| The same, if Hydrogen also allows 20 | about 110 |
+| Good letters on a day as busy as today | **about 45** |
+
+So plan for **45 to 95 plays a day** with a good letter. After that, a weaker model could still write letters until the hints run out.
+
+The Fly credit is a second limit, for all days together: about 500 plays on temporary disks (see Test 3).
+
 ## Test 1: LETTER
 
 Run on 30 December 2026, from 11:05 to 11:25, inside `sixty-front`, through the Gemini connector.
@@ -137,11 +177,9 @@ These are short versions of the logs. The full ones, with times, screens and hin
 
 ### What this means for the real app
 
-- **The free Gemini key is limited per model per day.** Helium allows 20 requests a day, confirmed by Google's error message. The limit resets at 9:00 in Lagos. Gemini Neon, Carbon and 3.1 Pro each refused the one request sent to them, so they are not on the free tier.
 - **A letter took 5 to 75 seconds.** That is too slow to start writing it when the parcel opens.
-- **Gemini 3.5 Flash-Lite is faster but writes worse.** Practice letters took 2 to 29 seconds, but they were padded and got some facts wrong. One [third-party page](https://www.scriptbyai.com/gemini-api-free-tier-limits/) lists 500 free requests a day for it. That has not been confirmed on this key.
-- **Other models were often busy.** Gemini 3.7 Flash, 3.8 Flash and Gemma 4 mostly returned 503 errors during the tests.
-- **The Fly credit ends on 6 January at 10:00.** After that, Fly's docs say no new Sprites can be created without adding a card.
+- **Gemini 3.5 Flash-Lite is faster but writes worse.** Practice letters took 2 to 29 seconds, but they were padded and got some facts wrong.
+- The free limits are now in one place, under [What $0 allows](#what-0-allows).
 
 ### Files
 
