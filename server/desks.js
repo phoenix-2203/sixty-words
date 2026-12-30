@@ -36,10 +36,10 @@ export class Desks {
 
   /** What the first page needs to know. */
   get status() {
-    if (this.now() - this.#closedAt < CLOSED_MS) return { open: false, reason: "closed" };
-    if (this.limits.leftToday === 0) return { open: false, reason: "day" };
-    if (this.#computers.size >= this.desks) return { open: false, reason: "busy" };
-    return { open: true };
+    const free = Math.max(0, this.desks - this.#computers.size);
+    if (this.now() - this.#closedAt < CLOSED_MS) return { open: false, free, reason: "closed" };
+    if (this.limits.leftToday === 0) return { open: false, free, reason: "day" };
+    return free ? { open: true, free } : { open: false, free, reason: "busy" };
   }
 
   // ---- one play, from Start to the envelope ----

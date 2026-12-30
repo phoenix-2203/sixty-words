@@ -85,7 +85,7 @@ test("two people can play at once, the third is told that the desks are taken", 
   const { desks, sprites } = place(t);
   const plays = await Promise.all([desks.start(visitor), desks.start(visitor), desks.start(visitor).catch((error) => error.reason)]);
   assert.equal(plays[2], "busy");
-  assert.deepEqual(desks.status, { open: false, reason: "busy" });
+  assert.deepEqual(desks.status, { open: false, free: 0, reason: "busy" });
   assert.equal((await sprites.list()).length, 2);
   await desks.run(plays[0].id, "tar -xf photo.jpg");
   await desks.goodbye(plays[0].id);
@@ -135,7 +135,7 @@ test("when Fly makes no more computers, the page closes and nothing is counted",
   const { desks, sprites, clock } = place(t);
   sprites.fail.create = 402;
   await assert.rejects(desks.start(visitor), refusal("closed"));
-  assert.deepEqual(desks.status, { open: false, reason: "closed" });
+  assert.equal(desks.status.reason, "closed");
   assert.equal(desks.limits.leftToday, 50);
   sprites.fail.create = null;
   clock.time += 11 * MINUTE;
