@@ -5,6 +5,7 @@ import { countWords } from "../shared/words.js";
 import { NEXT_COMMAND } from "./desk.js";
 
 const MODEL = "gemini-3.5-flash-lite";
+const FEWEST_OWN_WORDS = 2; // a hint is never only a command, unless he is almost out of words
 // Words that would tell a visitor they did badly.
 const SHAMING = /\b(wrong|mistakes?|mistyped|errors?|typos?|forgot|forget|missed|missing|careful|silly|simply|simple|easy|obvious|obviously|should|already told|pay attention)\b/i;
 
@@ -20,7 +21,7 @@ export class Hints {
    */
   async write({ step, longest, typed, screen, said }) {
     const next = NEXT_COMMAND[step];
-    const { known, does, saved } = HINTS[step];
+    const { known, does, saved, last } = HINTS[step];
     // Google's filter blocks almost every reply that contains a bare "ls", so that one is always a saved hint.
     if (step !== "look") {
       const text = `What they know so far: ${known}\nWhat they typed last: ${typed || "nothing yet"}\nWhat the screen said: ${screen || "nothing yet"}\nWhat works next: ${next}\nWhat that does: ${does}`;
@@ -29,10 +30,11 @@ export class Hints {
       if (hint && this.#mayBeSaid(hint, next, longest)) return { text: hint, by: reply.model };
     }
     const short = saved.filter((hint) => countWords(hint) <= longest);
-    return { text: short[said % short.length], by: "saved" };
+    return { text: short.length ? short[said % short.length] : last, by: "saved" };
   }
 
   #mayBeSaid(hint, next, longest) {
-    return countWords(hint) <= longest && hint.endsWith(next) && !hint.includes("\n") && !SHAMING.test(hint);
+    const words = countWords(hint);
+    return words <= longest && hint.endsWith(next) && words - countWords(next) >= FEWEST_OWN_WORDS && !hint.includes("\n") && !SHAMING.test(hint);
   }
 }

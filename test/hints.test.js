@@ -10,13 +10,14 @@ import { LONGEST_HINT, SHORTEST_HINT } from "../server/play.js";
 const about = { step: "check", longest: LONGEST_HINT, typed: "open photo", screen: "", said: 0 };
 const saying = (text) => new Hints({ gemini: { ask: async () => ({ text, model: "test-model" }) } });
 
-test("every saved hint is short, ends with the command, and there is one for his last words", () => {
-  for (const [step, { saved }] of Object.entries(HINTS)) {
+test("every saved hint is short, has words of his own and ends with the command", () => {
+  for (const [step, { saved, last }] of Object.entries(HINTS)) {
     for (const hint of saved) {
       assert.ok(countWords(hint) <= LONGEST_HINT, hint);
+      assert.ok(countWords(hint) - countWords(NEXT_COMMAND[step]) >= 3, hint);
       assert.ok(hint.endsWith(NEXT_COMMAND[step]), hint);
     }
-    assert.ok(saved.some((hint) => countWords(hint) <= SHORTEST_HINT), step);
+    assert.ok(countWords(last) <= SHORTEST_HINT && last.endsWith(NEXT_COMMAND[step]), last);
   }
 });
 
@@ -25,7 +26,7 @@ test("he says what the model wrote if it passes every check", async () => {
 });
 
 test("a long, useless or shaming hint is replaced by a saved one", async () => {
-  for (const bad of ["This one has more than eight words in it: file photo.jpg", "Trust me, it is a photo", "You forgot this: file photo.jpg", "file photo.jpg\nAlso, hello", ""]) {
+  for (const bad of ["This one has more than eight words in it: file photo.jpg", "Trust me, it is a photo", "You forgot this: file photo.jpg", "file photo.jpg\nAlso, hello", "file photo.jpg", "Type file photo.jpg", ""]) {
     assert.equal((await saying(bad).write(about)).by, "saved", bad);
   }
 });
