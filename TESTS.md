@@ -62,6 +62,18 @@ So plan for **45 to 95 plays a day** with a good letter. After that, a weaker mo
 
 The Fly credit is a second limit, for all days together: about 500 plays on temporary disks (see Test 3).
 
+### What happens on 6 January at 10:00, when the credit ends
+
+| Question | Answer from Fly's docs |
+| - | - |
+| Can the app still create a new teacher? | **No.** ["You can't create new resources"](https://docs.fly.io/about/free-plan.md) after 7 days or when the $1 is used up. Every play needs a new teacher, so new plays stop then. |
+| Does `sixty-front` keep running? | **Unknown.** The docs do not say. |
+| Does its public address keep answering? | **Unknown.** The docs do not say. |
+
+Pages checked: free plan, pricing, billing, cost management, Sprites overview, spend limits, troubleshooting, and a search of all of Fly's docs.
+
+This matters because [Hack-mas](https://fly.io/hackmas/) announces its prizes from 4 to 7 January.
+
 ## Test 1: LETTER
 
 Run on 30 December 2026, from 11:05 to 11:25, inside `sixty-front`, through the Gemini connector.
