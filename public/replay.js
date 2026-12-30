@@ -1,8 +1,8 @@
 // Plays one recorded play back in 40 seconds. It needs no server, so the first page always works.
 
-import { Screen } from "/screen.js";
-import { calm, Sheet, wait } from "/sheet.js";
-import { Voice } from "/voice.js";
+import { Screen } from "./screen.js";
+import { calm, Sheet, wait } from "./sheet.js";
+import { Voice } from "./voice.js";
 
 export class Replay {
   #run = 0;

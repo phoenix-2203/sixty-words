@@ -1,7 +1,7 @@
 // Everything he says is written out here, so nobody needs sound.
 
-import { splitWords } from "/shared/words.js";
-import { wait } from "/sheet.js";
+import { splitWords } from "../shared/words.js";
+import { wait } from "./sheet.js";
 
 const COMMAND = /(?:ls -a|ls|file \S+|cat \S+|tar -\w+ \S+)$/;
 

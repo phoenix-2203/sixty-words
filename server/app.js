@@ -68,6 +68,8 @@ export function createApp({ desks, folders }) {
         const [, id] = pathname.match(/^\/api\/plays\/([0-9a-f-]{36})(?=\/|$)/) ?? [];
         const action = actions[`${request.method} ${id ? pathname.replace(id, ":id") : pathname}`];
         if (!action) return json(response, 404, { reason: "unknown" });
+        // Any page may ask if a desk is free. Everything else works only from our own page.
+        if (action === actions["GET /api/status"]) response.setHeader("Access-Control-Allow-Origin", "*");
         return json(response, 200, (await action(id, await bodyOf(request), request)) ?? {});
       }
       if (!["GET", "HEAD"].includes(request.method)) return json(response, 405, { reason: "unknown" });

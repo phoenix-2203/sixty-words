@@ -1,5 +1,11 @@
 // Talks to the server. A refusal comes back as an error with a reason the page has a sentence for.
 
+// A plain copy of these pages can live on GitHub, so that the replay is still there when the server is not.
+// The copy has no server of its own. It asks the real one if a desk is free, and Start opens the real one.
+export const LIVE = "https://sixty-front-catao.sprites.app";
+export const isCopy = location.hostname.endsWith(".github.io");
+const server = isCopy ? LIVE : "";
+
 export class Refused extends Error {
   constructor(reason) {
     super(reason);
@@ -10,7 +16,7 @@ export class Refused extends Error {
 async function call(method, path, body, seconds = 30) {
   let response;
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${server}/api${path}`, {
       method,
       headers: body ? { "Content-Type": "application/json" } : {},
       body: body && JSON.stringify(body),

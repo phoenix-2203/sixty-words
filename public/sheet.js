@@ -1,7 +1,7 @@
 // His sheet of paper: sixty empty spaces. Words he says leave it from the end.
 // What is left at the end is filled by his letter.
 
-import { SHEET, splitWords } from "/shared/words.js";
+import { SHEET, splitWords } from "../shared/words.js";
 
 // Lengths of ordinary words, so that the empty sheet already looks like a letter.
 const LENGTHS = [3, 4, 2, 5, 3, 6, 4, 2, 7, 3, 5, 4, 3, 2, 6, 5, 3, 4, 8, 2, 4, 3, 5, 6, 2, 3, 7, 4, 3, 5];

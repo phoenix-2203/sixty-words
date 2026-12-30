@@ -1,11 +1,11 @@
 // The visitor's way through the game: the first page, the desk, the letter, the goodbye, the envelope.
 
-import { countWords, SHEET } from "/shared/words.js";
-import * as api from "/api.js";
-import { Replay } from "/replay.js";
-import { Screen } from "/screen.js";
-import { Sheet } from "/sheet.js";
-import { Voice } from "/voice.js";
+import { countWords, SHEET } from "../shared/words.js";
+import * as api from "./api.js";
+import { Replay } from "./replay.js";
+import { Screen } from "./screen.js";
+import { Sheet } from "./sheet.js";
+import { Voice } from "./voice.js";
 
 const $ = (id) => document.getElementById(id);
 const touch = matchMedia("(hover: none)").matches;
@@ -135,7 +135,10 @@ function lookAgain(times) {
   }, 15_000);
 }
 
-$("start").addEventListener("click", async () => {
+$("start").addEventListener("click", start);
+
+async function start() {
+  if (api.isCopy) return void location.assign(`${api.LIVE}/?start`);
   $("start").textContent = "Making his computer…";
   const answer = await doing([$("start")], () => api.start(browserNumber()));
   $("start").textContent = "Start";
@@ -146,7 +149,7 @@ $("start").addEventListener("click", async () => {
   sitDown(answer);
   update(answer);
   awake();
-});
+}
 
 // ---- the desk ----
 
@@ -372,7 +375,7 @@ addEventListener("pagehide", () => play?.away());
 document.addEventListener("keydown", (event) => { if (play && !event.repeat) awake(); });
 
 async function begin() {
-  const recording = await fetch("/replay.json").then((response) => response.json()).catch(() => null);
+  const recording = await fetch("replay.json").then((response) => response.json()).catch(() => null);
   if (recording) replay = new Replay({ place: $("replay-desk"), button: $("replay-button"), recording });
 
   // After a reload the visitor comes back to the same desk.
@@ -380,7 +383,12 @@ async function begin() {
   const seat = id && (await api.play(id).look().catch(() => null));
   if (!seat || !["playing", "opened", "leaving", "gone"].includes(seat.phase)) {
     keep.set("play", null);
-    return first();
+    await first();
+    if (new URLSearchParams(location.search).has("start")) {
+      history.replaceState(null, "", location.pathname);
+      if (!$("start").disabled) start();
+    }
+    return;
   }
   replay?.stop();
   play = api.play(id);
