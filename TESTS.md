@@ -1,10 +1,10 @@
 # Sixty Words: test results
 
-Technical tests only. The code is throwaway and the app has not been started. Times are Lagos time (UTC+1).
+Times are Lagos time (UTC+1). Tests 1 to 6 ran on 30 December 2026, before the app existed. Their throwaway code is in [experiments](experiments). The app is new code, and its own tests are listed separately.
 
 | # | Test | Result | Date |
 | - | - | - | - |
-| 1 | LETTER | Round 1: word count **PASS**, 16 of 16. Round 2: 7 of 8 written, all exact. The last one waits for the next free quota. The writing is for the owner to judge. | 30 Dec 2026 |
+| 1 | LETTER | Round 1: word count **PASS**, 16 of 16. Round 2: 7 of 8 written, all exact. The owner then chose the friend's voice and new rules, so the last one was cancelled. | 30 Dec 2026 |
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
 | 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
 | 4 | DEATH | Measured: a deleted address shows the sign-in page, not a 404. The API confirms the deletion in 1.4 to 1.9 s. | 30 Dec 2026 |
@@ -116,7 +116,7 @@ Tokens: 20,304 in, 784 out, 22,603 thinking. Cost: $0, because the key is on Goo
 
 ### The logs and the 16 letters
 
-These are short versions of the logs. The full ones, with times, screens and hints, are in [logs.txt](tests/01-letter/logs.txt).
+These are short versions of the logs. The full ones, with times, screens and hints, are in [logs.txt](experiments/01-letter/logs.txt).
 
 #### Log 1. 60 words left, never asked, 29 seconds
 
@@ -197,14 +197,14 @@ These are short versions of the logs. The full ones, with times, screens and hin
 
 ### Files
 
-- [letter.py](tests/01-letter/letter.py): the test code
-- [prompt_a.txt](tests/01-letter/prompt_a.txt) and [prompt_b.txt](tests/01-letter/prompt_b.txt): the two prompts
-- [logs.txt](tests/01-letter/logs.txt): the 8 full logs, as the model saw them
-- [results.json](tests/01-letter/results.json): every try, with word count, time, tokens and model
+- [letter.py](experiments/01-letter/letter.py): the test code
+- [prompt_a.txt](experiments/01-letter/prompt_a.txt) and [prompt_b.txt](experiments/01-letter/prompt_b.txt): the two prompts
+- [logs.txt](experiments/01-letter/logs.txt): the 8 full logs, as the model saw them
+- [results.json](experiments/01-letter/results.json): every try, with word count, time, tokens and model
 
 ## Test 1: LETTER, round 2
 
-**Not finished: 7 of 8 letters.** Run on 30 December 2026 from inside `sixty-front`, all on one model, **Gemini 3.6 Flash**. Its free limit of 20 requests a day ran out before the last letter. Google's answer says to try again after 9:00 on 31 December.
+**Stopped at 7 of 8 letters.** Run on 30 December 2026 from inside `sixty-front`, all on one model, **Gemini 3.6 Flash**. Its free limit of 20 requests a day ran out before the last letter. The owner chose voice 2, the friend, on the evening of 30 December and cancelled that letter to save the quota.
 
 The requests asked for "Gemini 3.5 Flash". Google now answers that name with Gemini 3.6 Flash, and every reply says so.
 
@@ -213,7 +213,7 @@ The requests asked for "Gemini 3.5 Flash". Google now answers that name with Gem
 | Exact word count | 7 of 7, all right first time |
 | None of the banned words, commands, file names, digits or counts, and the visitor's answer is not repeated | 7 of 7, checked by code |
 | Time for one letter | 15 to 118 s |
-| Which voice is better | Not judged here |
+| Which voice is better | The owner chose voice 2, the friend |
 
 ### How it was done
 
@@ -225,7 +225,7 @@ The requests asked for "Gemini 3.5 Flash". Google now answers that name with Gem
 
 ### The visitors and their letters
 
-The full logs, and exactly what the model was told, are in [logs.txt](tests/01-letter/round2/logs.txt).
+The full logs, and exactly what the model was told, are in [logs.txt](experiments/01-letter/round2/logs.txt).
 
 #### Visitor 1. An ordinary answer, 37 words left
 
@@ -249,7 +249,7 @@ The full logs, and exactly what the model was told, are in [logs.txt](tests/01-l
 
 **Voice 1, the old teacher.** You did not tell me who helped you, but you kept coming back. A person only asks when they are already moving forward. Most just sit still and wait for it.
 
-**Voice 2, the friend.** *Not written yet. The free daily limit ran out.*
+**Voice 2, the friend.** *Never written. The free daily limit ran out, and the owner cancelled it.*
 
 #### Visitor 4. Never asks, so is never asked, 60 words left
 
@@ -499,4 +499,4 @@ The gate does not try to clean up a dangerous line. A line must match one of a f
 
 The cost is worked out from [Deepgram's price list](https://deepgram.com/pricing). The Fly connector does not pass on Deepgram's own count. Deepgram gives new accounts $200 of free credit that does not expire and needs no card, so this was free.
 
-**Plan for the app:** record a few lines once and reuse them for every visitor. Ten lines of about 40 characters would use about $0.012 of the free credit, once. This first recording can already be reused: [who-helped-you.mp3](tests/06-voice/who-helped-you.mp3).
+**Plan for the app:** record a few lines once and reuse them for every visitor. Ten lines of about 40 characters would use about $0.012 of the free credit, once. This first recording can already be reused: [who-helped-you.mp3](experiments/06-voice/who-helped-you.mp3).

@@ -10,3 +10,6 @@ sprites.json
 pending-login.json
 
 __pycache__/
+
+node_modules/
+data/
