@@ -14,6 +14,7 @@ const AWAY_MS = 1.5 * MINUTE; // the page was closed. A reload comes back well b
 const REMEMBERED_MS = 30 * MINUTE; // after the ending, so there is time to write an envelope
 const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
+const THINKING_MS = 6_000; // someone who knows the last step often asks him once more. A letter begun before that would be wasted
 
 /** Something the visitor asked for that can't happen now. The page has a sentence for each reason. */
 export class Refusal extends Error {
@@ -49,7 +50,7 @@ export class Desks {
     const refused = this.limits.take(visitor);
     if (refused) throw new Refusal(refused);
 
-    const seat = { id: randomUUID(), computer: newName(), play: new Play(), touched: this.now(), awaySince: null, busy: true, typed: "", screen: "", checking: false, leftEnvelope: false };
+    const seat = { id: randomUUID(), computer: newName(), play: new Play(), touched: this.now(), awaySince: null, busy: true, typed: "", screen: "", checking: false, draft: this.letters.draft(), soon: null, letter: null, leftEnvelope: false };
     this.#computers.add(seat.computer);
     this.#seats.set(seat.id, seat);
     this.awake.hold();
@@ -71,7 +72,7 @@ export class Desks {
     return { id: seat.id, ...seat.play.view };
   }
 
-  async look(id) {
+  look(id) {
     return this.#seat(id).play.view;
   }
 
@@ -92,22 +93,34 @@ export class Desks {
       }
       const { exit, output } = await this.#runOrRepair(seat, argv);
       seat.screen = tidy(output).slice(0, 300);
-      if (exit === 0 && seat.play.ran(argv)) {
-        if (await seat.checking) return this.#stop(seat); // his answer was still being read
-        const { left, asks, answer } = seat.play;
-        const letter = await this.letters.write({ left, asked: asks > 0, answer });
-        seat.play.writes(letter.text);
+      if (exit === 0) {
+        clearTimeout(seat.soon);
+        if (seat.play.ran(argv)) {
+          seat.letter = this.#finishLetter(seat);
+          seat.letter.catch((error) => console.error("letter:", error.message)); // the page may be closed by now
+        } else seat.soon = setTimeout(() => this.#beginLetter(seat), THINKING_MS);
       }
       return { output: tidy(output), ...seat.play.view };
     });
   }
 
+  /** His letter, once the parcel is open. This can take a while, but never much longer than letters.longestWaitMs. */
+  async letter(id) {
+    const seat = this.#seat(id, ["opened", "leaving", "gone"]);
+    if (await seat.letter) return this.#stop(seat);
+    return seat.play.view;
+  }
+
   /** Asks him for help. He says a hint, or only points if he has to save his last words. */
   async ask(id) {
-    return this.#oneAtATime(id, ["playing"], async ({ play, typed, screen }) => {
+    return this.#oneAtATime(id, ["playing"], async (seat) => {
+      const { play, typed, screen } = seat;
+      clearTimeout(seat.soon);
       if (!play.longestHint) return { points: NEXT_COMMAND[play.step], ...play.view };
       const hint = await this.hints.write({ step: play.step, longest: play.longestHint, typed, screen, said: play.asks });
-      return { said: play.hear(hint.text), ...play.view };
+      const said = play.hear(hint.text);
+      this.#beginLetter(seat);
+      return { said, ...play.view };
     });
   }
 
@@ -119,12 +132,14 @@ export class Desks {
       seat.checking = this.care.neededForText(seat.play.answer);
       if (await seat.checking) return this.#stop(seat);
     }
+    this.#beginLetter(seat);
     return seat.play.view;
   }
 
   /** Deletes his computer. Resolves only when the API says that it does not exist any more. */
   async goodbye(id) {
     return this.#oneAtATime(id, ["opened", "leaving"], async (seat) => {
+      if (!seat.play.letter) throw new Refusal("one-moment");
       seat.play.phase = "leaving";
       seat.play.forget();
       const proof = await this.#delete(seat.computer).catch((error) => console.error("goodbye:", error.message));
@@ -200,6 +215,19 @@ export class Desks {
     }
   }
 
+  /** Only once they know how to open the parcel, and never while they may still answer his question. */
+  #beginLetter({ play, draft }) {
+    if (play.phase === "playing" && play.step === "open" && play.question !== "waiting") draft.begin(play.forTheLetter);
+  }
+
+  /** Resolves to true if the game has to stop instead, because of what they answered. */
+  async #finishLetter(seat) {
+    const letter = seat.draft.finish(seat.play.forTheLetter);
+    if (await seat.checking) return true;
+    seat.play.writes((await letter).text);
+    return false;
+  }
+
   #setUp(seat) {
     return this.sprites.run(seat.computer, setupCommand(), { timeoutMs: 20_000 }).then(({ exit, output }) => {
       if (exit !== 0) throw new Error(`the desk could not be set: ${output.slice(0, 200)}`);
@@ -229,6 +257,8 @@ export class Desks {
   }
 
   #leave(seat) {
+    clearTimeout(seat.soon);
+    seat.draft.drop();
     seat.play.forget();
     this.#seats.delete(seat.id);
     if (this.#computers.has(seat.computer)) this.#clear(seat.computer);

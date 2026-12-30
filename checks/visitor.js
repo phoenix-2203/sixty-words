@@ -27,6 +27,7 @@ export async function sitDown() {
     run: (line) => post("run", { line }),
     ask: () => post("ask"),
     reply: (text) => post("reply", { answer: text }),
+    letter: async () => (await http("GET", `/api/plays/${answer.id}/letter`)).answer,
     goodbye: () => post("goodbye"),
     envelope: async () => (await http("GET", `/api/plays/${answer.id}/envelope`)).answer,
     leave: (text) => post("envelope", { text }),

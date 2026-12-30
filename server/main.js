@@ -32,3 +32,6 @@ createApp({ desks, folders: config.folders(folder) }).listen(config.PORT, "0.0.0
 
 desks.clearOrphans().catch((error) => console.error("orphans:", error.message));
 setInterval(() => desks.sweep().catch((error) => console.error("sweep:", error.message)), 20_000);
+
+// One broken play must never end the other one.
+process.on("unhandledRejection", (error) => console.error("unexpected:", error?.message));

@@ -54,6 +54,7 @@ export function createApp({ desks, folders }) {
     "POST /api/plays/:id/run": (id, body) => desks.run(id, body.line),
     "POST /api/plays/:id/ask": (id) => desks.ask(id),
     "POST /api/plays/:id/reply": (id, body) => desks.reply(id, text(body.answer)),
+    "GET /api/plays/:id/letter": (id) => desks.letter(id),
     "POST /api/plays/:id/goodbye": (id) => desks.goodbye(id),
     "GET /api/plays/:id/envelope": (id) => desks.envelope(id),
     "POST /api/plays/:id/envelope": (id, body) => desks.leaveEnvelope(id, text(body.text)),

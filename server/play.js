@@ -67,6 +67,11 @@ export class Play {
     return true;
   }
 
+  /** All that the writer of his letter may know. */
+  get forTheLetter() {
+    return { left: this.left, asked: this.asks > 0, answer: this.answer };
+  }
+
   writes(letter) {
     if (countWords(letter) !== this.left) throw new Error(`The letter has ${countWords(letter)} words, the sheet has room for ${this.left}`);
     this.letter = letter;

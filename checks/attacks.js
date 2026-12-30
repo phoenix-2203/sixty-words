@@ -57,6 +57,7 @@ const deleted = [];
 for (const [i, line] of good.filter(opens).entries()) {
   const next = i === 0 ? visitor : await sitDown();
   if ((await next.run(line)).phase === "opened") work.push(line);
+  await next.letter();
   deleted.push((await next.goodbye()).proof?.answer);
 }
 

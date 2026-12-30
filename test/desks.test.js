@@ -34,6 +34,7 @@ function place(t, options = {}) {
 }
 const visitor = { address: "1.1.1.1", browser: "a" };
 const refusal = (reason) => ({ reason });
+const open = async (desks, id) => { await desks.run(id, "tar -xf photo.jpg"); return desks.letter(id); };
 const settled = () => new Promise((resolve) => setTimeout(resolve, 60));
 
 test("a whole play: look, ask, answer, open, goodbye, envelope", async (t) => {
@@ -48,9 +49,9 @@ test("a whole play: look, ask, answer, open, goodbye, envelope", async (t) => {
 
   assert.equal((await desks.run(id, "ls")).output, "label.txt\nphoto.jpg");
   assert.match((await desks.run(id, "file photo.jpg")).output, /tar archive/);
-  const opened = await desks.run(id, "tar -xf photo.jpg");
-  assert.equal(opened.phase, "opened");
-  assert.equal(countWords(opened.letter), opened.left);
+  assert.equal((await desks.run(id, "tar -xf photo.jpg")).phase, "opened");
+  const { letter, left: room } = await desks.letter(id);
+  assert.equal(countWords(letter), room);
 
   assert.throws(() => desks.envelope(id), refusal("not-now"));
   const { phase, proof } = await desks.goodbye(id);
@@ -63,7 +64,7 @@ test("a whole play: look, ask, answer, open, goodbye, envelope", async (t) => {
 test("the ending waits for the 404, however long the computer still exists", async (t) => {
   const { desks, sprites } = place(t);
   const { id } = await desks.start(visitor);
-  await desks.run(id, "tar -xf photo.jpg");
+  await open(desks, id);
   let asked = 0;
   sprites.exists = async () => ++asked < 5;
   assert.equal((await desks.goodbye(id)).phase, "gone");
@@ -73,7 +74,7 @@ test("the ending waits for the 404, however long the computer still exists", asy
 test("if the computer can't be deleted, the page never hears that he is gone", async (t) => {
   const { desks, sprites } = place(t);
   const { id } = await desks.start(visitor);
-  await desks.run(id, "tar -xf photo.jpg");
+  await open(desks, id);
   sprites.fail.remove = 503;
   await assert.rejects(desks.goodbye(id), refusal("still-here"));
   assert.equal((await desks.look(id)).phase, "leaving");
@@ -87,7 +88,7 @@ test("two people can play at once, the third is told that the desks are taken", 
   assert.equal(plays[2], "busy");
   assert.deepEqual(desks.status, { open: false, free: 0, reason: "busy" });
   assert.equal((await sprites.list()).length, 2);
-  await desks.run(plays[0].id, "tar -xf photo.jpg");
+  await open(desks, plays[0].id);
   await desks.goodbye(plays[0].id);
   assert.equal(desks.status.open, true);
   assert.equal(await desks.start(visitor).then((play) => play.phase), "playing");
@@ -99,14 +100,14 @@ test("a desk is freed after ten quiet minutes, and sooner if the page was closed
   desks.away(closed.id);
   clock.time += 2 * MINUTE;
   await desks.sweep();
-  await assert.rejects(desks.look(closed.id), refusal("cleared"));
+  assert.throws(() => desks.look(closed.id), refusal("cleared"));
   assert.equal((await sprites.list()).length, 1);
   clock.time += 7 * MINUTE;
   await desks.sweep();
   assert.equal((await desks.look(quiet.id)).phase, "playing");
   clock.time += 2 * MINUTE;
   await desks.sweep();
-  await assert.rejects(desks.look(quiet.id), refusal("cleared"));
+  assert.throws(() => desks.look(quiet.id), refusal("cleared"));
   assert.equal((await sprites.list()).length, 0);
   await desks.sweep();
   assert.deepEqual([awake[0], awake.at(-1)], ["--for 15m", "--release"]);
@@ -158,7 +159,8 @@ test("opening the parcel waits for a worrying answer that is still being read", 
   const { id } = await desks.start(visitor);
   await desks.ask(id);
   const reply = desks.reply(id, "something worrying");
-  assert.deepEqual(await desks.run(id, "tar -xf photo.jpg"), { care: true });
+  await desks.run(id, "tar -xf photo.jpg");
+  assert.deepEqual(await desks.letter(id), { care: true });
   assert.deepEqual(await reply, { care: true });
 });
 
@@ -192,6 +194,36 @@ test("someone who asks and asks still gets a letter, and is never stuck", async 
   do answer = await desks.ask(id); while (answer.said);
   assert.equal(answer.points, "ls");
   assert.ok(answer.left >= 10);
-  const { letter, left } = await desks.run(id, "tar -xf photo.jpg");
+  await desks.run(id, "tar -xf photo.jpg");
+  const { letter, left } = await desks.letter(id);
   assert.equal(countWords(letter), left);
+});
+
+/** A writer that only remembers what it was asked for. */
+const listening = (requests) => ({ name: "listening", write: async (request) => { requests.push(request); return Array(request.left).fill("word").join(" "); } });
+
+test("his letter is begun before the parcel is open, and begun again when he spends more words", async (t) => {
+  const requests = [];
+  const { desks } = place(t, { letters: new Letters({ writers: [listening(requests)] }) });
+  const { id } = await desks.start(visitor);
+  await desks.ask(id);
+  await desks.run(id, "file photo.jpg");
+  assert.deepEqual(requests, [], "not while he still waits for an answer");
+  await desks.reply(id, "My aunt.");
+  assert.deepEqual(requests, [{ left: 49, asked: true, answer: "My aunt." }]);
+  const { left } = await desks.ask(id);
+  assert.deepEqual(requests.at(-1), { left, asked: true, answer: "My aunt." });
+  const { letter } = await open(desks, id);
+  assert.equal(countWords(letter), left);
+  assert.equal(requests.length, 2, "nothing changed before the parcel opened, so no third letter");
+});
+
+test("the goodbye waits until there is a letter", async (t) => {
+  const slow = { name: "slow", write: () => new Promise((resolve) => setTimeout(resolve, 60, null)) };
+  const { desks } = place(t, { letters: new Letters({ writers: [slow] }) });
+  const { id } = await desks.start(visitor);
+  assert.equal((await desks.run(id, "tar -xf photo.jpg")).letter, null);
+  await assert.rejects(desks.goodbye(id), refusal("one-moment"));
+  await desks.letter(id);
+  assert.equal((await desks.goodbye(id)).phase, "gone");
 });

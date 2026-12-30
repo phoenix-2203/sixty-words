@@ -286,9 +286,17 @@ $("still-here").addEventListener("click", async () => {
 
 async function readLetter({ letter }, pace) {
   $("question").hidden = $("computer").hidden = $("ask-box").hidden = true;
-  voice.clear();
   document.querySelector("#desk h2").textContent = "The parcel is open. This is for you.";
   awake();
+  if (!letter) {
+    voice.aside("He is writing.");
+    const rest = sheet.writing();
+    const answer = await doing([], () => play.letter());
+    rest();
+    if (!answer) return;
+    letter = answer.letter;
+  }
+  voice.clear();
   await sheet.fill(letter, pace);
   $("goodbye-box").hidden = false;
   $("goodbye").focus();
@@ -380,7 +388,7 @@ async function begin() {
   sitDown(seat);
   update(seat);
   awake();
-  if (seat.letter) return readLetter(seat, () => {});
+  if (seat.phase !== "playing") return readLetter(seat, seat.letter ? () => {} : undefined);
 }
 
 begin();

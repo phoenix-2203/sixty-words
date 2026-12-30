@@ -34,6 +34,7 @@ export const play = (id) => ({
   run: (line) => call("POST", `/plays/${id}/run`, { line }, 60),
   ask: () => call("POST", `/plays/${id}/ask`, {}),
   reply: (answer) => call("POST", `/plays/${id}/reply`, { answer }),
+  letter: () => call("GET", `/plays/${id}/letter`, undefined, 45),
   goodbye: () => call("POST", `/plays/${id}/goodbye`, {}, 60),
   envelope: () => call("GET", `/plays/${id}/envelope`),
   leave: (text) => call("POST", `/plays/${id}/envelope`, { text }),

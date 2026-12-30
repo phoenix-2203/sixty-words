@@ -17,7 +17,8 @@ const play = async (visitor, answer) => {
   await visitor.run("ls");
   await visitor.run("file photo.jpg");
   said.push(...(await visitor.ask()).said);
-  const { letter, left } = await visitor.run("tar -xf photo.jpg");
+  await visitor.run("tar -xf photo.jpg");
+  const { letter, left } = await visitor.letter();
   const { proof } = await visitor.goodbye();
   return { said, left, words: letter.split(/\s+/).length, answer: proof.answer, seconds: proof.seconds };
 };
@@ -26,4 +27,5 @@ console.log(await Promise.all(seated.map((visitor, i) => play(visitor, ["My aunt
 const next = await sitDown();
 console.log("after both left, the third gets:", next.refused ?? "a desk");
 await next.run("tar -xf photo.jpg");
+await next.letter();
 console.log("deleted:", (await next.goodbye()).proof.answer, "| computers left behind:", (await sprites().list()).length);

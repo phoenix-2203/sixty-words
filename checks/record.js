@@ -12,7 +12,8 @@ await visitor.reply(ANSWER);
 const desk = await visitor.run("ls");
 const kind = await visitor.run("file photo.jpg");
 const second = await visitor.ask();
-const opened = await visitor.run("tar -xf photo.jpg");
+await visitor.run("tar -xf photo.jpg");
+const opened = await visitor.letter();
 const { proof } = await visitor.goodbye();
 
 console.log(JSON.stringify({

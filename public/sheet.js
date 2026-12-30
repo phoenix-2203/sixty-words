@@ -70,10 +70,20 @@ export class Sheet {
 
   /** He almost says something: the last spaces stir, then rest again. */
   stir() {
+    this.#lift([...this.words.querySelectorAll(".slot:not(.gone)")].slice(-4));
+  }
+
+  /** While he writes, a small wave runs over the empty spaces. Returns a way to stop it. */
+  writing() {
+    const slots = [...this.words.querySelectorAll(".slot:not(.gone)")];
+    let at = 0;
+    const timer = setInterval(() => this.#lift([slots[at++ % slots.length]]), 140);
+    return () => clearInterval(timer);
+  }
+
+  #lift(slots) {
     if (calm()) return;
-    for (const slot of [...this.words.querySelectorAll(".slot:not(.gone)")].slice(-4)) {
-      slot.animate([{ transform: "none" }, { transform: "translateY(-5px)" }, { transform: "none" }], { duration: 900, easing: "ease-in-out" });
-    }
+    for (const slot of slots) slot.animate([{ transform: "none" }, { transform: "translateY(-5px)" }, { transform: "none" }], { duration: 900, easing: "ease-in-out" });
   }
 
   /** The letter appears word by word in the spaces that are left. pace waits a little before the next word. */
