@@ -1,0 +1,64 @@
+/* Every colour, typeface and size of the desk. Nothing else in the app has a colour of its own. */
+
+@font-face { font-family: "His Hand"; src: url("fonts/covered-by-your-grace.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "His Computer"; src: url("fonts/departure-mono.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Plain"; src: url("fonts/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Plain"; src: url("fonts/atkinson-hyperlegible-next-ext.woff2") format("woff2"); font-weight: 200 800; font-display: swap; unicode-range: U+0100-02BA, U+0300-036F, U+1E00-1EFF; }
+
+:root {
+  /* paper, desk and ink. The light on top of them is drawn by light.js */
+  --paper: #ffffff;
+  --desk: #d9d5e2;
+  --desk-worn: #b9b5c9;
+  --ink: #111a4d;
+  --ink-deep: #0b1138;
+  --ink-24: #111a4d3d;
+  --ink-40: #111a4d66;
+  --ink-70: #111a4db3;
+  --ink-6: #111a4d12;
+  --pale: #f3f5ff;
+  --cost: #c4184d;
+  --run: #c91c50;
+  --run-low: #b01445;
+  --run-edge: #7d0c30;
+  --shine: #ffffff66;
+  --night-40: #0b103466;
+  --night-50: #0b103480;
+
+  /* his computer */
+  --case: #fffefb;
+  --case-low: #e2e0ea;
+  --key: #ffffff;
+  --key-low: #f3f1f5;
+  --key-edge: #b9b8ca;
+  --glass: #141b40;
+  --glass-edge: #0b1030;
+  --glow: #dfe7ff;
+  --glow-soft: #a3aeea;
+  --cursor: #ffd59a;
+
+  /* text that lies on the desk itself. It turns pale when the light is gone */
+  --on-desk: var(--ink-deep);
+  --button: var(--ink);
+  --on-button: var(--paper);
+
+  --hand: "His Hand", "Plain", cursive;
+  --screen: "His Computer", ui-monospace, monospace;
+  --plain: "Plain", system-ui, sans-serif;
+
+  --ease: cubic-bezier(0.3, 0, 0.2, 1);
+
+  /* One unit of the drawing. The whole desk is drawn for 1440 by 900 and grows and shrinks with the window. */
+  --page: min(1.4px, calc(100vw / 1440), calc(100dvh / 900));
+  --u: var(--page);
+}
+
+[data-light="dusk"] {
+  --on-desk: var(--pale);
+  --button: var(--pale);
+  --on-button: var(--ink);
+}
+
+@media (max-width: 900px), (max-aspect-ratio: 1 / 1) {
+  :root { --page: min(1.45px, calc(100vw / 390)); }
+}
