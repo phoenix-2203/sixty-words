@@ -29,13 +29,14 @@ export const FILES = ["label.txt", ".receipt", PARCEL];
 
 // Runs once on a new computer, before the visitor arrives. Never with anything a visitor typed.
 const SETUP = `set -e
-rm -rf "$1" /tmp/pack
-mkdir -p "$1" /tmp/pack
-: > /tmp/pack/${LETTER}
-tar -cf "$1/${PARCEL}" --owner=friend:1000 --group=friend:1000 -C /tmp/pack ${LETTER}
+rm -rf "$1"
+mkdir -p "$1"
+pack=$(mktemp -d)
+: > "$pack/${LETTER}"
+tar -cf "$1/${PARCEL}" --owner=friend:1000 --group=friend:1000 --mode=644 -C "$pack" ${LETTER}
+rm -r "$pack"
 printf '%s' "$2" > "$1/label.txt"
-printf '%s' "$3" > "$1/.receipt"
-rm -rf /tmp/pack`;
+printf '%s' "$3" > "$1/.receipt"`;
 
 export const setupCommand = (folder = FOLDER) => ["sh", "-c", SETUP, "sh", folder, LABEL, RECEIPT];
 
