@@ -319,6 +319,28 @@ Each time, `sixty-front` created a teacher from a checkpoint of `teacher-1`, ran
 - It can create at most 15 Sprites, and it ends after 2 hours.
 - It was never printed or committed. It is stored on `sixty-front` in a file only its own user can read.
 
+### What one teacher costs on Fly
+
+Measured with Fly's own usage records on one full play: 5 min 10 s and 10 commands, from creation to deletion. Prices are Fly's list prices.
+
+| | Normal disk | Temporary disk |
+| - | - | - |
+| Computing (CPU) | $0.0001 | $0.0000 |
+| Memory | $0.0005 | $0.0006 |
+| Disk writes | $0.0034 (684 writes) | $0.0002 (31 writes) |
+| **One teacher, creation to deletion** | **$0.0040** | **$0.0008** |
+| `sixty-front` staying awake for that play (average of two) | $0.0010 | $0.0010 |
+| **One whole play** | **$0.0050** | **$0.0019** |
+| **Plays the remaining credit covers** | **about 180** | **about 500** |
+
+- Almost all of the cost on a normal disk is disk writes. Fly does not count a temporary disk as storage. A teacher only lives for one play, so it loses nothing by using one.
+- Today's tests used about $0.06 at list price, so about $0.94 of the $1.00 is left. Fly's bill shows it later.
+- Visitors who look at the page without playing also keep `sixty-front` awake. That is not included.
+
+### Two players at once, not one
+
+The free plan allows 3 Sprites in all. `sixty-front` and a template leave room for one teacher at a time. The template is not needed: three teachers made from nothing, on a temporary disk, were ready after 1.5, 2.5 and 2.7 seconds (3 of 3 worked). That leaves room for **two visitors at once**.
+
 ### Run 1: FAIL, 9 of 10
 
 `sixty-front` created `teacher-2` from a checkpoint of `teacher-1`, ran a command in it and deleted it, 10 times. It used the same name every time.

@@ -1,0 +1,32 @@
+{
+ "at": "2026-12-30 14:04:05 UTC",
+ "results": [
+  {
+   "name": "teacher-24",
+   "create_status": 201,
+   "create_s": 2.257,
+   "set_up_s": 0.202,
+   "ready_after_s": 2.459,
+   "ok": true,
+   "delete_status": 204
+  },
+  {
+   "name": "teacher-25",
+   "create_status": 201,
+   "create_s": 2.194,
+   "set_up_s": 0.493,
+   "ready_after_s": 2.688,
+   "ok": true,
+   "delete_status": 204
+  },
+  {
+   "name": "teacher-26",
+   "create_status": 201,
+   "create_s": 1.055,
+   "set_up_s": 0.439,
+   "ready_after_s": 1.494,
+   "ok": true,
+   "delete_status": 204
+  }
+ ]
+}

@@ -6,6 +6,7 @@ named teacher-*. The token is read from a private file and never printed.
   python3 life.py base                 make teacher-1, put a parcel on it, checkpoint it
   python3 life.py cycles out.json 3    10 times: create a teacher from the checkpoint, use it, delete it.
                                        They are numbered from 3. Run 1 used teacher-2 every time.
+  python3 life.py scratch out.json 24  3 times: the same without a checkpoint, on a temporary disk
 """
 import json
 import os
@@ -120,5 +121,27 @@ def cycles(out, first):
     print(f"{sum(r['ok'] for r in rows)} of {CYCLES} worked")
 
 
+def scratch(out, first):
+    rows = []
+    for n in range(3):
+        name, begin = f"teacher-{first + n}", time.monotonic()
+        status, events, create = api("POST", "/sprites", {"name": name, "config": {"max_cpus": 1, "max_ram_gb": 1, "ephemeral_disk": True}})
+        row = {"name": name, "create_status": status, "create_s": create}
+        rows.append(row)
+        if status >= 400:
+            row["problem"] = json.dumps(events[-1:])[:300]
+        else:
+            status, last, events, row["set_up_s"] = run(name, SETUP + "\ntar -xOf ~/desk/.parcel letter.txt")
+            row["ready_after_s"] = round(time.monotonic() - begin, 3)
+            row["ok"] = last.get("exit_status") == 0 and "This is a test letter" in (last.get("stdout") or "")
+            row["delete_status"] = api("DELETE", f"/sprites/{name}")[0]
+        print(json.dumps(row), flush=True)
+        json.dump({"at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()), "results": rows}, open(out, "w"), indent=1)
+        time.sleep(SECONDS_BETWEEN_CREATES)
+
+
 if __name__ == "__main__":
-    base() if sys.argv[1] == "base" else cycles(sys.argv[2], int(sys.argv[3]))
+    if sys.argv[1] == "base":
+        base()
+    else:
+        {"cycles": cycles, "scratch": scratch}[sys.argv[1]](sys.argv[2], int(sys.argv[3]))
