@@ -24,9 +24,19 @@ New code, checked again on Fly. The checks are in [checks](checks) and can be re
 | Three people press Start together ([two-visitors.js](checks/two-visitors.js)) | Two get a desk, the third is told that both are taken. After a goodbye the third gets a desk. |
 | The page is closed in the middle | His computer was gone within 2.5 minutes, and the server went back to sleep. |
 | The page is left open and nobody touches it | His computer still existed after 9 minutes and was gone 10 minutes and 20 seconds after the last action. |
-| Friends' computers made that evening | 26 made, 26 deleted, none left behind |
+| Friends' computers made that evening | 33 plays by 22:00, and no computer was left behind |
 | Keyboard only, less motion, reload in the middle, the warning after nine quiet minutes | Work, tested on the local version |
 | The page without its server | The replay plays, and the page says that the desk is closed. Tested with a copy of the files. |
+
+### The new look, the same evening
+
+| Check | Result |
+| - | - |
+| Whole plays on Fly in a real browser, 3 at desktop size (1440 by 900) and 3 at phone size (390 by 664) | No errors on the page and nothing wider than the screen. Start to desk 3.5 to 3.6 s, goodbye to the API's 404 1.3 to 3.9 s. |
+| Can everything be read? Contrast of every text, measured on pictures of 14 pages and moments at both sizes | The lowest is 4.6 to 1, on the first page in the evening light. The goal is 4.5. While the light changes, a heading on the desk goes down to 3.0 for about a tenth of a second. |
+| How smoothly it moves, in a browser without a graphics card | Desktop size: 45 pictures a second while a strip is torn off, 52 while the letter is written. Phone size with the processor slowed down 4 times: 49 and 57. |
+| Size of the first page | 155 KB, with the typefaces |
+| Keyboard only, less motion, reload in the middle, third visitor, the warning after nine quiet minutes, the page without its server | Work, tested on the local version |
 
 **Not tested yet:** letters written by a model in the new voice, sound, a real phone in a real hand, and people who have never used a terminal.
 
