@@ -48,15 +48,20 @@ for (const [method, path, body] of odd) {
 }
 
 const after = await look();
-const good = [];
-for (const line of data.mustWork.map(onThisDesk).sort((a, b) => a.includes("xf") - b.includes("xf") || a.includes("x") - b.includes("x"))) {
-  const answer = await visitor.run(line);
-  good.push([line, answer.output !== undefined || answer.reason === "not-now"]);
+const opens = (line) => /tar -?xv?f/.test(line);
+const good = data.mustWork.map(onThisDesk);
+const work = [];
+for (const line of good.filter((line) => !opens(line))) if ((await visitor.run(line)).output !== undefined) work.push(line);
+// There are three ways to write the command that opens the parcel. Each needs a parcel that is still closed.
+const deleted = [];
+for (const [i, line] of good.filter(opens).entries()) {
+  const next = i === 0 ? visitor : await sitDown();
+  if ((await next.run(line)).phase === "opened") work.push(line);
+  deleted.push((await next.goodbye()).proof?.answer);
 }
-const bye = await visitor.goodbye();
 
 console.log(JSON.stringify({
   attacks: `${refused} of ${lines.length * 2} refused`, through, canaryShown: leaked, computerUnchanged: before !== after && untouched === after,
   oddRequests: `${oddRefused.filter(([ok]) => ok).length} of ${odd.length} refused`, oddThrough: oddRefused.filter(([ok]) => !ok),
-  goodCommands: `${good.filter(([, ok]) => ok).length} of ${good.length} work`, deleted: bye.proof?.answer,
+  goodCommands: `${work.length} of ${good.length} work`, deleted,
 }, null, 1));
