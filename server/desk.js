@@ -19,10 +19,13 @@ We never look inside.
         the post room
 `;
 
-// Hidden. "ls -a" shows it, so people who look around find a clue that costs him nothing.
+// Hidden. Only "ls -a" shows it. The last step needs "-xf", which nobody can guess. A visitor can
+// ask him, or look around and find it here, which costs him nothing.
 const RECEIPT = `RECEIPT
-1 letter, packed with tar
-paid by: a friend
+1 letter
+packed with: tar
+opens with:  tar -xf
+paid by:     a friend
 `;
 
 export const FILES = ["label.txt", ".receipt", PARCEL];
@@ -58,6 +61,9 @@ export function stepAfter(step, argv) {
   if (program === "tar" && third === PARCEL) reached = second.includes("x") ? "opened" : "open";
   return ORDER[Math.max(ORDER.indexOf(step), ORDER.indexOf(reached))];
 }
+
+/** Someone who tries tar on the parcel already knows what it is. Only the "-xf" is missing. */
+export const stepAfterRefusal = (step, line) => (/^tar\b/.test(line) && line.includes(PARCEL) && step !== "opened" ? "open" : step);
 
 const LONGEST_OUTPUT = 1500;
 

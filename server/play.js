@@ -1,7 +1,7 @@
 // The rules of one play. No network and no clock in here: only what is allowed and what it costs.
 
 import { SHEET, countWords, splitWords } from "../shared/words.js";
-import { FILES, LETTER, stepAfter } from "./desk.js";
+import { FILES, LETTER, stepAfter, stepAfterRefusal } from "./desk.js";
 
 export const QUESTION = "Who helped you once?";
 export const LONGEST_HINT = 8;
@@ -55,6 +55,11 @@ export class Play {
     const answer = String(text ?? "").trim().slice(0, LONGEST_ANSWER);
     this.answer = answer || null;
     this.question = answer ? "answered" : "skipped";
+  }
+
+  /** Called after a line that the gate refused. It can still show how much a visitor has understood. */
+  tried(line) {
+    this.step = stepAfterRefusal(this.step, line);
   }
 
   /** Called after a command that worked. Returns true if it opened the parcel. */

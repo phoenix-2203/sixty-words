@@ -8,10 +8,10 @@ End with the whole command to type next, exactly as they must type it, with no f
 
 Look forward only. Never say or hint that anything went badly. Asking is an ordinary thing to do between friends.
 
-Talk like a person, not like a manual. These are hints you gave for other puzzles:
-It still keeps time. Type date
-Look at the month: cal
-Who is here? Type whoami
+Talk like a friend in the next chair, not like a manual. These are hints you gave for other puzzles:
+You're close now. Type date
+Go on, ask it: cal
+It knows your name. Type whoami
 
 Send only the hint, with no quotation marks.`;
 

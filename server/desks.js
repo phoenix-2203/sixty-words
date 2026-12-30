@@ -88,6 +88,7 @@ export class Desks {
       const { argv, refused } = readLine(line, seat.play.files);
       seat.typed = String(line).slice(0, 100);
       if (refused) {
+        seat.play.tried(seat.typed);
         seat.screen = "The computer does not know that command.";
         return { refused, ...seat.play.view };
       }

@@ -4,7 +4,7 @@ import { mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { FILES, LETTER, NEXT_COMMAND, PARCEL, setupCommand, stepAfter, tidy } from "../server/desk.js";
+import { FILES, LETTER, NEXT_COMMAND, PARCEL, setupCommand, stepAfter, stepAfterRefusal, tidy } from "../server/desk.js";
 import { readLine } from "../server/gate.js";
 
 function realDesk(t) {
@@ -49,4 +49,18 @@ test("steps never go back, and side roads do not open anything", () => {
 test("the screen never gets control characters or endless text", () => {
   assert.equal(tidy("a\0\0\0b\u001b[31mc\n\n"), "a b [31mc");
   assert.ok(tidy("x".repeat(9999)).length < 1600);
+});
+
+test("someone who looks around finds the last step for free", (t) => {
+  const { run } = realDesk(t);
+  assert.doesNotMatch(run(["ls"]), /receipt/);
+  assert.match(run(["ls", "-a"]), /\.receipt/);
+  assert.match(run(["cat", "--", ".receipt"]), /tar -xf/);
+  assert.doesNotMatch(run(["cat", "--", "label.txt"]), /tar/);
+});
+
+test("trying tar without -xf shows that they know what the parcel is", () => {
+  assert.equal(stepAfterRefusal("check", "tar photo.jpg"), "open");
+  assert.equal(stepAfterRefusal("check", "open photo.jpg"), "check");
+  assert.equal(stepAfterRefusal("look", "tar label.txt"), "look");
 });

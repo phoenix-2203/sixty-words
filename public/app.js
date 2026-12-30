@@ -31,11 +31,11 @@ const REFUSED = {
   ls: () => "ls works alone, or as ls -a.",
   "one-name": (line) => `${line.split(" ")[0]} needs one name after it.`,
   "no-file": () => "There is nothing here with that name.",
-  tar: () => "tar needs -xf and then a name.",
+  tar: (line) => (/^tar( [^\s-]\S*)?$/.test(line) ? "tar needs one more word, so that it knows what to do." : "tar does not know that. It needs what to do, and then a name."),
   program: () => "This computer knows five commands. You can see them below.",
 };
 
-const COMMANDS = ["ls", "ls -a", "file", "cat", "tar -xf"];
+const COMMANDS = ["ls", "ls -a", "file", "cat", "tar"];
 const PROGRAMS = new Set(["ls", "file", "cat", "tar"]);
 
 const sheet = new Sheet($("sheet"), { count: (left) => `${left} of his ${SHEET} words left` });
@@ -210,7 +210,7 @@ function tapCommand(command) {
 function tapName(name) {
   const line = $("line").value.trim();
   const words = line.split(/\s+/);
-  const needsName = /^(file|cat|tar -xf)$/.test(line) || (words.length > 1 && names.has(words.at(-1)));
+  const needsName = /^(file|cat|tar|tar -\w+)$/.test(line) || (words.length > 1 && names.has(words.at(-1)));
   $("line").value = needsName ? `${names.has(words.at(-1)) ? words.slice(0, -1).join(" ") : line} ${name}` : name;
   if (!touch) $("line").focus();
 }
