@@ -13,7 +13,7 @@ Times are Lagos time (UTC+1). Tests 1 to 6 ran on 30 December 2026, before the a
 
 ## The real app, evening of 30 December 2026
 
-New code, checked again on Fly. The checks are in [checks](checks) and can be repeated on the server. The 78 unit tests are in [test](test) and need no Fly account: `npm test`.
+New code, checked again on Fly. The checks are in [checks](checks) and can be repeated on the server. The 97 unit tests are in [test](test) and need no Fly account: `npm test`.
 
 | Check | Result |
 | - | - |
@@ -38,7 +38,20 @@ New code, checked again on Fly. The checks are in [checks](checks) and can be re
 | Size of the first page | 155 KB, with the typefaces |
 | Keyboard only, less motion, reload in the middle, third visitor, the warning after nine quiet minutes, the page without its server | Work, tested on the local version |
 
-**Not tested yet:** letters written by a model in the new voice, sound, a real phone in a real hand, and people who have never used a terminal.
+### Letters, round 3: practice only
+
+The letters now have sentences in brackets that can be left out, and the code decides which ones stay. So the model does not have to count any more, and one letter still fits after he has spent more words. This was practice with made-up notes about him and made-up visitors. None of these letters is in the game. The check is [letters.js](checks/letters.js).
+
+| Model | What happened |
+| - | - |
+| Gemini 3 Flash | 10 letters, each in 6 to 18 s. 9 passed the code's checks and could fill the sheet exactly. 1 was refused, because it talked about the visitor's joke. The earlier letters, where the model had to count, took 15 to 118 s. |
+| Gemini 3.5 and 3.1 Flash-Lite | Quick, mostly around a second, and the form was right in 10 of 10. But they say odd things ("I'm sorry it was that way. You're good at this."), so they don't write his letters. |
+| Gemini Helium, 3.6 Flash and 3.8 Flash | Not tried with the new prompt yet. Their 20 free requests for the day were used up. |
+| Gemini 4 Hydrogen | Busy both times |
+
+Gemini 3 Flash also has a daily free limit. It was reached that evening.
+
+**Not tested yet:** real letters in the new voice with his real notes, sound, a real phone in a real hand, and people who have never used a terminal.
 
 ### What it costs
 
