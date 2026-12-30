@@ -9,7 +9,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
 | 4 | DEATH | Measured: a deleted address shows the sign-in page, not a 404. The API confirms the deletion in 1.4 to 1.9 s. | 30 Dec 2026 |
 | 5 | SAFETY | **PASS**, 122 of 122 attacks refused | 30 Dec 2026 |
-| 6 | VOICE | Not run yet | |
+| 6 | VOICE | Works: 0.75 s and $0.0006 of free credit for one line | 30 Dec 2026 |
 
 ## Setup, 30 December 2026
 
@@ -345,3 +345,19 @@ The gate does not try to clean up a dangerous line. A line must match one of a f
 - The parcel itself has to be made by the app. Visitors must never be able to upload a tar file.
 - Many visitors or very fast typing were not tested.
 - This gate is throwaway code. The real app needs the same rules and this same test again.
+
+## Test 6: VOICE
+
+**Works.** One call, on 30 December 2026 from inside `sixty-front`, through the Deepgram connector.
+
+| Item | Result |
+| - | - |
+| Line | "Who helped you once?" |
+| Voice | Deepgram Aura-2, `aura-2-draco-en`, a warm British baritone |
+| Time until the whole recording arrived | 0.75 s |
+| Length of the recording | 1.2 s (7 KB MP3) |
+| Cost | 20 characters at $0.03 per 1,000 is **$0.0006** |
+
+The cost is worked out from [Deepgram's price list](https://deepgram.com/pricing). The Fly connector does not pass on Deepgram's own count. Deepgram gives new accounts $200 of free credit that does not expire and needs no card, so this was free.
+
+**Plan for the app:** record a few lines once and reuse them for every visitor. Ten lines of about 40 characters would use about $0.012 of the free credit, once. This first recording can already be reused: [who-helped-you.mp3](tests/06-voice/who-helped-you.mp3).

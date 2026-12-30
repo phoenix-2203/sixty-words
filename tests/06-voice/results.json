@@ -1,0 +1,14 @@
+{
+ "at": "2026-12-30 13:44:50 UTC",
+ "model": "aura-2-draco-en",
+ "line": "Who helped you once?",
+ "characters_sent": 20,
+ "characters_billed": "not passed on by the Fly gateway",
+ "first_byte_s": 0.753,
+ "total_s": 0.753,
+ "bytes": 7056,
+ "type": "audio/mpeg",
+ "audio_seconds": 1.176,
+ "price_per_1000_characters_usd": 0.03,
+ "cost_usd": 0.0006
+}
