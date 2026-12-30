@@ -56,9 +56,9 @@ export class Scene {
     const landed = [await this.#tear(hint, this.tray)];
     if (question) {
       this.listening(true);
-      this.answer.classList.add("quiet");
+      this.answer.classList.add("asking"); // the place to answer comes when he has asked
       landed.push(await this.#tear(question, this.asked));
-      this.answer.classList.remove("quiet");
+      this.answer.classList.remove("asking");
     }
     await Promise.all(landed.map(({ rest }) => rest));
   }
@@ -120,6 +120,7 @@ export class Scene {
   /** His computer is really gone now. What stays is the place on the desk where it stood. */
   async leaves() {
     this.light.dusk(2800, this.moon);
+    this.place.firstElementChild.classList.add("left-behind");
     const mark = this.place.querySelector(".scene > .mark");
     const fade = (element, after) => move(element, [{ opacity: 1 }, { opacity: 0 }], { lasts: 1100, after }).then(() => { element.style.opacity = 0; });
     mark.style.opacity = 0.62;
@@ -130,6 +131,7 @@ export class Scene {
 
   /** Undoes leaves(), so that the same desk can be used again. */
   returns() {
+    this.place.firstElementChild.classList.remove("left-behind");
     for (const element of [this.computer.case, this.sheet.sheet.parentElement, this.tray, this.bye, this.place.querySelector(".scene > .mark")]) element.style.opacity = "";
   }
 

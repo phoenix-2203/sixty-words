@@ -1,6 +1,6 @@
 // Plays one recorded play back in 40 seconds. It needs no server, so the first page always works.
 
-import { calm, wait } from "./motion.js";
+import { calm, move, wait } from "./motion.js";
 import { Scene } from "./scene.js";
 
 const NAMES = /^\S+(\n\S+)*$/;
@@ -65,7 +65,11 @@ export class Replay {
   async #show({ at, typed, screen, said, aside, letter, lasts, gone }, until, alive) {
     const { scene } = this;
     const { computer } = scene;
-    if (aside) scene.does(aside);
+    if (gone) await scene.leaves();
+    if (aside) {
+      scene.does(aside);
+      move(scene.aside, [{ opacity: 0 }, { opacity: 1 }], { lasts: 900 });
+    }
     if (said) {
       scene.askButton.classList.add("pressed");
       await scene.say(said);
@@ -88,7 +92,6 @@ export class Replay {
       await scene.write(letter, (i) => until(at + each * (i + 1)));
       scene.bye.hidden = false;
     }
-    if (gone) await scene.leaves();
   }
 
   /** Stops for good, because the visitor pressed Start. */
