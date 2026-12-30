@@ -214,22 +214,34 @@ test("someone who asks and asks still gets a letter, and is never stuck", async 
 });
 
 /** A writer that only remembers what it was asked for. */
-const listening = (requests) => ({ name: "listening", write: async (request) => { requests.push(request); return Array(request.left).fill("word").join(" "); } });
+const listening = (requests) => ({ name: "listening", write: async (request) => { requests.push(request); return "Goodbye. [One.] [One two.] [One two three four.] [Eight words are in this one, not more.] [And here there are sixteen, so that he can fill nearly every sheet that comes.] [This one has twenty words, because a visitor who asks only once leaves him with a lot of room to fill.]"; } });
 
-test("his letter is begun before the parcel is open, and begun again when he spends more words", async (t) => {
+test("his letter is begun as soon as they have answered, and one letter is enough when he spends more words", async (t) => {
+  const requests = [];
+  const { desks } = place(t, { letters: new Letters({ writers: [listening(requests)] }) });
+  const { id } = await desks.start(visitor);
+  await desks.ask(id);
+  assert.deepEqual(requests, [], "not while he still waits for an answer");
+  await desks.reply(id, "My aunt.");
+  assert.deepEqual(requests, [{ left: 49, asked: true, answer: "My aunt." }]);
+  await desks.run(id, "file photo.jpg");
+  const { left } = await desks.ask(id);
+  assert.ok(left < 49);
+  const { letter } = await open(desks, id);
+  assert.equal(countWords(letter), left);
+  assert.equal(requests.length, 1);
+});
+
+test("someone who never answers him still gets a letter that was begun early", async (t) => {
   const requests = [];
   const { desks } = place(t, { letters: new Letters({ writers: [listening(requests)] }) });
   const { id } = await desks.start(visitor);
   await desks.ask(id);
   await desks.run(id, "file photo.jpg");
-  assert.deepEqual(requests, [], "not while he still waits for an answer");
+  await desks.ask(id); // he knows now what they know, and that they let his question go by
+  assert.deepEqual(requests.map(({ asked, answer }) => [asked, answer]), [[true, null]]);
   await desks.reply(id, "My aunt.");
-  assert.deepEqual(requests, [{ left: 49, asked: true, answer: "My aunt." }]);
-  const { left } = await desks.ask(id);
-  assert.deepEqual(requests.at(-1), { left, asked: true, answer: "My aunt." });
-  const { letter } = await open(desks, id);
-  assert.equal(countWords(letter), left);
-  assert.equal(requests.length, 2, "nothing changed before the parcel opened, so no third letter");
+  assert.deepEqual(requests.map(({ answer }) => answer), [null, "My aunt."], "a late answer is still heard");
 });
 
 test("the goodbye waits until there is a letter", async (t) => {

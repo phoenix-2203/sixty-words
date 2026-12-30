@@ -218,16 +218,19 @@ export class Desks {
     }
   }
 
-  /** Only once they know how to open the parcel, and never while they may still answer his question. */
+  /** As soon as they have answered or skipped his question. For everybody else, once they know how to open the parcel. */
   #beginLetter({ play, draft }) {
-    if (play.phase === "playing" && play.step === "open" && play.question !== "waiting") draft.begin(play.forTheLetter);
+    const heard = play.question === "answered" || play.question === "skipped";
+    if (play.phase === "playing" && (heard || play.step === "open")) draft.begin(play.forTheLetter);
   }
 
   /** Resolves to true if the game has to stop instead, because of what they answered. */
   async #finishLetter(seat) {
     const letter = seat.draft.finish(seat.play.forTheLetter);
     if (await seat.checking) return true;
-    seat.play.writes((await letter).text);
+    const { text, by } = await letter;
+    seat.play.writes(text);
+    console.log("letter:", by); // who wrote it, never what it says
     return false;
   }
 
