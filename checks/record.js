@@ -27,7 +27,7 @@ console.log(JSON.stringify({
     { at: 16.4, said: second.said },
     { at: 20, typed: "tar -xf photo.jpg" },
     { at: 22, letter: opened.letter, lasts: 12 },
-    { at: 35.2, aside: "He's gone." },
+    { at: 35.2, aside: "He's gone.", gone: true },
     { at: 40, aside: "He's gone." },
   ],
 }, null, 1));

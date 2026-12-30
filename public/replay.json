@@ -43,7 +43,8 @@
   },
   {
    "at": 35.2,
-   "aside": "He's gone."
+   "aside": "He's gone.",
+   "gone": true
   },
   {
    "at": 40,

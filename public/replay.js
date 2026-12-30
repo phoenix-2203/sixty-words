@@ -1,39 +1,46 @@
 // Plays one recorded play back in 40 seconds. It needs no server, so the first page always works.
 
-import { Screen } from "./screen.js";
-import { calm, Sheet, wait } from "./sheet.js";
-import { Voice } from "./voice.js";
+import { calm, wait } from "./motion.js";
+import { Scene } from "./scene.js";
+
+const NAMES = /^\S+(\n\S+)*$/;
 
 export class Replay {
   #run = 0;
   #paused = false;
 
-  constructor({ place, button, recording }) {
-    const [paper, computer] = [document.createElement("div"), document.createElement("div")];
-    const parts = Object.fromEntries(["sheet", "voice", "screen"].map((name) => [name, document.createElement("div")]));
-    paper.append(parts.sheet, parts.voice);
-    computer.append(parts.screen);
-    place.replaceChildren(paper, computer);
-    this.sheet = new Sheet(parts.sheet);
-    this.voice = new Voice(parts.voice);
-    this.screen = new Screen(parts.screen, { label: "The computer's screen in the replay" });
-    // Nothing in the replay may interrupt a screen reader. The same story is in its last frame.
-    this.voice.ears.removeAttribute("role");
-    this.screen.place.setAttribute("aria-live", "off");
+  /** light is shared with the visitor's own desk, so the replay touches it only while it plays. */
+  constructor({ place, button, story, light, recording }) {
+    this.playing = false;
+    const ifPlaying = (what) => (...args) => { if (this.playing) light[what](...args); };
+    this.scene = new Scene(place, { light: { day: ifPlaying("day"), dusk: ifPlaying("dusk") } });
+    for (const part of place.querySelectorAll("[role]")) part.removeAttribute("role"); // nothing in here may interrupt a screen reader
     this.button = button;
     this.recording = recording;
+    story.textContent = tell(recording.events);
     button.addEventListener("click", () => this.#press());
-    if (calm()) this.#lastFrame();
-    else this.play();
+  }
+
+  /** The first page is shown. The replay starts by itself, but not for people who asked for less motion. */
+  open() {
+    if (!calm()) return this.play();
+    this.playing = true;
+    this.#empty();
+    this.button.textContent = "Play";
+  }
+
+  #empty() {
+    this.scene.returns();
+    this.scene.reset();
+    this.scene.price(12);
   }
 
   async play() {
     const run = ++this.#run;
+    this.playing = true;
     this.#paused = false;
     this.button.textContent = "Pause";
-    this.sheet.reset();
-    this.voice.clear();
-    this.screen.clear();
+    this.#empty();
     const alive = () => run === this.#run;
     let now = 0; // seconds played, without the pauses
     let seen = performance.now();
@@ -48,31 +55,47 @@ export class Replay {
     for (const event of this.recording.events) {
       await until(event.at);
       if (!alive()) return;
-      if (event.typed) await this.#type(event.typed, (n) => until(event.at + n * 0.1), alive);
-      if (event.screen) this.screen.answers(event.screen);
-      if (event.said) await this.sheet.take(this.voice.prepare(event.said));
-      if (event.aside) this.voice.aside(event.aside);
-      if (event.letter) {
-        const each = event.lasts / this.sheet.left;
-        let word = 0;
-        await this.sheet.fill(event.letter, () => until(event.at + each * ++word));
-      }
+      await this.#show(event, until, alive);
     }
-    if (alive()) this.button.textContent = "Play again";
-  }
-
-  /** Stops for good, for example because the visitor pressed Start. */
-  stop() {
-    this.#run++;
+    if (!alive()) return;
+    this.#empty();
     this.button.textContent = "Play again";
   }
 
-  async #type(line, tick, alive) {
-    const p = this.screen.typed("");
-    for (let n = 1; n <= line.length && alive(); n++) {
-      p.textContent = line.slice(0, n);
-      await tick(n);
+  async #show({ at, typed, screen, said, aside, letter, lasts, gone }, until, alive) {
+    const { scene } = this;
+    const { computer } = scene;
+    if (aside) scene.does(aside);
+    if (said) {
+      scene.askButton.classList.add("pressed");
+      await scene.say(said);
+      scene.askButton.classList.remove("pressed");
     }
+    if (typed) {
+      scene.listening(false);
+      const line = computer.typed("");
+      for (let n = 1; n <= typed.length && alive(); n++) {
+        line.textContent = typed.slice(0, n);
+        await until(at + n * 0.07);
+      }
+      if (screen && typed === "ls" && NAMES.test(screen)) computer.shows(screen.split("\n"));
+      else computer.answers(screen);
+      if (!letter) scene.price(8);
+    }
+    if (letter) {
+      scene.ask.hidden = true;
+      const each = lasts / scene.sheet.left;
+      await scene.write(letter, (i) => until(at + each * (i + 1)));
+      scene.bye.hidden = false;
+    }
+    if (gone) await scene.leaves();
+  }
+
+  /** Stops for good, because the visitor pressed Start. */
+  stop() {
+    this.#run++;
+    this.playing = false;
+    this.button.textContent = "Play again";
   }
 
   #press() {
@@ -86,16 +109,14 @@ export class Replay {
       this.play();
     }
   }
+}
 
-  /** For people who asked their computer for less motion: the end of the play, standing still. */
-  async #lastFrame() {
-    this.button.textContent = "Play";
-    for (const { typed, screen, said, letter, aside } of this.recording.events) {
-      if (typed) this.screen.typed(typed);
-      if (screen) this.screen.answers(screen);
-      if (said) await this.sheet.take(this.voice.prepare(said));
-      if (aside) this.voice.aside(aside);
-      if (letter) await this.sheet.fill(letter, () => {});
-    }
-  }
+/** The replay in words, for people who can't see it. */
+function tell(events) {
+  return events.map(({ typed, said, aside, letter }) => {
+    if (typed) return `The visitor types ${typed}.`;
+    if (said) return `He says: ${said.join(" ")}`;
+    if (letter) return `The parcel is open. His letter: ${letter}`;
+    return aside ?? "";
+  }).join(" ");
 }
