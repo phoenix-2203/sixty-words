@@ -1,15 +1,18 @@
 // A visitor made of code, for the checks in this folder. They run on the server, against the real game:
 //   cd ~/app && node checks/attacks.js
 
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { TOKEN_FILE } from "../server/config.js";
 import { Sprites } from "../server/sprites.js";
 
 const HERE = process.env.SIXTY_URL ?? "http://localhost:8080";
 
+// On the server itself this looks like a new visitor each time. From outside, Fly replaces the address with the real one.
+const address = () => Array.from(randomBytes(4)).join(".");
+
 export async function http(method, path, body) {
-  const response = await fetch(HERE + path, { method, headers: { "Content-Type": "application/json" }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
+  const response = await fetch(HERE + path, { method, headers: { "Content-Type": "application/json", "fly-client-ip": address() }, body: body === undefined ? undefined : typeof body === "string" ? body : JSON.stringify(body) });
   const text = await response.text();
   let answer = text;
   try { answer = JSON.parse(text); } catch { /* a page, not JSON */ }
