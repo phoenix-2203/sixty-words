@@ -19,7 +19,7 @@ const SENTENCES = {
   closed: CLOSED,
   offline: CLOSED,
   trouble: "His computer did not start. Please try again in a minute.",
-  cleared: "The desk was given to the next person, because it was quiet for a while. His computer is deleted.",
+  cleared: "Your desk was given to the next person, and his computer is deleted.",
   "one-moment": "One moment, please.",
   "no-answer": "His computer did not answer. Please try that again.",
   "still-here": "His computer is not deleted yet. Please press Goodbye once more.",

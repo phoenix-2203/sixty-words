@@ -13,7 +13,7 @@ Times are Lagos time (UTC+1). Tests 1 to 6 ran on 30 December 2026, before the a
 
 ## The real app, evening of 30 December 2026
 
-New code, checked again on Fly. The checks are in [checks](checks) and can be repeated on the server. The 76 unit tests are in [test](test) and need no Fly account: `npm test`.
+New code, checked again on Fly. The checks are in [checks](checks) and can be repeated on the server. The 77 unit tests are in [test](test) and need no Fly account: `npm test`.
 
 | Check | Result |
 | - | - |
@@ -25,7 +25,7 @@ New code, checked again on Fly. The checks are in [checks](checks) and can be re
 | The page is closed in the middle | His computer was gone within 2.5 minutes, and the server went back to sleep. |
 | The page is left open and nobody touches it | His computer still existed after 9 minutes and was gone 10 minutes and 20 seconds after the last action. |
 | Friends' computers made that evening | 24 made, 24 deleted, none left behind |
-| Keyboard only, less motion, reload in the middle | Work, tested on the local version |
+| Keyboard only, less motion, reload in the middle, the warning after nine quiet minutes | Work, tested on the local version |
 | The page without its server | The replay plays, and the page says that the desk is closed. Tested with a copy of the files. |
 
 **Not tested yet:** letters written by a model in the new voice, sound, a real phone in a real hand, and people who have never used a terminal.

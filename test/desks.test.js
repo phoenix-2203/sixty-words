@@ -113,6 +113,20 @@ test("a desk is freed after ten quiet minutes, and sooner if the page was closed
   assert.deepEqual([awake[0], awake.at(-1)], ["--for 15m", "--release"]);
 });
 
+test("nobody can keep a desk for ever, not even by typing all the time", async (t) => {
+  const { desks, clock } = place(t);
+  const { id } = await desks.start(visitor);
+  for (let minutes = 0; minutes < 44; minutes += 4) {
+    await desks.run(id, "ls");
+    clock.time += 4 * MINUTE;
+    await desks.sweep();
+  }
+  await desks.run(id, "ls");
+  clock.time += 2 * MINUTE;
+  await desks.sweep();
+  assert.throws(() => desks.look(id), refusal("cleared"));
+});
+
 test("coming back after a reload keeps the desk", async (t) => {
   const { desks, clock } = place(t);
   const { id } = await desks.start(visitor);

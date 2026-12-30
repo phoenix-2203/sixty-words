@@ -11,6 +11,7 @@ import { newName } from "./sprites.js";
 
 const MINUTE = 60_000;
 const AWAY_MS = 1.5 * MINUTE; // the page was closed. A reload comes back well before this
+const LONGEST_PLAY_MS = 45 * MINUTE; // even someone who never rests has to leave the desk to others at some point
 const REMEMBERED_MS = 30 * MINUTE; // after the ending, so there is time to write an envelope
 const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
@@ -50,7 +51,7 @@ export class Desks {
     const refused = this.limits.take(visitor);
     if (refused) throw new Refusal(refused);
 
-    const seat = { id: randomUUID(), computer: newName(), play: new Play(), touched: this.now(), awaySince: null, busy: true, typed: "", screen: "", checking: false, draft: this.letters.draft(), soon: null, letter: null, leftEnvelope: false };
+    const seat = { id: randomUUID(), computer: newName(), play: new Play(), began: this.now(), touched: this.now(), awaySince: null, busy: true, typed: "", screen: "", checking: false, draft: this.letters.draft(), soon: null, letter: null, leftEnvelope: false };
     this.#computers.add(seat.computer);
     this.#seats.set(seat.id, seat);
     this.awake.hold();
@@ -184,7 +185,8 @@ export class Desks {
     for (const seat of [...this.#seats.values()]) {
       const quiet = this.now() - seat.touched;
       const away = seat.awaySince === null ? 0 : this.now() - seat.awaySince;
-      if (seat.play.phase === "gone" ? quiet > REMEMBERED_MS : !seat.busy && (quiet > this.quietMs || away > AWAY_MS)) this.#leave(seat);
+      const over = quiet > this.quietMs || away > AWAY_MS || this.now() - seat.began > LONGEST_PLAY_MS;
+      if (seat.play.phase === "gone" ? quiet > REMEMBERED_MS : over && !seat.busy) this.#leave(seat);
     }
     await Promise.all([...this.#computers].filter((name) => !this.#inUse(name)).map((name) => this.#clear(name)));
     if (this.#computers.size === 0) this.awake.release();
