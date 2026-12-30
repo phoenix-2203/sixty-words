@@ -17,7 +17,7 @@ body {
   overflow-x: hidden;
 }
 
-p { margin: 0; }
+p { margin: 0; text-wrap: pretty; }
 h1, h2 { margin: 0; font-weight: 520; letter-spacing: -0.018em; text-wrap: balance; }
 h2:focus { outline: none; }
 button, input, textarea { font: inherit; color: inherit; }
@@ -26,10 +26,7 @@ a { color: inherit; text-underline-offset: 0.2em; }
 
 /* The light lies on everything that belongs to the desk. What must stay easy to read lies above it. */
 #light { position: fixed; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; z-index: 50; }
-h1, h2, .begin, .soft, .aside, .ask, .bye, .answer-line, .answer-note, .replay-bar, .note, #by-person, .buttons, #end p, #end button, footer, #my-turn { position: relative; z-index: 60; transition: color 0.9s var(--ease); }
-
-/* When the sun goes, the text turns pale only once the desk behind it is dark enough. */
-[data-light="dusk"] :is(h1, h2, .begin, .soft, .aside, .ask, .bye, .replay-bar, footer, .pill, .plain-button) { transition-delay: 0.9s; }
+h1, h2, .begin, .soft, .aside, .ask, .bye, .answer-line, .answer-note, .replay-bar, .note, #by-person, .buttons, #end p, #end button, footer, #my-turn { position: relative; z-index: 60; transition: color 0.3s; }
 
 .for-ears { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
@@ -48,7 +45,7 @@ h1, h2, .begin, .soft, .aside, .ask, .bye, .answer-line, .answer-note, .replay-b
   white-space: nowrap;
   cursor: pointer;
   box-shadow: 0 calc(8 * var(--u)) calc(20 * var(--u)) var(--ink-24);
-  transition: translate 0.18s var(--ease), box-shadow 0.18s var(--ease), background-color 0.9s var(--ease), color 0.9s var(--ease);
+  transition: translate 0.18s var(--ease), box-shadow 0.18s var(--ease), background-color 0.3s, color 0.3s;
 }
 .plain-button { background: none; border: 0; border-radius: 8px; min-height: 44px; padding: 0 0.7em; color: var(--on-desk); font-weight: 560; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; cursor: pointer; }
 @media (hover: hover) and (pointer: fine) {
@@ -93,6 +90,7 @@ section { min-height: 100vh; min-height: 100dvh; }
 .slot.may { border-color: var(--cost); }
 .slot.has-word { width: auto; height: auto; line-height: 1.02; vertical-align: -0.24em; }
 .slot.inked { border-color: transparent; }
+.written .slot { margin-right: 0.06em; }
 .ink { display: inline-block; clip-path: inset(-30% 101% -30% -6%); }
 .inked .ink, .slot.now .ink { clip-path: none; }
 .ink.command { font: 0.6em / 1.7 var(--screen); letter-spacing: -0.02em; }
@@ -112,7 +110,7 @@ section { min-height: 100vh; min-height: 100dvh; }
 button.command { cursor: pointer; color: inherit; }
 
 /* On a wide desk the strips lie above the computer, the newest in front. */
-.tray { position: absolute; left: calc(746 * var(--u)); top: calc(-74 * var(--u)); width: calc(590 * var(--u)); height: calc(170 * var(--u)); }
+.tray { position: absolute; z-index: 1; left: calc(746 * var(--u)); top: calc(-74 * var(--u)); width: calc(590 * var(--u)); height: calc(170 * var(--u)); }
 .tray .slip { font-size: calc(34 * var(--u)); }
 .tray .strip { position: absolute; left: 0; top: calc(82 * var(--u)); transform-origin: 0 50%; transform: translate(calc(var(--back) * 46 * var(--u)), calc(var(--back) * -78 * var(--u))) scale(calc(1 - var(--back) * 0.25)); rotate: calc(-1.7deg + var(--back) * 3.1deg); opacity: calc(2 - var(--back)); transition: transform 0.7s var(--ease), rotate 0.7s var(--ease), opacity 0.4s; }
 
@@ -120,13 +118,16 @@ button.command { cursor: pointer; color: inherit; }
 
 .talk { margin: calc(28 * var(--u)) 0 0 calc(12 * var(--u)); min-height: calc(96 * var(--u)); }
 .ask, .bye { display: flex; align-items: center; gap: calc(22 * var(--u)); }
+.bye p { text-wrap: balance; }
 .cost b { font-weight: 680; text-decoration: underline var(--cost) calc(3 * var(--u)); text-underline-offset: 0.3em; }
 .aside { margin-bottom: calc(12 * var(--u)); font-weight: 520; }
 .aside:empty { display: none; }
 .asked .strip { margin: calc(-12 * var(--u)) 0 calc(8 * var(--u)) calc(-10 * var(--u)); rotate: 0.8deg; }
 .answer-line { display: flex; align-items: center; gap: calc(12 * var(--u)); }
 .answer-line input { flex: 1; min-width: 0; height: max(46px, calc(56 * var(--u))); padding: 0 0.8em; border: 2px solid var(--ink-70); border-radius: 10px; background: var(--paper); color: var(--ink); font-size: max(16px, calc(20 * var(--u))); }
-.answer-note { margin-top: calc(10 * var(--u)); font-size: max(14px, calc(16.5 * var(--u))); line-height: 1.35; }
+.answer-line, .answer-note { transition: opacity 0.4s var(--ease), visibility 0.4s, color 0.3s; }
+.asking :is(.answer-line, .answer-note) { visibility: hidden; opacity: 0; }
+.answer-note { text-wrap: balance; margin-top: calc(10 * var(--u)); font-size: max(14px, calc(16.5 * var(--u))); line-height: 1.35; }
 
 /* ---- his small computer ---- */
 
@@ -184,12 +185,15 @@ button.command { cursor: pointer; color: inherit; }
 /* ---- the first page ---- */
 
 #first { position: relative; width: calc(1440 * var(--page)); margin: 0 auto; }
-.pitch { position: absolute; left: calc(92 * var(--page)); top: 50%; translate: 0 -50%; width: calc(500 * var(--page)); }
+.pitch { position: absolute; z-index: 60; left: calc(92 * var(--page)); top: 50%; translate: 0 -50%; width: calc(500 * var(--page)); }
 h1 { font-size: calc(49 * var(--page)); line-height: 1.14; letter-spacing: -0.024em; }
 .begin { display: flex; align-items: center; gap: calc(22 * var(--page)); margin: calc(38 * var(--page)) 0 calc(30 * var(--page)); }
 .begin .pill { font-size: max(18px, calc(25 * var(--page))); padding: calc(22 * var(--page)) calc(42 * var(--page)) calc(23 * var(--page)); }
 .pitch .note { margin-bottom: calc(24 * var(--page)); }
-.replay { --u: calc(var(--page) * 0.6); position: absolute; left: calc(566 * var(--page)); top: 50%; translate: 0 -52%; }
+/* Placed without translate: a moved box would lie under the light with everything in it, also the button. */
+.replay { --u: calc(var(--page) * 0.6); position: absolute; left: calc(566 * var(--page)); inset-block: 0 calc(20 * var(--page)); display: flex; flex-direction: column; justify-content: center; }
+/* The last picture of the replay: he is gone, as on the visitor's own desk. */
+.replay .left-behind .aside { position: absolute; left: calc(28 * var(--u)); top: calc(20 * var(--u)); font-size: calc(62 * var(--u)); font-weight: 460; letter-spacing: -0.026em; }
 .replay-bar { display: flex; align-items: center; gap: calc(16 * var(--page)); margin-left: calc(56 * var(--page)); font-size: max(15px, calc(17 * var(--page))); }
 
 /* ---- one sentence and nothing else ---- */
@@ -286,7 +290,7 @@ body:not([data-part="first"], [data-part="end"]) footer { display: none; }
 
   #first { width: auto; max-width: calc(390 * var(--page)); padding: calc(22 * var(--page)) calc(18 * var(--page)) calc(20 * var(--page)); display: flex; flex-direction: column; }
   .pitch { display: contents; }
-  .replay { position: static; translate: none; width: auto; }
+  .replay { position: static; display: block; width: auto; }
   .pitch .soft { order: 3; margin-top: calc(16 * var(--page)); }
   .pitch .note { margin-bottom: 0; }
   #before h2 { font-size: calc(35 * var(--page)); }
@@ -294,7 +298,10 @@ body:not([data-part="first"], [data-part="end"]) footer { display: none; }
   .begin { margin: calc(18 * var(--page)) 0 calc(14 * var(--page)); gap: calc(16 * var(--page)); line-height: 1.3; font-size: max(15px, calc(15.5 * var(--page))); }
   .begin .pill { font-size: calc(21 * var(--page)); padding: calc(17 * var(--page)) calc(30 * var(--page)) calc(18 * var(--page)); }
   .replay { --u: calc(var(--page) * 0.94); margin: calc(8 * var(--page)) calc(-6 * var(--page)) 0; }
-  .replay .talk, .replay .keys, .replay .run, .replay .prompt { display: none; }
+  .replay :is(.aside, .ask, .answer, .bye, .keys, .run, .prompt) { display: none; }
+  .replay .talk { margin: 0; }
+  .replay .left-behind .aside { display: block; left: calc(24 * var(--u)); top: calc(24 * var(--u)); font-size: calc(40 * var(--u)); }
+  .replay .scene > .mark { height: calc(116 * var(--u)); }
   .replay .glass { height: calc(96 * var(--u)); }
   .replay .computer { padding: calc(9 * var(--u)); margin-top: calc(10 * var(--u)); }
   .replay-bar { margin: 0 calc(14 * var(--page)); justify-content: space-between; }

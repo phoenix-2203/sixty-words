@@ -31,6 +31,7 @@ const MOON = [143, 163, 242];
 const PANES = { across: 2, down: 4, bar: 0.05 };
 const SMALL = 300; // the longer side of the drawing in dots
 const STEPS = 12; // copies that together make a soft edge
+const HALF_LIGHT = 0.45; // with less sun, pale text is easier to read on the desk than dark text
 
 export class Light {
   #from = null;
@@ -73,7 +74,6 @@ export class Light {
     this.#to = to;
     this.#start = performance.now();
     this.#lasts = this.still ? 0 : lasts;
-    document.documentElement.dataset.light = to.moon ? "dusk" : "day";
     this.#wake();
   }
 
@@ -96,6 +96,7 @@ export class Light {
         const { from, to } = { from: this.#from ?? this.#to, to: this.#to };
         this.#now = { side: to.side, late: mix(from.late, to.late, soft), sun: mix(from.sun, to.sun, soft), shade: mix(from.shade, to.shade, soft), moon: mix(from.moon, to.moon, soft) };
         this.#draw(this.still ? 0 : time / 1000);
+        document.documentElement.dataset.light = this.#now.sun < HALF_LIGHT ? "dusk" : "day";
       }
       const moving = t < 1 || (!this.still && this.#to.sun > 0);
       if (moving && !document.hidden) this.#frame = requestAnimationFrame(tick);
