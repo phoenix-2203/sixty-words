@@ -35,25 +35,27 @@ export class Replay {
     this.voice.clear();
     this.screen.clear();
     const alive = () => run === this.#run;
-    let now = 0;
+    let now = 0; // seconds played, without the pauses
+    let seen = performance.now();
+    const look = () => {
+      const time = performance.now();
+      if (!this.#paused) now += (time - seen) / 1000;
+      seen = time;
+    };
     const until = async (second) => {
-      while (now < second && alive()) {
-        await wait(100);
-        if (!this.#paused) now += 0.1;
-      }
+      for (look(); now < second && alive(); look()) await wait(this.#paused ? 100 : Math.min(100, (second - now) * 1000));
     };
     for (const event of this.recording.events) {
       await until(event.at);
       if (!alive()) return;
-      if (event.typed) await this.#type(event.typed, () => until(now + 0.1), alive);
+      if (event.typed) await this.#type(event.typed, (n) => until(event.at + n * 0.1), alive);
       if (event.screen) this.screen.answers(event.screen);
       if (event.said) await this.sheet.take(this.voice.prepare(event.said));
       if (event.aside) this.voice.aside(event.aside);
       if (event.letter) {
         const each = event.lasts / this.sheet.left;
-        const begin = now;
         let word = 0;
-        await this.sheet.fill(event.letter, () => until(begin + each * ++word));
+        await this.sheet.fill(event.letter, () => until(event.at + each * ++word));
       }
     }
     if (alive()) this.button.textContent = "Play again";
@@ -67,10 +69,9 @@ export class Replay {
 
   async #type(line, tick, alive) {
     const p = this.screen.typed("");
-    for (const letter of line) {
-      if (!alive()) return;
-      p.textContent += letter;
-      await tick();
+    for (let n = 1; n <= line.length && alive(); n++) {
+      p.textContent = line.slice(0, n);
+      await tick(n);
     }
   }
 
@@ -87,14 +88,14 @@ export class Replay {
   }
 
   /** For people who asked their computer for less motion: the end of the play, standing still. */
-  #lastFrame() {
+  async #lastFrame() {
+    this.button.textContent = "Play";
     for (const { typed, screen, said, letter, aside } of this.recording.events) {
       if (typed) this.screen.typed(typed);
       if (screen) this.screen.answers(screen);
-      if (said) this.sheet.take(this.voice.prepare(said));
+      if (said) await this.sheet.take(this.voice.prepare(said));
       if (aside) this.voice.aside(aside);
-      if (letter) this.sheet.fill(letter, () => {});
+      if (letter) await this.sheet.fill(letter, () => {});
     }
-    this.button.textContent = "Play";
   }
 }

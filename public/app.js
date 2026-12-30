@@ -55,7 +55,7 @@ function show(name) {
   for (const part of parts) part.hidden = part.dataset.part !== name;
   document.body.dataset.part = name;
   scrollTo(0, 0);
-  if (name !== "first") document.querySelector(`[data-part="${name}"] h2`)?.focus();
+  if (name !== "first") parts.find((part) => part.dataset.part === name).querySelector("h2").focus();
 }
 
 function say(id, text) {
