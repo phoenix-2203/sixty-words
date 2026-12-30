@@ -12,9 +12,9 @@ import { asLetter, refusal } from "../server/writers.js";
 
 const [model, thinking, notesFile, visitorsFile, wait = "4"] = process.argv.slice(2);
 const notes = readFileSync(notesFile, "utf8").split("\n").map((line) => line.trim()).filter(Boolean);
-const gemini = new Gemini();
 
 for (const { name, ...request } of JSON.parse(readFileSync(visitorsFile, "utf8"))) {
+  const gemini = new Gemini(); // a new one each time, so that one busy answer does not end the whole check
   const start = Date.now();
   const seconds = () => ((Date.now() - start) / 1000).toFixed(1);
   console.log(`\n== ${name}, ${request.left} words left, answer: ${request.answer ?? "-"}`);

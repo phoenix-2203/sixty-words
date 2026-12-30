@@ -64,8 +64,10 @@ export class Gemini {
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     if (!response.ok) {
-      this.#rest(model, response.status, await response.text().catch(() => ""));
-      throw new Error(`${model} answered ${response.status}`);
+      const problem = await response.text().catch(() => "");
+      this.#rest(model, response.status, problem);
+      const limit = problem.match(/"quotaId":\s*"([^"]+)"/)?.[1]; // the name of the free limit that is used up
+      throw new Error(`${model} answered ${response.status}${limit ? `, ${limit}` : ""}`);
     }
     const reply = await response.json();
     const parts = reply.candidates?.[0]?.content?.parts ?? [];
