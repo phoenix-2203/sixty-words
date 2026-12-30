@@ -17,14 +17,14 @@ New code, checked again on Fly. The checks are in [checks](checks) and can be re
 
 | Check | Result |
 | - | - |
-| A whole play in a real browser, desktop and phone size | Works from Start to the envelope, with no errors on the page. Start to desk: 2.3 to 2.8 s. Goodbye to the API's 404: 1.3 to 1.8 s. |
+| A whole play in a real browser, desktop and phone size | Works from Start to the envelope, with no errors on the page. Five plays: Start to desk 2.3 to 3.3 s, goodbye to the API's 404 1.3 to 3.9 s. |
 | SAFETY again ([attacks.js](checks/attacks.js)) | **244 of 244 refused.** These are the same 122 attacks, sent through the web server to a real friend's computer, once with the old file names and once with the names on this desk. Text hidden next to the desk was never shown, and the computer was unchanged. 20 of 20 strange web requests were refused. 11 of 11 normal commands work. |
 | HINT again ([hints.js](checks/hints.js)) | **20 of 20** have 8 words or fewer and end with the right command, on 20 new lines for this desk. The model wrote 16. The other 4 are saved hints, because Google's filter blocks a bare `ls`. |
 | Someone may hurt themselves ([care.js](checks/care.js)) | **18 of 18 right**: 8 worrying texts stop the game, 10 ordinary, sad or joking ones do not. English, Nigerian Pidgin, Spanish and French. |
 | Three people press Start together ([two-visitors.js](checks/two-visitors.js)) | Two get a desk, the third is told that both are taken. After a goodbye the third gets a desk. |
 | The page is closed in the middle | His computer was gone within 2.5 minutes, and the server went back to sleep. |
 | The page is left open and nobody touches it | His computer still existed after 9 minutes and was gone 10 minutes and 20 seconds after the last action. |
-| Friends' computers made that evening | 24 made, 24 deleted, none left behind |
+| Friends' computers made that evening | 26 made, 26 deleted, none left behind |
 | Keyboard only, less motion, reload in the middle, the warning after nine quiet minutes | Work, tested on the local version |
 | The page without its server | The replay plays, and the page says that the desk is closed. Tested with a copy of the files. |
 
