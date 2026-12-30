@@ -1,20 +1,26 @@
 // The visitor's way through the game: the first page, the desk, the letter, the goodbye, the envelope.
 
-import { countWords, SHEET } from "../shared/words.js";
+import { countWords, SHEET, splitWords } from "../shared/words.js";
 import * as api from "./api.js";
+import { COMMANDS } from "./computer.js";
+import { Light } from "./light.js";
+import { calm, move, wait } from "./motion.js";
 import { Replay } from "./replay.js";
-import { Screen } from "./screen.js";
-import { Sheet, wait } from "./sheet.js";
-import { Voice } from "./voice.js";
+import { Scene } from "./scene.js";
 
 const $ = (id) => document.getElementById(id);
 const touch = matchMedia("(hover: none)").matches;
 
+const READING_MS = 3_200; // long enough to read the line before the desk
+const QUIET_MS = 3_500; // after "He's gone." there is nothing else for a moment
+const WARNING_MS = 9 * 60_000; // the server frees the desk after ten quiet minutes
+const STUCK_MS = 25_000;
+
 const MIDNIGHT = "The desk opens again at midnight UTC.";
-const CLOSED = "The desk is closed now, so nobody can sit down. The replay below shows one whole play.";
+const CLOSED = "The desk is closed now, so nobody can sit down. The replay shows one whole play.";
 const SENTENCES = {
   busy: "Both desks are taken right now. Watch the replay for a moment. You can start as soon as one is free.",
-  day: `All of today's plays are used up. ${MIDNIGHT} The replay below shows one whole play.`,
+  day: `All of today's plays are used up. ${MIDNIGHT} The replay shows one whole play.`,
   visitor: `That was your last play for today. ${MIDNIGHT}`,
   closed: CLOSED,
   offline: CLOSED,
@@ -32,34 +38,35 @@ const REFUSED = {
   "one-name": (line) => `${line.split(" ")[0]} needs one name after it.`,
   "no-file": () => "There is nothing here with that name.",
   tar: (line) => (/^tar( [^\s-]\S*)?$/.test(line) ? "tar needs one more word, so that it knows what to do." : "tar does not know that. It needs what to do, and then a name."),
-  program: () => "This computer knows five commands. You can see them below.",
+  program: () => "This computer knows five commands: ls, ls -a, file, cat and tar.",
 };
 
-const READING_MS = 3_200; // long enough to read the line before the desk
-const QUIET_MS = 3_500; // after "He's gone." there is nothing else for a moment
+const PROBLEMS = {
+  empty: "There are no words in it yet.",
+  "too-long": "Sixty words is all there is. Please take some out.",
+  link: "Please leave out links and addresses.",
+  full: "There are too many envelopes waiting. Please try again tomorrow.",
+};
 
-const COMMANDS = ["ls", "ls -a", "file", "cat", "tar"];
 const PROGRAMS = new Set(["ls", "file", "cat", "tar"]);
+const DELETES = "This deletes his computer. He can't come back.";
 
-const sheet = new Sheet($("sheet"), { count: (left) => `${left} of his ${SHEET} words left` });
-const voice = new Voice($("voice"));
-const screen = new Screen($("screen"));
-const mySheet = new Sheet($("my-sheet"), { count: (left) => (left < 0 ? `${-left} too many` : `${left} spaces left`) });
+const light = new Light($("light"), { still: calm() });
+const scene = new Scene($("scene"), { light, tap });
+const { computer } = scene;
 
 let play = null;
 let replay = null;
-let names = new Set();
 let quietTimer, stuckTimer, waitTimer;
 
 // ---- small helpers ----
 
-const parts = [...document.querySelectorAll("[data-part]")];
+const parts = [...document.querySelectorAll("main > [data-part]")];
 function show(name) {
   for (const part of parts) part.hidden = part.dataset.part !== name;
-  for (const word of document.querySelectorAll(".flying")) word.remove();
   document.body.dataset.part = name;
   scrollTo(0, 0);
-  if (name !== "first") parts.find((part) => part.dataset.part === name).querySelector("h2").focus();
+  if (name !== "first") $(name).querySelector("h2").focus({ preventScroll: true });
 }
 
 function say(id, text) {
@@ -83,6 +90,9 @@ function browserNumber() {
   }
 }
 
+const buttonsOf = (element) => [...element.querySelectorAll("button")];
+const focusLine = () => { if (!touch) computer.line.focus({ preventScroll: true }); };
+
 /** Does one thing with the server. Buttons wait meanwhile, and a problem gets a plain sentence. */
 async function doing(buttons, action) {
   say("trouble");
@@ -95,7 +105,7 @@ async function doing(buttons, action) {
     if (!error.reason) throw error;
     if (error.reason === "cleared") leave();
     say(play ? "trouble" : "notice", SENTENCES[error.reason] ?? SENTENCES.trouble);
-    if (!play) show("first");
+    if (!play) first({ keepNotice: true });
     return null;
   } finally {
     for (const button of buttons) button.disabled = false;
@@ -105,26 +115,31 @@ async function doing(buttons, action) {
 function leave() {
   play = null;
   keep.set("play", null);
-  for (const timer of [quietTimer, stuckTimer]) clearTimeout(timer);
+  clearTimeout(quietTimer);
+  clearTimeout(stuckTimer);
   $("quiet").hidden = true;
 }
 
 function stopKindly() {
   leave();
+  light.morning();
   show("care");
 }
 
 // ---- the first page ----
 
-async function first() {
+async function first({ keepNotice = false } = {}) {
   show("first");
+  scene.returns();
+  if (replay) replay.open();
+  else light.day(SHEET);
   const state = await api.status().catch(() => ({ open: false, reason: "offline" }));
-  ready(state);
+  if (!play) ready(state, keepNotice);
 }
 
-function ready({ open, reason }) {
+function ready({ open, reason }, keepNotice = false) {
   $("start").disabled = !open;
-  say("notice", open ? "" : SENTENCES[reason]);
+  if (!open || !keepNotice) say("notice", open ? "" : SENTENCES[reason]);
   clearTimeout(waitTimer);
   if (reason === "busy") lookAgain(40);
 }
@@ -144,47 +159,29 @@ $("start").addEventListener("click", start);
 async function start() {
   if (api.isCopy) return void location.assign(`${api.LIVE}/?start`);
   replay?.stop();
+  light.day(SHEET);
   show("before"); // who he is, while his computer is being made
+  move($("before").querySelector("h2"), [{ opacity: 0, translate: "0 0.3em" }, { opacity: 1, translate: "0 0" }], { lasts: 900, after: 150 });
   const [answer] = await Promise.all([doing([$("start")], () => api.start(browserNumber())), wait(READING_MS)]);
   if (!answer) return;
   play = api.play(answer.id);
   keep.set("play", answer.id);
   sitDown(answer);
-  update(answer);
-  awake();
+  scene.arrives();
 }
 
 // ---- the desk ----
 
-function sitDown({ left, question }) {
-  names = new Set();
-  sheet.reset(left);
-  voice.clear();
-  screen.clear();
-  $("line").value = "";
-  $("names").hidden = true;
-  $("computer").hidden = false;
-  $("goodbye-box").hidden = true;
-  document.querySelector("#desk h2").textContent = "He left you a parcel. Open it.";
-  if (question === "waiting") voice.prepare(["Who helped you once?"]).forEach((word) => word.removeAttribute("data-waiting"));
-  listening(question === "waiting");
-  screen.answers("This was his computer. It only does what you type.");
+function sitDown({ left, question, mostAnAskCanCost }) {
+  scene.returns();
+  scene.reset(left);
+  scene.price(mostAnAskCanCost);
+  if (question === "waiting") scene.remember("Who helped you once?");
+  computer.answers("This was his computer. It only does what you type.");
+  document.querySelector(".task").textContent = "He left you a parcel. Open it.";
   show("desk");
-  if (!touch) $("line").focus();
-}
-
-function update({ mostAnAskCanCost }) {
-  $("cost").textContent = mostAnAskCanCost ? `This can cost up to ${mostAnAskCanCost} of his words.` : "He is keeping his last words for your letter. Now he only points, and that is free.";
-}
-
-/** While he waits for an answer, the place to answer takes the place of the button. */
-function listening(yes) {
-  $("question").hidden = !yes;
-  $("ask-box").hidden = yes;
-}
-
-function busyButtons() {
-  return [...$("computer").querySelectorAll("button"), $("ask")];
+  focusLine();
+  awake();
 }
 
 /** Every time the visitor does something, the quiet clocks start again. */
@@ -193,102 +190,80 @@ function awake() {
   clearTimeout(stuckTimer);
   $("quiet").hidden = true;
   if (!play) return;
-  quietTimer = setTimeout(() => { $("quiet").hidden = false; $("still-here").focus(); }, 9 * 60_000);
-  stuckTimer = setTimeout(almostSpeaks, 25_000);
+  quietTimer = setTimeout(() => { $("quiet").hidden = false; $("still-here").focus(); }, WARNING_MS);
+  stuckTimer = setTimeout(almostSpeaks, STUCK_MS);
 }
 
-let lastAlmost = 0;
+let lastAlmost = -Infinity;
 async function almostSpeaks() {
-  if (!play || $("ask-box").hidden || $("ask").disabled || Date.now() - lastAlmost < 40_000) return;
+  if (!play || scene.ask.hidden || scene.askButton.disabled || document.body.dataset.part !== "desk" || Date.now() - lastAlmost < 40_000) return;
   lastAlmost = Date.now();
-  sheet.stir();
-  await voice.almost();
-}
-
-function button(text, action) {
-  const made = Object.assign(document.createElement("button"), { type: "button", textContent: text });
-  made.addEventListener("click", action);
-  return made;
+  await scene.almostSpeaks();
 }
 
 /** Tapping builds the line: a command first, then a name. */
-function tapCommand(command) {
-  $("line").value = command === "ls" || command === "ls -a" ? command : `${command} `;
-  if (!touch) $("line").focus();
+function tap(text) {
+  const words = computer.line.value.trim().split(/\s+/).filter(Boolean);
+  if (COMMANDS.includes(text)) computer.line.value = text.startsWith("ls") ? text : `${text} `;
+  else computer.line.value = [...(computer.names.has(words.at(-1)) ? words.slice(0, -1) : words), text].join(" ");
+  focusLine();
 }
 
-function tapName(name) {
-  const line = $("line").value.trim();
-  const words = line.split(/\s+/);
-  const needsName = /^(file|cat|tar|tar -\w+)$/.test(line) || (words.length > 1 && names.has(words.at(-1)));
-  $("line").value = needsName ? `${names.has(words.at(-1)) ? words.slice(0, -1).join(" ") : line} ${name}` : name;
-  if (!touch) $("line").focus();
-}
+// Tapping a command that he wrote puts it into the line.
+$("scene").addEventListener("click", ({ target }) => {
+  if (target.matches(".slip code")) computer.line.value = target.textContent;
+});
 
-$("commands").append(...COMMANDS.map((command) => button(command, () => tapCommand(command))));
+const deskButtons = () => [...buttonsOf(computer.case), scene.askButton];
 
-function noticeNames(output) {
-  for (const name of output.split("\n")) if (/^\.?[a-z]+\.?[a-z]*$/.test(name) && !names.has(name)) names.add(name);
-  $("names").replaceChildren(...[...names].map((name) => button(name, () => tapName(name))));
-  $("names").hidden = names.size === 0;
-}
-
-$("type").addEventListener("submit", async (event) => {
+computer.case.addEventListener("submit", async (event) => {
   event.preventDefault();
   // Phones like to start a line with a capital letter. The computer does not.
-  const line = $("line").value.trim().replace(/^\S+/, (program) => (PROGRAMS.has(program.toLowerCase()) ? program.toLowerCase() : program));
-  if (!line) return;
+  const line = computer.line.value.trim().replace(/\s+/g, " ").replace(/^\S+/, (program) => (PROGRAMS.has(program.toLowerCase()) ? program.toLowerCase() : program));
+  if (!line) return focusLine();
   awake();
-  $("line").value = "";
-  screen.typed(line);
-  const answer = await doing(busyButtons(), () => play.run(line));
+  computer.line.value = "";
+  computer.typed(line);
+  const answer = await doing(deskButtons(), () => play.run(line));
   if (!answer) return;
   if (answer.refused) {
-    screen.refuses((REFUSED[answer.refused] ?? REFUSED.program)(line));
+    computer.refuses((REFUSED[answer.refused] ?? REFUSED.program)(line));
     almostSpeaks();
+  } else if (/^ls( -a)?$/.test(line)) {
+    computer.shows(answer.output.split("\n").filter((name) => !/^\.+$/.test(name)));
   } else {
-    screen.answers(answer.output);
-    if (/^ls( -a)?$/.test(line)) noticeNames(answer.output);
+    computer.answers(answer.output);
   }
   if (answer.phase === "opened") return readLetter(answer);
-  if (!touch) $("line").focus();
+  focusLine();
 });
 
-$("ask").addEventListener("click", async () => {
+scene.askButton.addEventListener("click", async () => {
   awake();
-  const answer = await doing(busyButtons(), () => play.ask());
+  const buttons = deskButtons();
+  const answer = await doing(buttons, () => play.ask());
   if (!answer) return;
-  if (answer.points) {
-    voice.aside(`He points at the screen: ${answer.points}`);
-    return;
-  }
-  $("ask").disabled = true;
-  await sheet.take(voice.prepare(answer.said));
-  $("ask").disabled = false;
-  update(answer);
-  if (answer.question === "waiting") {
-    listening(true);
-    if (!touch) $("answer").focus();
-  }
+  if (answer.points) return scene.does(`He points at the screen: ${answer.points}`);
+  for (const button of buttons) button.disabled = true; // until his words have left the sheet
+  await scene.say(answer.said);
+  for (const button of buttons) button.disabled = false;
+  scene.price(answer.mostAnAskCanCost);
+  if (answer.question === "waiting" && !touch) answerField.focus({ preventScroll: true });
 });
 
-// Tapping a command that he said writes it into the line.
-$("voice").addEventListener("click", ({ target }) => {
-  if (target.matches("code")) $("line").value = [...target.parentElement.querySelectorAll("code")].map((word) => word.textContent).join(" ");
-});
+const answerField = scene.answer.querySelector("input");
 
 async function answerHim(text) {
   awake();
-  const [yes, no] = [$("question").querySelector("[type=submit]"), $("skip")];
-  const answer = await doing([yes, no], () => play.reply(text));
+  const answer = await doing(buttonsOf(scene.answer), () => play.reply(text));
   if (!answer) return;
-  listening(false);
-  $("answer").value = "";
-  voice.aside(text ? "He nods. He is saving his words." : "He nods. That is fine.");
-  if (!touch) $("line").focus();
+  scene.listening(false);
+  answerField.value = "";
+  scene.does(text ? "He nods. He is saving his words." : "He nods. That is fine.");
+  focusLine();
 }
-$("question").addEventListener("submit", (event) => { event.preventDefault(); answerHim($("answer").value.trim()); });
-$("skip").addEventListener("click", () => answerHim(""));
+scene.answer.addEventListener("submit", (event) => { event.preventDefault(); answerHim(answerField.value.trim()); });
+scene.skip.addEventListener("click", () => answerHim(""));
 
 $("still-here").addEventListener("click", async () => {
   awake();
@@ -298,42 +273,53 @@ $("still-here").addEventListener("click", async () => {
 // ---- the letter and the goodbye ----
 
 async function readLetter({ letter }, pace) {
-  $("question").hidden = $("computer").hidden = $("ask-box").hidden = true;
-  document.querySelector("#desk h2").textContent = "The parcel is open. This is for you.";
-  awake();
+  scene.answer.hidden = scene.ask.hidden = true;
+  document.querySelector(".task").textContent = "The parcel is open. This is for you.";
+  computer.line.disabled = true;
+  for (const button of buttonsOf(computer.case)) button.disabled = true;
   if (!letter) {
-    voice.aside("He is writing.");
-    const rest = sheet.writing();
+    scene.does("He is writing.");
+    const rest = scene.sheet.think();
     const answer = await doing([], () => play.letter());
     rest();
     if (!answer) return;
     letter = answer.letter;
   }
-  voice.clear();
-  await sheet.fill(letter, pace);
-  $("goodbye-box").hidden = false;
-  $("goodbye").focus();
+  await scene.write(letter, pace);
+  scene.bye.hidden = false;
+  scene.byeButton.focus({ preventScroll: true });
+  awake();
 }
 
-$("goodbye").addEventListener("click", async () => {
+scene.byeButton.addEventListener("click", async () => {
   awake();
-  $("goodbye-note").textContent = "Deleting his computer…";
-  const answer = await doing([$("goodbye")], () => play.goodbye());
-  $("goodbye-note").textContent = "This deletes his computer. He can't come back.";
-  if (answer) ending(answer.proof);
+  const note = scene.bye.querySelector("p");
+  note.textContent = "Deleting his computer…";
+  const answer = await doing([scene.byeButton], () => play.goodbye());
+  note.textContent = DELETES;
+  if (!answer) return;
+  scene.byeButton.disabled = true;
+  await scene.leaves();
+  scene.byeButton.disabled = false;
+  ending(answer.proof);
 });
 
 /** "He's gone." and nothing else. Then the empty desk, with the envelope. */
 async function ending(proof) {
-  awake();
+  computer.line.disabled = false;
+  for (const button of buttonsOf(computer.case)) button.disabled = false;
   const text = proof
     ? `Proof: his computer was ${proof.name}. We deleted it and asked Fly for it again. Fly answered ${proof.answer}, not found.`
     : "Proof: we deleted his computer and asked Fly for it again. Fly answered 404, not found.";
   for (const place of document.querySelectorAll(".proof")) place.textContent = text;
   $("empty-desk").hidden = true;
+  light.dusk();
   show("gone");
+  move($("gone").querySelector("h2"), [{ opacity: 0 }, { opacity: 1 }], { lasts: 1200 });
+  awake();
   await wait(QUIET_MS);
   $("empty-desk").hidden = false;
+  move($("open-envelope"), [{ opacity: 0, translate: "-3em 1.5em" }, { opacity: 1, translate: "0 0" }], { lasts: 1200 });
 }
 
 // ---- the envelope ----
@@ -344,34 +330,51 @@ $("open-envelope").addEventListener("click", async () => {
   if (!answer) return;
   $("envelope-text").textContent = answer.text;
   $("by-person").hidden = !answer.byPerson;
+  light.morning(3600);
   show("envelope");
+  move($("envelope").querySelector(".paper"), [{ opacity: 0, translate: "0 2em", rotate: "-2deg" }, { opacity: 1, translate: "0 0", rotate: "0.5deg" }], { lasts: 1000 });
 });
+
+const meter = document.querySelector(".meter");
+meter.replaceChildren(...Array.from({ length: SHEET }, () => document.createElement("i")));
+
+function countMine() {
+  const used = splitWords($("mine").value).length;
+  [...meter.children].forEach((mark, i) => mark.classList.toggle("used", i < used));
+  meter.classList.toggle("over", used > SHEET);
+  $("mine-left").textContent = used > SHEET ? `${used - SHEET} too many` : `${SHEET - used} words left`;
+}
 
 $("my-turn").addEventListener("click", () => {
   awake();
   $("mine").value = "";
-  mySheet.mirror("");
+  countMine();
+  say("mine-problem");
+  light.morning(0);
   show("write");
+  if (!touch) $("mine").focus({ preventScroll: true });
 });
 
 $("mine").addEventListener("input", () => {
-  mySheet.mirror($("mine").value);
+  countMine();
   say("mine-problem");
 });
-
-const PROBLEMS = { empty: "There are no words in it yet.", "too-long": `Sixty words is all there is. Please take some out.`, link: "Please leave out links and addresses.", full: "There are too many envelopes waiting. Please try again tomorrow." };
 
 $("leave").addEventListener("submit", async (event) => {
   event.preventDefault();
   awake();
   const text = $("mine").value;
   if (countWords(text) > SHEET) return say("mine-problem", PROBLEMS["too-long"]);
+  const buttons = buttonsOf($("leave"));
+  for (const button of buttons) button.disabled = true;
   try {
     const answer = await play.leave(text);
     if (answer.care) return stopKindly();
     finish("A person will read it first. If it is chosen, someone who sits here later will find it.");
   } catch (error) {
     say("mine-problem", PROBLEMS[error.reason] ?? SENTENCES[error.reason] ?? SENTENCES.trouble);
+  } finally {
+    for (const button of buttons) button.disabled = false;
   }
 });
 
@@ -383,7 +386,7 @@ function finish(text) {
   show("end");
 }
 
-$("again").addEventListener("click", first);
+$("again").addEventListener("click", () => first());
 
 // ---- beginning ----
 
@@ -391,28 +394,28 @@ addEventListener("pagehide", () => play?.away());
 document.addEventListener("keydown", (event) => { if (play && !event.repeat) awake(); });
 
 async function begin() {
-  const recording = await fetch("replay.json").then((response) => response.json()).catch(() => null);
-  if (recording) replay = new Replay({ place: $("replay-desk"), button: $("replay-button"), recording });
-
   // After a reload the visitor comes back to the same desk.
   const id = keep.get("play");
   const seat = id && (await api.play(id).look().catch(() => null));
-  if (!seat || !["playing", "opened", "leaving", "gone"].includes(seat.phase)) {
-    keep.set("play", null);
-    await first();
-    if (new URLSearchParams(location.search).has("start")) {
-      history.replaceState(null, "", location.pathname);
-      if (!$("start").disabled) start();
+  if (seat && ["playing", "opened", "leaving", "gone"].includes(seat.phase)) {
+    play = api.play(id);
+    if (seat.phase === "gone") ending();
+    else {
+      sitDown(seat);
+      if (seat.phase !== "playing") readLetter(seat, seat.letter ? () => {} : undefined);
     }
-    return;
+  } else {
+    keep.set("play", null);
   }
-  replay?.stop();
-  play = api.play(id);
-  if (seat.phase === "gone") return ending();
-  sitDown(seat);
-  update(seat);
-  awake();
-  if (seat.phase !== "playing") return readLetter(seat, seat.letter ? () => {} : undefined);
+
+  const recording = await fetch("replay.json").then((response) => response.json()).catch(() => null);
+  if (recording) replay = new Replay({ place: $("replay-desk"), button: $("replay-button"), story: $("replay-story"), light, recording });
+  if (play) return;
+  await first();
+  if (new URLSearchParams(location.search).has("start")) {
+    history.replaceState(null, "", location.pathname);
+    if (!$("start").disabled) start();
+  }
 }
 
 begin();

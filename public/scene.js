@@ -10,10 +10,11 @@ const KEPT_STRIPS = 3;
 export class Scene {
   #turn = 0; // grows with everything he says or does, so that an old gesture never covers a new word
 
-  constructor(place, { light, tap }) {
+  constructor(place, { light, tap, moon = 1 }) {
     place.replaceChildren(document.getElementById("desk-parts").content.cloneNode(true));
     this.place = place;
     this.light = light;
+    this.moon = moon;
     this.sheet = new Sheet(place);
     this.computer = new Computer(place, { tap });
     for (const name of ["tray", "said", "aside", "ask", "ask-button", "cost", "answer", "asked", "skip", "bye", "bye-button"]) this[name.replace(/-b/, "B")] = place.querySelector(`.${name}`);
@@ -118,7 +119,7 @@ export class Scene {
 
   /** His computer is really gone now. What stays is the place on the desk where it stood. */
   async leaves() {
-    this.light.dusk(2800);
+    this.light.dusk(2800, this.moon);
     const mark = this.place.querySelector(".scene > .mark");
     const fade = (element, after) => move(element, [{ opacity: 1 }, { opacity: 0 }], { lasts: 1100, after }).then(() => { element.style.opacity = 0; });
     mark.style.opacity = 0.62;

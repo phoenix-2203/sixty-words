@@ -56,9 +56,9 @@ export class Light {
     this.#go({ late, sun: 1, side: "day", shade: mix(SHADE.early, SHADE.late, late), moon: 0 }, lasts);
   }
 
-  /** He is gone, and so is the sun. */
-  dusk(lasts = 2600) {
-    this.#go({ ...this.#to, sun: 0, shade: SHADE.dusk, moon: 1 }, lasts);
+  /** He is gone, and so is the sun. moon: how bright it is around the envelope */
+  dusk(lasts = 2600, moon = 1) {
+    this.#go({ ...this.#to, sun: 0, shade: SHADE.dusk, moon }, lasts);
   }
 
   /** The next day comes from the other side. */

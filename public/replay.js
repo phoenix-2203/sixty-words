@@ -13,7 +13,7 @@ export class Replay {
   constructor({ place, button, story, light, recording }) {
     this.playing = false;
     const ifPlaying = (what) => (...args) => { if (this.playing) light[what](...args); };
-    this.scene = new Scene(place, { light: { day: ifPlaying("day"), dusk: ifPlaying("dusk") } });
+    this.scene = new Scene(place, { light: { day: ifPlaying("day"), dusk: ifPlaying("dusk") }, moon: 0.3 });
     for (const part of place.querySelectorAll("[role]")) part.removeAttribute("role"); // nothing in here may interrupt a screen reader
     this.button = button;
     this.recording = recording;

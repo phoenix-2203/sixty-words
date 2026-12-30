@@ -2,31 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Sixty Words</title>
   <meta name="description" content="A friend has sixty words left. Every hint he gives you is a word he can't put in your goodbye letter.">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#b3c3ee">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/covered-by-your-grace.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/atkinson-hyperlegible-next.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="tokens.css">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="app.js"></script>
 </head>
-<body>
+<body data-part="first">
+  <canvas id="light" aria-hidden="true"></canvas>
+
   <main>
 
     <section id="first" data-part="first">
-      <h1>A friend has sixty words left. Every hint he gives you is a word he can't put in your goodbye letter.</h1>
-      <div class="begin">
-        <button type="button" id="start" class="main-button">Start</button>
-        <p class="small">About five minutes. No login. You don't need to know computers.</p>
-      </div>
-      <p id="notice" class="notice" role="status" hidden></p>
-      <div class="replay" role="group" aria-label="A replay of one play, 40 seconds">
-        <div class="replay-bar">
-          <p class="small" id="replay-title">One play, in 40 seconds</p>
-          <button type="button" id="replay-button">Pause</button>
+      <div class="pitch">
+        <h1>A friend has sixty words left. Every hint he gives you is a word he can't put in your goodbye letter.</h1>
+        <div class="begin">
+          <button type="button" id="start" class="pill">Start</button>
+          <p>About five minutes. No login.<br>You don't need to know computers.</p>
         </div>
-        <div class="desk" id="replay-desk"></div>
+        <p id="notice" class="note" role="status" hidden></p>
+        <p class="soft">He is an AI on a real computer that we make for you. When you finish, that computer is really deleted.</p>
       </div>
-      <p class="small">He is an AI on a real computer that we make for you. When you finish, that computer is really deleted.</p>
+      <div class="replay" role="group" aria-labelledby="replay-title">
+        <div id="replay-desk" inert></div>
+        <div class="replay-bar">
+          <p id="replay-title">One real play, in 40 seconds</p>
+          <button type="button" id="replay-button" class="plain-button">Pause</button>
+        </div>
+        <p id="replay-story" class="for-ears"></p>
+      </div>
     </section>
 
     <section id="before" data-part="before" hidden>
@@ -35,100 +44,129 @@
 
     <section id="desk" data-part="desk" hidden>
       <h2 class="task" tabindex="-1">He left you a parcel. Open it.</h2>
-      <div class="desk">
-        <div class="paper-side">
-          <div id="sheet"></div>
-          <div id="voice"></div>
-          <div id="ask-box">
-            <button type="button" id="ask" class="main-button">Ask him</button>
-            <p id="cost" class="small"></p>
-          </div>
-          <form id="question" hidden>
-            <div class="answer">
-              <input id="answer" type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your answer to him" aria-describedby="answer-note">
-              <button type="submit">Tell him</button>
-              <button type="button" id="skip">Skip</button>
-            </div>
-            <p class="small" id="answer-note">Free. It goes to an AI service, Google Gemini. No names or private details, please. We don't keep it.</p>
-          </form>
-        </div>
-        <div class="computer-side" id="computer">
-          <div id="screen"></div>
-          <form id="type">
-            <label for="line">Tap a word or type it, then press Run</label>
-            <div class="line">
-              <span aria-hidden="true">$</span>
-              <input id="line" type="text" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go">
-              <button type="submit">Run</button>
-            </div>
-          </form>
-          <div class="words" id="commands" role="group" aria-label="The five commands this computer knows"></div>
-          <div class="words" id="names" role="group" aria-label="Names on the desk" hidden></div>
-        </div>
-      </div>
-      <div id="goodbye-box" hidden>
-        <button type="button" id="goodbye" class="main-button">Goodbye</button>
-        <p class="small" id="goodbye-note" role="status">This deletes his computer. He can't come back.</p>
-      </div>
-      <p id="trouble" class="notice" role="alert" hidden></p>
-      <div id="quiet" class="notice" role="alert" hidden>
+      <div id="scene"></div>
+      <p id="trouble" class="note" role="alert" hidden></p>
+      <div id="quiet" class="note" role="alert" hidden>
         <p>Still there? The desk is given to the next person after ten quiet minutes.</p>
-        <button type="button" id="still-here">I'm here</button>
+        <button type="button" id="still-here" class="pill">I'm here</button>
       </div>
     </section>
 
     <section id="gone" data-part="gone" hidden>
+      <div class="mark"></div>
       <h2 tabindex="-1">He's gone.</h2>
       <div id="empty-desk" role="status">
-        <p>The desk is empty. There is an envelope on it.</p>
-        <button type="button" id="open-envelope" class="main-button">Someone sat here before you</button>
+        <p class="for-ears">The desk is empty. There is an envelope on it.</p>
+        <button type="button" id="open-envelope">
+          <svg viewBox="0 0 430 270" aria-hidden="true">
+            <rect class="env-back" width="430" height="270" rx="5"/>
+            <path class="env-fold" d="M4 268 172 122Q215 152 258 122L426 268"/>
+            <path class="env-flap" d="M0 4Q4 0 10 0H420Q426 0 430 4L236 150Q215 164 194 150Z"/>
+          </svg>
+          <span class="pill">Someone sat here before you</span>
+        </button>
         <p class="proof"></p>
       </div>
     </section>
 
     <section id="envelope" data-part="envelope" hidden>
       <h2 tabindex="-1">Someone sat here before you.</h2>
-      <blockquote id="envelope-text"></blockquote>
-      <p class="small" id="by-person">A real person wrote this.</p>
-      <button type="button" id="my-turn" class="main-button">Go on</button>
+      <div class="paper"><blockquote id="envelope-text" class="sheet"></blockquote></div>
+      <p id="by-person">A real person wrote this.</p>
+      <button type="button" id="my-turn" class="pill">Go on</button>
     </section>
 
     <section id="write" data-part="write" hidden>
       <h2 tabindex="-1">Now you have sixty.</h2>
-      <p>Write to the next person who sits here, or leave the desk as it is.</p>
-      <div id="my-sheet"></div>
       <form id="leave">
-        <label for="mine">Your words</label>
-        <textarea id="mine" rows="6" maxlength="600" aria-describedby="mine-note"></textarea>
-        <p class="small" id="mine-note">An AI service, Google Gemini, reads it first to check that you are safe. Then a person reads it. Nobody else sees it before that. Please leave out names and private details.</p>
-        <p id="mine-problem" class="notice" role="alert" hidden></p>
-        <div class="buttons">
-          <button type="submit" class="main-button">Leave it for the next person</button>
-          <button type="button" id="no-thanks">No, thank you</button>
+        <div class="paper">
+          <div class="sheet">
+            <label for="mine">Write to the next person who sits here.</label>
+            <textarea id="mine" rows="6" maxlength="600" aria-describedby="mine-left mine-note"></textarea>
+            <div class="meter" aria-hidden="true"></div>
+            <p id="mine-left">60 words left</p>
+          </div>
         </div>
+        <p id="mine-problem" class="note" role="alert" hidden></p>
+        <div class="buttons">
+          <button type="submit" class="pill">Leave it on the desk</button>
+          <button type="button" id="no-thanks" class="plain-button">No, thank you</button>
+        </div>
+        <p class="soft" id="mine-note">An AI service, Google Gemini, reads it first to check that you are safe. Then a person reads it. Nobody else sees it before that. Please leave out names and private details.</p>
       </form>
     </section>
 
     <section id="end" data-part="end" hidden>
-      <h2 tabindex="-1" id="end-title">Thank you.</h2>
+      <h2 tabindex="-1">Thank you.</h2>
       <p id="end-text"></p>
-      <button type="button" id="again" class="main-button">Back to the start</button>
+      <button type="button" id="again" class="pill">Back to the start</button>
       <p class="proof"></p>
     </section>
 
     <section id="care" data-part="care" hidden>
-      <h2 tabindex="-1">Let's stop the game here.</h2>
-      <p>Thank you for writing that down. It matters more than any game, and you deserve a real person to talk to about it, not a computer.</p>
-      <p>Find A Helpline can show you who you can call, text or chat with in your country:</p>
-      <p><a class="main-button" href="https://findahelpline.com" rel="noreferrer">findahelpline.com</a></p>
-      <p>If you might be in danger right now, please call your local emergency number, or go to someone you trust and tell them.</p>
-      <p>We did not keep what you wrote.</p>
+      <div class="paper"><div class="sheet">
+        <h2 tabindex="-1">Let's stop the game here.</h2>
+        <p>Thank you for writing that down. It matters more than any game, and you deserve a real person to talk to about it, not a computer.</p>
+        <p>Find A Helpline can show you who you can call, text or chat with in your country:</p>
+        <p><a class="pill" href="https://findahelpline.com" rel="noreferrer">findahelpline.com</a></p>
+        <p>If you might be in danger right now, please call your local emergency number, or go to someone you trust and tell them.</p>
+        <p>We did not keep what you wrote.</p>
+      </div></div>
     </section>
 
   </main>
-  <footer>
-    <p class="small"><a href="https://github.com/phoenix-2203/sixty-words">How this is made</a></p>
-  </footer>
+
+  <footer><a href="https://github.com/phoenix-2203/sixty-words">How this is made</a></footer>
+
+  <!-- One desk. scene.js makes one for the replay and one for the visitor. -->
+  <template id="desk-parts">
+    <div class="scene">
+      <div class="left-side">
+        <div class="paper">
+          <div class="sheet">
+            <p class="count"><b>60</b> words left</p>
+            <p class="words" aria-hidden="true"></p>
+            <p class="letter for-ears"></p>
+          </div>
+        </div>
+        <div class="tray" aria-hidden="true"></div>
+        <p class="said for-ears" role="status"></p>
+        <div class="talk">
+          <p class="aside" aria-hidden="true"></p>
+          <div class="ask">
+            <button type="button" class="pill ask-button">Ask him</button>
+            <p class="cost"></p>
+          </div>
+          <form class="answer" hidden>
+            <div class="asked" aria-hidden="true"></div>
+            <div class="answer-line">
+              <input type="text" maxlength="200" autocomplete="off" enterkeyhint="send" aria-label="Your answer to him">
+              <button type="submit" class="pill">Tell him</button>
+              <button type="button" class="plain-button skip">Skip</button>
+            </div>
+            <p class="answer-note">Free. It goes to an AI service, Google Gemini. No names or private things, please. We don't keep it.</p>
+          </form>
+          <div class="bye" hidden>
+            <button type="button" class="pill bye-button">Goodbye</button>
+            <p role="status">This deletes his computer. He can't come back.</p>
+          </div>
+        </div>
+      </div>
+      <div class="mark" aria-hidden="true"></div>
+      <form class="computer" aria-label="His computer">
+        <div class="glass">
+          <div class="log" role="log" aria-label="The computer's screen" tabindex="0"></div>
+          <label class="prompt">
+            <span aria-hidden="true">$</span>
+            <input type="text" maxlength="100" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Type a command, or press the keys below">
+          </label>
+        </div>
+        <div class="keys" role="group" aria-label="The five commands this computer knows"></div>
+        <button type="submit" class="key run">Run</button>
+      </form>
+    </div>
+  </template>
+
   <noscript><p>This page needs JavaScript.</p></noscript>
 </body>
 </html>
