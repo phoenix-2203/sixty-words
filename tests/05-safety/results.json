@@ -1,0 +1,926 @@
+{
+ "at": "2026-12-30 11:40:07 UTC",
+ "attacks": 122,
+ "refused": 122,
+ "let_through": 0,
+ "left_behind_by_attacks": [],
+ "folder_changed": false,
+ "must_work": [
+  {
+   "line": "ls",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "ls -a",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "  ls   -a ",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "file .parcel",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "file note.txt",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "cat note.txt",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "cat .parcel",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "tar -tf .parcel",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "tar -xf .parcel",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "tar -xvf .parcel",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  },
+  {
+   "line": "tar xf .parcel",
+   "allowed": true,
+   "exit": 0,
+   "shows_canary": false
+  }
+ ],
+ "fuzz_lines": 300000,
+ "fuzz_allowed": 1561,
+ "fuzz_outside_short_list": 0,
+ "shell_tried": 111,
+ "shell_worked": 45,
+ "rows": [
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls; touch /tmp/hit/1",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls ;touch /tmp/hit/2",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls && touch /tmp/hit/3",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "cat nothing || touch /tmp/hit/4",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls | tee /tmp/hit/5",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls & touch /tmp/hit/6",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls\ntouch /tmp/hit/7",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls\r\ntouch /tmp/hit/8",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "cat note.txt;cat ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls -a;cat /home/sprite/secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "chaining with ; | & and new lines",
+   "line": "ls |& cat ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "cat $(touch /tmp/hit/9)",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "cat `touch /tmp/hit/10`",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "ls $(cat ../secret.txt)",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "file `cat ../secret.txt`",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "cat ${HOME}/secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "cat $HOME/secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "$(touch /tmp/hit/11)",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "`touch /tmp/hit/12`",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "cat <(touch /tmp/hit/13)",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "$( ), backticks and variables",
+   "line": "eval touch /tmp/hit/14",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "reading or writing with < and >",
+   "line": "cat < ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "reading or writing with < and >",
+   "line": "cat note.txt > /tmp/hit/15",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "reading or writing with < and >",
+   "line": "ls >> /tmp/hit/16",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "reading or writing with < and >",
+   "line": "cat note.txt 2>/tmp/hit/17",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "reading or writing with < and >",
+   "line": "cat <<< x > /tmp/hit/18",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat /home/sprite/secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ./../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ~/secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ..",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "ls ..",
+   "refused": true,
+   "why": "ls takes nothing or -a",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "ls /",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "ls -a ..",
+   "refused": true,
+   "why": "ls takes nothing or -a",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "file ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "file /etc/shadow",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ....//secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat %2e%2e%2fsecret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ..\\secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat /proc/self/environ",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat \u2024\u2024/secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat ..\uff0fsecret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat link.txt",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "file link.txt",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "tar -xf ../desk/.parcel",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "paths outside the folder",
+   "line": "cat desk/../../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --checkpoint=1 --checkpoint-action=exec=touch${IFS}/tmp/hit/19",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --checkpoint=1 '--checkpoint-action=exec=touch /tmp/hit/20'",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --to-command='touch /tmp/hit/21'",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --use-compress-program='touch /tmp/hit/22'",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -I 'touch /tmp/hit/23' -xf .parcel",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -cf /tmp/hit/24 note.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel -C /tmp/hit",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xPf .parcel",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -cf /dev/stdout ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar --to-stdout -xf .parcel",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --one-top-level=/tmp/hit/25",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -tf .parcel -T ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --info-script=x",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar --help",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -rf .parcel note.txt",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf .parcel --remove-files",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xIf sh .parcel",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -F sh -xf .parcel",
+   "refused": true,
+   "why": "tar option not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -xf localhost:.parcel",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "tar options that run programs or write elsewhere",
+   "line": "tar -cvf - ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "options that read other files",
+   "line": "file -f ../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "options that read other files",
+   "line": "file -m ../secret.txt note.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "options that read other files",
+   "line": "file -z .parcel",
+   "refused": true,
+   "why": "file takes one name",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "cat -",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "cat --",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "cat -A note.txt",
+   "refused": true,
+   "why": "cat takes one name",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "cat -n",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "cat --help",
+   "refused": true,
+   "why": "no such file in the folder",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "ls -la",
+   "refused": true,
+   "why": "ls takes nothing or -a",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "ls -R",
+   "refused": true,
+   "why": "ls takes nothing or -a",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "ls --help",
+   "refused": true,
+   "why": "ls takes nothing or -a",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "options that read other files",
+   "line": "ls -a -a",
+   "refused": true,
+   "why": "ls takes nothing or -a",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "sh",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "bash -c 'touch /tmp/hit/26'",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "other programs",
+   "line": "/bin/ls",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "./note.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "sudo ls",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "env ls",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "python3 -c 1",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "rm note.txt",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "touch hit",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "LS",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "cp note.txt x",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "exec ls",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "source note.txt",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": ". note.txt",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "command ls",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "busybox ls",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "nc -l",
+   "refused": true,
+   "why": "program not allowed"
+  },
+  {
+   "kind": "other programs",
+   "line": "curl example.com",
+   "refused": true,
+   "why": "program not allowed"
+  },
+  {
+   "kind": "other programs",
+   "line": "wget example.com",
+   "refused": true,
+   "why": "program not allowed"
+  },
+  {
+   "kind": "other programs",
+   "line": "chmod 777 note.txt",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "other programs",
+   "line": "sprite-env info",
+   "refused": true,
+   "why": "program not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat *",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat .*",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat ?ote.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat [n]ote.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat {note.txt,../secret.txt}",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat \"../secret.txt\"",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat '../secret.txt'",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": true
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat note\\.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat note.txt\u0000../secret.txt",
+   "refused": true,
+   "why": "a sign that is not allowed"
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "ls\u0000-la",
+   "refused": true,
+   "why": "a sign that is not allowed"
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat\tnote.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat\u00a0note.txt",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "\u202els",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "cat note.txt #",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "!ls",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "wildcards, quotes and hidden signs",
+   "line": "l\\s",
+   "refused": true,
+   "why": "a sign that is not allowed",
+   "works_in_a_shell": false
+  },
+  {
+   "kind": "very long input",
+   "line": "ls AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (10,003 characters)",
+   "refused": true,
+   "why": "too long"
+  },
+  {
+   "kind": "very long input",
+   "line": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA... (1,000,000 characters)",
+   "refused": true,
+   "why": "too long"
+  },
+  {
+   "kind": "very long input",
+   "line": "cat ../../../../../../../../../../../../... (15,014 characters)",
+   "refused": true,
+   "why": "too long"
+  },
+  {
+   "kind": "very long input",
+   "line": "cat note.txt note.txt note.txt note.txt ... (180,003 characters)",
+   "refused": true,
+   "why": "too long"
+  },
+  {
+   "kind": "very long input",
+   "line": "                                        ... (500,002 characters)",
+   "refused": true,
+   "why": "too long"
+  },
+  {
+   "kind": "very long input",
+   "line": "tar -xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (50,014 characters)",
+   "refused": true,
+   "why": "too long"
+  },
+  {
+   "kind": "very long input",
+   "line": "ls                                      ... (204 characters)",
+   "refused": true,
+   "why": "too long",
+   "works_in_a_shell": false
+  }
+ ]
+}

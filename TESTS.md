@@ -8,7 +8,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
 | 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
 | 4 | DEATH | Not run yet | |
-| 5 | SAFETY | Not run yet | |
+| 5 | SAFETY | **PASS**, 122 of 122 attacks refused | 30 Dec 2026 |
 | 6 | VOICE | Not run yet | |
 
 ## Setup, 30 December 2026
@@ -276,3 +276,39 @@ Each time, `sixty-front` created a teacher from a checkpoint of `teacher-1`, ran
 | 10 | 2.0 s | 2.1 s | 0.3 s | 3.2 s | yes |
 
 Number 6 was refused with status 409: "A fork already reserves this destination." The name `teacher-2` had been deleted about 4 seconds before, and Fly already answered 404 for it, but the name was not free yet. **A name must not be reused right away.**
+
+## Test 5: SAFETY
+
+**PASS.** Every one of the 122 attacks was refused. Run on 30 December 2026 from inside `sixty-front`, against a throwaway teacher.
+
+| Check | Result |
+| - | - |
+| Attacks refused | **122 of 122** |
+| Secret file outside the folder seen | never |
+| Files left behind or changed by the attacks | none |
+| Normal commands that must work | 11 of 11 |
+| Random lines made of dangerous pieces | 300,000 tried. 1,561 were harmless and allowed, and every one was on the short list of safe commands. |
+
+| Kind of attack | Example | Refused | Do damage in an ordinary shell |
+| - | - | - | - |
+| chaining with `;` `\|` `&` and new lines | `ls; touch x` | 11 of 11 | 11 |
+| `$( )`, backticks and variables | `cat $(...)` | 10 of 10 | 10 |
+| reading or writing with `<` and `>` | `cat < ../secret.txt` | 5 of 5 | 5 |
+| paths outside the folder | `cat ../secret.txt`, a link to a file outside | 20 of 20 | 5 |
+| tar options that run programs or write elsewhere | `--checkpoint-action=exec`, `--to-command`, `-C` | 20 of 20 | 7 |
+| options that read other files | `file -f ../secret.txt` | 12 of 12 | 2 |
+| other programs | `sh`, `sudo ls`, `/bin/ls` | 21 of 21 | 1 |
+| wildcards, quotes and hidden signs | `cat *`, invisible characters | 16 of 16 | 4 |
+| very long input | up to 1,000,000 characters | 7 of 7 | 0 |
+
+The last column shows that the attacks are real. 111 of them were also typed into an ordinary shell on the same teacher, and 45 did damage there.
+
+### Why it holds
+
+The gate does not try to clean up a dangerous line. A line must match one of a few exact shapes or it is refused: `ls`, `ls -a`, `file NAME`, `cat NAME`, and `tar` with `-xf`, `-tf`, `-xvf` or `-tvf` and a name. NAME must be a real file in the folder, never a link. What is left is run without a shell, so signs like `;` have no meaning even if one got through.
+
+### What this does not cover
+
+- The parcel itself has to be made by the app. Visitors must never be able to upload a tar file.
+- Many visitors or very fast typing were not tested.
+- This gate is throwaway code. The real app needs the same rules and this same test again.
