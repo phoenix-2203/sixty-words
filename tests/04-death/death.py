@@ -3,6 +3,7 @@
   python3 death.py public NAME    try to make an existing teacher public
   python3 death.py scratch NAME   create a teacher without a checkpoint, public from the start
   python3 death.py play NAME      create a teacher from the checkpoint and use it for one 5-minute play
+  python3 death.py play NAME temporary   the same, on a temporary disk
   python3 death.py delete NAME    delete it and wait until the API says it is gone
 """
 import json
@@ -41,7 +42,7 @@ def main():
             say(step="set up", status=status, exit=last.get("exit_status"), seconds=took, ready_after=round(time.monotonic() - begin, 3))
     elif mode == "play":
         say(step="play starts", at=now())
-        status, events, took = life.api("POST", f"/sprites/{life.BASE}/fork", {"id": life.CHECKPOINT, "new_sprite_name": name})
+        status, events, took = life.api("POST", f"/sprites/{life.BASE}/fork", {"id": life.CHECKPOINT, "new_sprite_name": name, "ephemeral_disk": sys.argv[3:] == ["temporary"]})
         say(step="create", status=status, seconds=took, at=now())
         begin = time.monotonic()
         for at, command in PLAY:
