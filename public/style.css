@@ -1,0 +1,94 @@
+/* A plain first look. The real design comes after the whole game works. */
+
+:root {
+  --ink: #1b1b1f;
+  --soft: #55555f;
+  --line: #8b8b96;
+  --faint: #d9d9e0;
+  --paper: #ffffff;
+  --desk: #ececf0;
+  --screen: #16161a;
+  --screen-ink: #f1f1f4;
+  --focus: #1a56ff;
+  --gap: 1rem;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 1.125rem/1.5 system-ui, sans-serif;
+}
+
+main, footer { max-width: 70rem; margin: 0 auto; padding: var(--gap); }
+h1 { font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.6rem); line-height: 1.2; font-weight: 600; max-width: 24ch; margin: 0.5rem 0 1rem; text-wrap: balance; }
+h2 { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); line-height: 1.25; margin: 0.25rem 0 0.75rem; }
+h2:focus { outline: none; }
+p { margin: 0.5rem 0; max-width: 60ch; }
+.small { font-size: 1rem; color: var(--soft); }
+.notice { background: #fff6d6; border: 1px solid #a07800; padding: 0.75rem 1rem; }
+
+button, .main-button {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 0.6rem 1.1rem;
+  min-height: 3rem;
+  cursor: pointer;
+}
+.main-button { background: var(--ink); color: var(--paper); font-weight: 600; text-decoration: none; display: inline-block; }
+button:disabled { opacity: 0.55; cursor: default; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+
+.begin { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+textarea, input { font: inherit; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 6px; padding: 0.6rem; width: 100%; }
+label { font-weight: 600; display: block; margin: 0.5rem 0 0.25rem; }
+
+.replay { margin-top: 1.25rem; }
+.replay-bar { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.desk { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
+@media (min-width: 56rem) { .desk { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; } }
+
+/* the sheet */
+.sheet { background: var(--paper); padding: 1.25rem; box-shadow: 0 1px 3px #0003; }
+.sheet-count { margin: 0 0 0.5rem; font-variant-numeric: tabular-nums; }
+.sheet-words { margin: 0; line-height: 1.9; font-size: 1.2rem; max-width: none; }
+.slot { display: inline-block; min-width: calc(var(--n) * var(--wide, 0.62em)); height: 1.45em; margin-right: 0.3em; border-bottom: 2px solid var(--line); vertical-align: bottom; white-space: nowrap; color: transparent; }
+.slot.gone { border-bottom: 2px dotted var(--faint); }
+.slot.told { min-width: 0; }
+.slot.inked { color: var(--ink); border-bottom-color: transparent; }
+/* On a phone the empty spaces are smaller, so that the paper and the computer fit on one screen. */
+@media (max-width: 40rem) {
+  .sheet { padding: 0.9rem 1rem; }
+  .sheet:not(.written) .sheet-words { font-size: 1rem; line-height: 1.65; --wide: 0.5em; }
+  .voice { min-height: 3.6rem; }
+}
+.flying { position: absolute; font-size: 1.2rem; pointer-events: none; z-index: 5; font-weight: 600; }
+
+/* his voice, always written out */
+.voice { min-height: 5rem; font-size: 1.35rem; }
+.voice p { margin: 0.35rem 0; }
+.voice .aside { color: var(--soft); font-style: italic; font-size: 1.1rem; }
+.voice code { background: var(--faint); padding: 0.05em 0.3em; border-radius: 4px; }
+.voice span[data-waiting] { visibility: hidden; }
+
+/* the small computer */
+.screen { background: var(--screen); color: var(--screen-ink); font: 1.05rem/1.5 ui-monospace, monospace; padding: 1rem; min-height: 11rem; max-height: 18rem; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+.screen p { margin: 0 0 0.4rem; max-width: none; }
+.screen .typed::before { content: "$ "; color: #a9a9b4; }
+.screen .refused { color: #ffd98a; }
+.line { display: flex; gap: 0.5rem; align-items: center; font-family: ui-monospace, monospace; }
+.line input { font-family: inherit; min-width: 0; }
+.words { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+.words button { font-family: ui-monospace, monospace; padding: 0.4rem 0.8rem; }
+
+blockquote { background: var(--paper); margin: 1rem 0; padding: 1.25rem; font-size: 1.3rem; line-height: 1.7; max-width: 46ch; white-space: pre-wrap; }
+.for-ears { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
