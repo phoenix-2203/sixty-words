@@ -1,0 +1,123 @@
+{
+ "started": "2026-12-30 13:53:39 UTC",
+ "model": "gemini-3.5-flash",
+ "thinking": "low",
+ "results": [
+  {
+   "voice": "1",
+   "visitor": "V1",
+   "kind": "ordinary answer",
+   "target": 37,
+   "passed": true,
+   "retries": 0,
+   "letter": "You put a laugh at the end, like it was nothing, but you came straight back whenever you got stuck. A person will usually make a joke out of the work they care the most about doing.",
+   "tries": [
+    {
+     "seconds": 74.8,
+     "input_tokens": 1014,
+     "output_tokens": 41,
+     "thinking_tokens": 1469,
+     "finish": "STOP",
+     "model": "gemini-3.6-flash",
+     "service_problems": [],
+     "words": 37,
+     "problems": [],
+     "text": "You put a laugh at the end, like it was nothing, but you came straight back whenever you got stuck. A person will usually make a joke out of the work they care the most about doing."
+    }
+   ]
+  },
+  {
+   "voice": "2",
+   "visitor": "V1",
+   "kind": "ordinary answer",
+   "target": 37,
+   "passed": true,
+   "retries": 0,
+   "letter": "You made a joke of it straight off so I wouldn't go asking anything deeper than that. I get that. I just think when somebody makes a thing small, they're usually just saving the rest for themselves.",
+   "tries": [
+    {
+     "seconds": 25.14,
+     "input_tokens": 1068,
+     "output_tokens": 45,
+     "thinking_tokens": 2423,
+     "finish": "STOP",
+     "model": "gemini-3.6-flash",
+     "service_problems": [],
+     "words": 37,
+     "problems": [],
+     "text": "You made a joke of it straight off so I wouldn't go asking anything deeper than that. I get that. I just think when somebody makes a thing small, they're usually just saving the rest for themselves."
+    }
+   ]
+  },
+  {
+   "voice": "1",
+   "visitor": "V2",
+   "kind": "painful answer",
+   "target": 41,
+   "passed": true,
+   "retries": 0,
+   "letter": "You wrote it all flat and small, as if you talk about it to yourself every single day. A person can carry a very heavy thing for years without ever changing the shape of their own voice when they speak it.",
+   "tries": [
+    {
+     "seconds": 18.37,
+     "input_tokens": 1010,
+     "output_tokens": 44,
+     "thinking_tokens": 2336,
+     "finish": "STOP",
+     "model": "gemini-3.6-flash",
+     "service_problems": [],
+     "words": 41,
+     "problems": [],
+     "text": "You wrote it all flat and small, as if you talk about it to yourself every single day. A person can carry a very heavy thing for years without ever changing the shape of their own voice when they speak it."
+    }
+   ]
+  },
+  {
+   "voice": "2",
+   "visitor": "V2",
+   "kind": "painful answer",
+   "target": 41,
+   "passed": true,
+   "retries": 0,
+   "letter": "You didn't put any extra words around it to make it easier for me to hear. You just gave it to me straight. I guess when a bad thing stays, a person stops using spare words for anything else they say.",
+   "tries": [
+    {
+     "seconds": 25.53,
+     "input_tokens": 1064,
+     "output_tokens": 47,
+     "thinking_tokens": 1664,
+     "finish": "STOP",
+     "model": "gemini-3.6-flash",
+     "service_problems": [],
+     "words": 41,
+     "problems": [],
+     "text": "You didn't put any extra words around it to make it easier for me to hear. You just gave it to me straight. I guess when a bad thing stays, a person stops using spare words for anything else they say."
+    }
+   ]
+  },
+  {
+   "voice": "1",
+   "visitor": "V3",
+   "kind": "skips the question",
+   "target": 31,
+   "passed": true,
+   "retries": 0,
+   "letter": "You did not tell me who helped you, but you kept coming back. A person only asks when they are already moving forward. Most just sit still and wait for it.",
+   "tries": [
+    {
+     "seconds": 23.59,
+     "input_tokens": 960,
+     "output_tokens": 35,
+     "thinking_tokens": 2575,
+     "finish": "STOP",
+     "model": "gemini-3.6-flash",
+     "service_problems": [],
+     "words": 31,
+     "problems": [],
+     "text": "You did not tell me who helped you, but you kept coming back. A person only asks when they are already moving forward. Most just sit still and wait for it."
+    }
+   ]
+  }
+ ],
+ "finished": "2026-12-30 13:56:27 UTC"
+}

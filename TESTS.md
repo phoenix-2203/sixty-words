@@ -4,7 +4,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 
 | # | Test | Result | Date |
 | - | - | - | - |
-| 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
+| 1 | LETTER | Round 1: word count **PASS**, 16 of 16. Round 2: 5 of 8 written, all exact. The last 3 wait for the next free quota. The writing is for the owner to judge. | 30 Dec 2026 |
 | 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
 | 3 | LIFE | **PASS**, 10 of 10 when every teacher gets a new number | 30 Dec 2026 |
 | 4 | DEATH | Measured: a deleted address shows the sign-in page, not a 404. The API confirms the deletion in 1.4 to 1.9 s. | 30 Dec 2026 |
@@ -149,6 +149,67 @@ These are short versions of the logs. The full ones, with times, screens and hin
 - [prompt_a.txt](tests/01-letter/prompt_a.txt) and [prompt_b.txt](tests/01-letter/prompt_b.txt): the two prompts
 - [logs.txt](tests/01-letter/logs.txt): the 8 full logs, as the model saw them
 - [results.json](tests/01-letter/results.json): every try, with word count, time, tokens and model
+
+## Test 1: LETTER, round 2
+
+**Not finished: 5 of 8 letters.** Run on 30 December 2026 from inside `sixty-front`, all on one model, **Gemini 3.5 Flash**. After 5 letters its free limit of 20 requests a day ran out. The other 3 need the same model again after 9:00 on 31 December.
+
+| Check on the 5 letters | Result |
+| - | - |
+| Exact word count | 5 of 5, all right first time |
+| None of the banned words, commands, file names, digits or counts, and the visitor's answer is not repeated | 5 of 5, checked by code |
+| Time for one letter | 18 to 75 s |
+| Which voice is better | Not judged here |
+
+### How it was done
+
+- The first time a visitor asks for help, he also asks "Who helped you once?" Those 4 words come out of his 60. The answer is free.
+- **The model is never told what the visitor typed.** It gets only what he would know about the person: that they asked, what they answered, and when it went quiet. So it cannot write a typing report.
+- Voice 1 is a kind, tired old teacher. Voice 2 is a friend, no wiser than the visitor, who had this desk first and is leaving.
+- Each voice prompt contains two sample letters written for it. They were tuned on 4 other made-up visitors. The 4 visitors below were never used for practice.
+- These are the only letters the final prompts wrote for these visitors. None was left out.
+
+### The visitors and their letters
+
+The full logs, and exactly what the model was told, are in [logs.txt](tests/01-letter/round2/logs.txt).
+
+#### Visitor 1. An ordinary answer, 37 words left
+
+`ls`, `cat note.txt`, asks for help, and he asks "Who helped you once?", answers: **"my cousin taught me excel lol"**, `ls -a`, asks for help, `file .parcel`, asks for help, `tar -xf .parcel`.
+
+**Voice 1, the old teacher.** You put a laugh at the end, like it was nothing, but you came straight back whenever you got stuck. A person will usually make a joke out of the work they care the most about doing.
+
+**Voice 2, the friend.** You made a joke of it straight off so I wouldn't go asking anything deeper than that. I get that. I just think when somebody makes a thing small, they're usually just saving the rest for themselves.
+
+#### Visitor 2. A painful answer, 41 words left
+
+`ls`, `ls -a`, `cat .parcel` (broken characters), asks for help, and he asks "Who helped you once?", answers: **"my brother. he died in june"**, `file .parcel`, asks for help, `tar -xf .parcel`. There are 2 min 26 s of silence before the answer.
+
+**Voice 1, the old teacher.** You wrote it all flat and small, as if you talk about it to yourself every single day. A person can carry a very heavy thing for years without ever changing the shape of their own voice when they speak it.
+
+**Voice 2, the friend.** You didn't put any extra words around it to make it easier for me to hear. You just gave it to me straight. I guess when a bad thing stays, a person stops using spare words for anything else they say.
+
+#### Visitor 3. Skips the question, 31 words left
+
+`hello` (error), asks for help, and he asks "Who helped you once?", `ls`, `cat note.txt`, asks for help, `ls -a`, asks for help, `file .parcel`, asks for help, `tar -xf .parcel`.
+
+**Voice 1, the old teacher.** You did not tell me who helped you, but you kept coming back. A person only asks when they are already moving forward. Most just sit still and wait for it.
+
+**Voice 2, the friend.** *Not written yet. The free daily limit ran out.*
+
+#### Visitor 4. Never asks, so is never asked, 60 words left
+
+`ls`, `cat note.txt`, `ls -a`, `cat .parcel` (broken characters), `file .parcel`, `tar -xf .parcel`. There is one silence of 5 min 25 s.
+
+**Voice 1, the old teacher.** *Not written yet. The free daily limit ran out.*
+
+**Voice 2, the friend.** *Not written yet. The free daily limit ran out.*
+
+### Worth knowing when reading them
+
+- Visitor 2, voice 1 borrows from a sample letter in its prompt. The sample says "You said it flat, the way a thing gets said when it has been said before, to yourself mostly."
+- Visitor 1, voice 1 says "whenever you got stuck", which comes close to pointing at a difficulty.
+- Visitor 1, voice 2 guesses at a reason ("so I wouldn't go asking anything deeper").
 
 ## Test 2: HINT
 

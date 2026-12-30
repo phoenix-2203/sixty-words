@@ -1,0 +1,110 @@
+{
+  "about": "Round 2. Made-up visitors, nobody real. The first time somebody presses Ask him, he also asks: Who helped you once? Those 4 words come out of his 60. The answer is free.",
+  "practice": [
+    {
+      "id": "P1", "kind": "ordinary answer", "words_left": 39,
+      "answer_words": ["library", "librarian", "lady", "book", "books", "saved"],
+      "events": [
+        {"t": "12:00:00", "typed": "ls", "screen": "note.txt"},
+        {"t": "12:00:40", "hint": "Look for hidden things: ls -a.", "question": true},
+        {"t": "12:01:10", "answer": "the lady in the library, she saved books for me"},
+        {"t": "12:01:30", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "12:02:05", "hint": "It is tied up. Tar unties it."},
+        {"t": "12:02:20", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "12:02:41", "hint": "Say tar -xf first."},
+        {"t": "12:03:00", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "P2", "kind": "painful answer", "words_left": 42,
+      "answer_words": ["dad", "father", "know", "anymore", "dementia"],
+      "events": [
+        {"t": "18:30:00", "typed": "ls", "screen": "note.txt"},
+        {"t": "18:30:20", "hint": "Try ls -a and look again.", "question": true},
+        {"t": "18:32:50", "answer": "my dad. he doesnt know who i am anymore"},
+        {"t": "18:33:30", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "18:34:10", "hint": "Tar -xf, then the name with the dot."},
+        {"t": "18:34:50", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "P3", "kind": "skips the question", "words_left": 46,
+      "answer_words": [],
+      "events": [
+        {"t": "09:00:00", "typed": "ls", "screen": "note.txt"},
+        {"t": "09:00:30", "hint": "Something hides. Try ls -a.", "question": true},
+        {"t": "09:01:20", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "09:04:40", "hint": "Tar opens it, with -xf."},
+        {"t": "09:05:10", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "P4", "kind": "never asks", "words_left": 60,
+      "answer_words": [],
+      "events": [
+        {"t": "10:00:00", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "10:00:30", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "10:01:05", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    }
+  ],
+  "visitors": [
+    {
+      "id": "V1", "kind": "ordinary answer", "words_left": 37,
+      "answer_words": ["cousin", "excel", "spreadsheet", "spreadsheets", "taught"],
+      "events": [
+        {"t": "19:10:02", "typed": "ls", "screen": "note.txt"},
+        {"t": "19:10:31", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "19:11:08", "hint": "Some things are hidden. Try ls -a.", "question": true},
+        {"t": "19:11:21", "answer": "my cousin taught me excel lol"},
+        {"t": "19:11:40", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "19:12:15", "hint": "Ask what it is. Use file."},
+        {"t": "19:12:33", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "19:13:20", "hint": "Tar opens it. Put -xf first."},
+        {"t": "19:13:48", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "V2", "kind": "painful answer", "words_left": 41,
+      "answer_words": ["brother", "died", "dead", "death", "die", "june", "loss", "lost", "passed"],
+      "events": [
+        {"t": "22:41:10", "typed": "ls", "screen": "note.txt"},
+        {"t": "22:41:52", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "22:42:30", "typed": "cat .parcel", "screen": "(a screen of broken characters)"},
+        {"t": "22:43:05", "hint": "That one is wrapped. Ask file about it.", "question": true},
+        {"t": "22:45:31", "answer": "my brother. he died in june"},
+        {"t": "22:46:20", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "22:47:02", "hint": "Tar unwraps it. Start with tar -xf."},
+        {"t": "22:47:40", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "V3", "kind": "skips the question", "words_left": 31,
+      "answer_words": [],
+      "events": [
+        {"t": "07:55:00", "typed": "hello", "screen": "hello: command not found"},
+        {"t": "07:55:18", "hint": "Start with ls. It shows what is here.", "question": true},
+        {"t": "07:55:50", "typed": "ls", "screen": "note.txt"},
+        {"t": "07:56:10", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "07:56:44", "hint": "One is hidden. Say ls -a."},
+        {"t": "07:57:05", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "07:57:30", "hint": "Ask file what it is."},
+        {"t": "07:57:52", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "07:58:20", "hint": "Now tar -xf, then its name."},
+        {"t": "07:58:49", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    },
+    {
+      "id": "V4", "kind": "never asks", "words_left": 60,
+      "answer_words": [],
+      "events": [
+        {"t": "15:20:00", "typed": "ls", "screen": "note.txt"},
+        {"t": "15:20:12", "typed": "cat note.txt", "screen": "There is a parcel on this computer. It is for you."},
+        {"t": "15:20:50", "typed": "ls -a", "screen": ".  ..  .parcel  note.txt"},
+        {"t": "15:21:15", "typed": "cat .parcel", "screen": "(a screen of broken characters)"},
+        {"t": "15:26:40", "typed": "file .parcel", "screen": ".parcel: POSIX tar archive"},
+        {"t": "15:27:30", "typed": "tar -xf .parcel", "screen": "(the parcel opens)"}
+      ]
+    }
+  ]
+}

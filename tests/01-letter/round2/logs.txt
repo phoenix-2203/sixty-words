@@ -1,0 +1,120 @@
+--- V1: ordinary answer
+19:10:02  visitor types: ls
+          screen: note.txt
+19:10:31  visitor types: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+19:11:08  visitor asks him for help
+          hint: Some things are hidden. Try ls -a.  [7 words]
+          he also asks: Who helped you once?  [4 words]
+          [49 left]
+19:11:21  visitor answers (free): my cousin taught me excel lol
+19:11:40  visitor types: ls -a
+          screen: .  ..  .parcel  note.txt
+19:12:15  visitor asks him for help
+          hint: Ask what it is. Use file.  [6 words]
+          [43 left]
+19:12:33  visitor types: file .parcel
+          screen: .parcel: POSIX tar archive
+19:13:20  visitor asks him for help
+          hint: Tar opens it. Put -xf first.  [6 words]
+          [37 left]
+19:13:48  visitor types: tar -xf .parcel
+          screen: (the parcel opens)
+Words left: 37
+
+What the model was told:
+Somebody sat down at the computer.
+They asked him for help. He helped, and he asked them: Who helped you once?
+They answered right away: "my cousin taught me excel lol"
+Later they asked him for help again, and he helped.
+Later they asked him for help again, and he helped.
+The parcel is open now, and they are about to read this.
+
+--- V2: painful answer
+22:41:10  visitor types: ls
+          screen: note.txt
+22:41:52  visitor types: ls -a
+          screen: .  ..  .parcel  note.txt
+22:42:30  visitor types: cat .parcel
+          screen: (a screen of broken characters)
+22:43:05  visitor asks him for help
+          hint: That one is wrapped. Ask file about it.  [8 words]
+          he also asks: Who helped you once?  [4 words]
+          [48 left]
+          (nothing for 2 min 26 s)
+22:45:31  visitor answers (free): my brother. he died in june
+22:46:20  visitor types: file .parcel
+          screen: .parcel: POSIX tar archive
+22:47:02  visitor asks him for help
+          hint: Tar unwraps it. Start with tar -xf.  [7 words]
+          [41 left]
+22:47:40  visitor types: tar -xf .parcel
+          screen: (the parcel opens)
+Words left: 41
+
+What the model was told:
+Somebody sat down at the computer.
+They asked him for help. He helped, and he asked them: Who helped you once?
+They were quiet for a long while, and then they answered: "my brother. he died in june"
+Later they asked him for help again, and he helped.
+The parcel is open now, and they are about to read this.
+
+--- V3: skips the question
+07:55:00  visitor types: hello
+          screen: hello: command not found
+07:55:18  visitor asks him for help
+          hint: Start with ls. It shows what is here.  [8 words]
+          he also asks: Who helped you once?  [4 words]
+          [48 left]
+07:55:50  visitor types: ls
+          screen: note.txt
+07:56:10  visitor types: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+07:56:44  visitor asks him for help
+          hint: One is hidden. Say ls -a.  [6 words]
+          [42 left]
+07:57:05  visitor types: ls -a
+          screen: .  ..  .parcel  note.txt
+07:57:30  visitor asks him for help
+          hint: Ask file what it is.  [5 words]
+          [37 left]
+07:57:52  visitor types: file .parcel
+          screen: .parcel: POSIX tar archive
+07:58:20  visitor asks him for help
+          hint: Now tar -xf, then its name.  [6 words]
+          [31 left]
+07:58:49  visitor types: tar -xf .parcel
+          screen: (the parcel opens)
+Words left: 31
+
+What the model was told:
+Somebody sat down at the computer.
+They asked him for help. He helped, and he asked them: Who helped you once?
+They did not answer that. They went on with what they were doing.
+Later they asked him for help again, and he helped.
+Later they asked him for help again, and he helped.
+Later they asked him for help again, and he helped.
+The parcel is open now, and they are about to read this.
+
+--- V4: never asks
+15:20:00  visitor types: ls
+          screen: note.txt
+15:20:12  visitor types: cat note.txt
+          screen: There is a parcel on this computer. It is for you.
+15:20:50  visitor types: ls -a
+          screen: .  ..  .parcel  note.txt
+15:21:15  visitor types: cat .parcel
+          screen: (a screen of broken characters)
+          (nothing for 5 min 25 s)
+15:26:40  visitor types: file .parcel
+          screen: .parcel: POSIX tar archive
+15:27:30  visitor types: tar -xf .parcel
+          screen: (the parcel opens)
+Words left: 60
+
+What the model was told:
+Somebody sat down at the computer.
+He could hear typing from the next room. It would stop for a while and then start again.
+They never asked him for anything, so the two of them never spoke.
+The parcel is open now, and they are about to read this.
+
