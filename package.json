@@ -1,0 +1,14 @@
+{
+  "name": "sixty-words",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "A friend has sixty words left. Every hint he gives you is a word he can't put in your goodbye letter.",
+  "license": "Apache-2.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server/main.js",
+    "dev": "node dev/local.js",
+    "test": "node --test 'test/*.test.js'"
+  }
+}
