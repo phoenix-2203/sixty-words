@@ -17,7 +17,7 @@ New code, checked again on Fly. The checks are in [checks](checks) and can be re
 
 | Check | Result |
 | - | - |
-| A whole play in a real browser, desktop and phone size | Works from Start to the envelope, with no errors on the page. Five plays: Start to desk 2.3 to 3.3 s, goodbye to the API's 404 1.3 to 3.9 s. |
+| A whole play in a real browser, desktop and phone size | Works from Start to the envelope, with no errors on the page. Four plays: Start to desk 2.3 to 3.3 s, goodbye to the API's 404 1.3 to 3.9 s. |
 | SAFETY again ([attacks.js](checks/attacks.js)) | **244 of 244 refused.** These are the same 122 attacks, sent through the web server to a real friend's computer, once with the old file names and once with the names on this desk. Text hidden next to the desk was never shown, and the computer was unchanged. 20 of 20 strange web requests were refused. 11 of 11 normal commands work. |
 | HINT again ([hints.js](checks/hints.js)) | **20 of 20** have 8 words or fewer and end with the right command, on 20 new lines for this desk. The model wrote 16. The other 4 are saved hints, because Google's filter blocks a bare `ls`. |
 | Someone may hurt themselves ([care.js](checks/care.js)) | **18 of 18 right**: 8 worrying texts stop the game, 10 ordinary, sad or joking ones do not. English, Nigerian Pidgin, Spanish and French. |
