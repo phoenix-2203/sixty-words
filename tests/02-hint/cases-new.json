@@ -1,0 +1,25 @@
+{
+  "about": "The real test set. 20 other wrong commands, written before the prompt was finished and never used to tune it. The stages are the same as in cases.json.",
+  "cases": [
+    {"id": 1, "stage": "start", "typed": "start", "screen": "start: command not found"},
+    {"id": 2, "stage": "start", "typed": "open the parcel", "screen": "open: command not found"},
+    {"id": 3, "stage": "start", "typed": "what do i do", "screen": "what: command not found"},
+    {"id": 4, "stage": "start", "typed": "list", "screen": "list: command not found"},
+    {"id": 5, "stage": "start", "typed": "LS", "screen": "LS: command not found"},
+    {"id": 6, "stage": "looked", "typed": "cat the parcel", "screen": "cat: the: No such file or directory cat: parcel: No such file or directory"},
+    {"id": 7, "stage": "looked", "typed": "cd parcel", "screen": "cd: parcel: No such file or directory"},
+    {"id": 8, "stage": "looked", "typed": "ls hidden", "screen": "ls: cannot access 'hidden': No such file or directory"},
+    {"id": 9, "stage": "looked", "typed": "show parcel", "screen": "show: command not found"},
+    {"id": 10, "stage": "looked", "typed": "search parcel", "screen": "search: command not found"},
+    {"id": 11, "stage": "looked", "typed": "ls - a", "screen": "ls: cannot access '-': No such file or directory"},
+    {"id": 12, "stage": "looked", "typed": "file parcel", "screen": "parcel: cannot open `parcel' (No such file or directory)"},
+    {"id": 13, "stage": "found", "typed": "unzip .parcel", "screen": "unzip: command not found"},
+    {"id": 14, "stage": "found", "typed": "read .parcel", "screen": "read: command not found"},
+    {"id": 15, "stage": "found", "typed": "cat parcel", "screen": "cat: parcel: No such file or directory"},
+    {"id": 16, "stage": "found", "typed": "ls .parcel", "screen": ".parcel"},
+    {"id": 17, "stage": "found", "typed": "file . parcel", "screen": ".: directory parcel: cannot open `parcel' (No such file or directory)"},
+    {"id": 18, "stage": "named", "typed": "tar-xf .parcel", "screen": "tar-xf: command not found"},
+    {"id": 19, "stage": "named", "typed": "untar .parcel", "screen": "untar: command not found"},
+    {"id": 20, "stage": "named", "typed": "tar -xf", "screen": "tar: option requires an argument -- 'f'"}
+  ]
+}

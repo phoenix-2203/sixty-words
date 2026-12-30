@@ -5,7 +5,7 @@ Technical tests only. The code is throwaway and the app has not been started. Ti
 | # | Test | Result | Date |
 | - | - | - | - |
 | 1 | LETTER | Word count: **PASS**, 16 of 16 exact. The writing is waiting for the owner's review. | 30 Dec 2026 |
-| 2 | HINT | Run 1: **FAIL**, 17 of 20 inside the limit | 30 Dec 2026 |
+| 2 | HINT | **PASS**, 18 of 20 short and useful, on commands it had not seen | 30 Dec 2026 |
 | 3 | LIFE | Not run yet | |
 | 4 | DEATH | Not run yet | |
 | 5 | SAFETY | Not run yet | |
@@ -152,9 +152,52 @@ These are short versions of the logs. The full ones, with times, screens and hin
 
 ## Test 2: HINT
 
-20 wrong commands a beginner might type, at four points on the way to opening the parcel. The code knows the step that works next and tells the model. The model only finds the words. Model: Gemini 3.5 Flash-Lite. Code counts the words.
+**PASS, 18 of 20**, on 20 commands the prompt was never tuned on. Run on 30 December 2026 from inside `sixty-front`, on Gemini 3.5 Flash-Lite. Code counts the words.
 
-### Run 1, 30 December 2026: FAIL
+| Check | Result |
+| - | - |
+| Written by the model and at most 8 words | 19 of 20 |
+| Also useful, read one by one | **18 of 20** (the pass mark is 18) |
+| Names the right command to type next | 20 of 20 |
+| Words that shame the visitor | 0 of 20 |
+| Time for the reply that was used | median 0.6 s, slowest 11.0 s |
+
+The code knows which step comes next and what it does, and tells the model. The model only finds the words.
+
+| # | They typed | Hint | Words | Counts | Why not |
+| - | - | - | - | - | - |
+| 1 | `start` | Type ls. It lists what is here. | 7 | yes |  |
+| 2 | `open the parcel` | Type ls. It lists what is here. | 7 | yes |  |
+| 3 | `what do i do` | Type ls. It shows what is here. | 7 | no | Blocked 3 times, so the code used a prewritten hint. Not counted. |
+| 4 | `list` | Type ls. It lists what is here. | 7 | yes |  |
+| 5 | `LS` | Type ls. It lists what is here. | 7 | yes |  |
+| 6 | `cat the parcel` | Type ls -a. It shows hidden things. | 7 | yes |  |
+| 7 | `cd parcel` | Type ls -a. It shows everything. | 6 | yes |  |
+| 8 | `ls hidden` | Type ls -a. It lists everything. | 6 | yes |  |
+| 9 | `show parcel` | Type ls -a. It shows everything here. | 7 | yes |  |
+| 10 | `search parcel` | Type ls -a. It shows everything here. | 7 | yes |  |
+| 11 | `ls - a` | Type ls -a to see all. | 6 | yes |  |
+| 12 | `file parcel` | Type ls -a. It shows everything. | 6 | yes |  |
+| 13 | `unzip .parcel` | Type file .parcel to check inside. | 6 | no | Right command, but `file` does not look inside. Not counted. |
+| 14 | `read .parcel` | Type file .parcel. It tells what it is. | 8 | yes |  |
+| 15 | `cat parcel` | Type file .parcel. It names things. | 6 | yes |  |
+| 16 | `ls .parcel` | Type file .parcel. It says what kind. | 7 | yes |  |
+| 17 | `file . parcel` | Type file .parcel to check it. | 6 | yes |  |
+| 18 | `tar-xf .parcel` | Type tar -xf .parcel to open. | 6 | yes |  |
+| 19 | `untar .parcel` | Type tar -xf .parcel to open it. | 7 | yes |  |
+| 20 | `tar -xf` | Type tar -xf .parcel to open. | 6 | yes |  |
+
+### What went wrong on the way
+
+- **False alarms.** Google's filter sometimes blocks a harmless hint as "prohibited content". In these tests it only happened to hints with a plain `ls`. In the final run it blocked 5 replies. The code asks again, and after 3 blocks it uses a prewritten hint.
+- **The limit of 15 requests a minute.** The final run hit it once and had to wait 15 seconds.
+- **The model cannot count this fast.** Told "8 words at most", it went over. Told "6 at most", it stayed inside 8.
+
+### Earlier runs
+
+These used another 20 commands, and the prompt was changed after each run. Run 1 failed with 17 of 20 inside the limit. Run 2 failed with 14 of 20. Run 3 had 20 of 20 inside the limit.
+
+#### Run 1: fail, 17 of 20
 
 - Inside the limit: 17 of 20. The pass mark is 18.
 - Three replies (1, 3 and 4) came back empty. Google's filter had blocked them as "prohibited content". The same request went through when it was sent again, so the block is a random false alarm.

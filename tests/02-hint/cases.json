@@ -1,10 +1,10 @@
 {
   "about": "20 wrong commands a real beginner might type, at four points on the way to opening the parcel. The app would know where the visitor is, so the code gives the model the next step that works. The model only has to find the words.",
   "stages": {
-    "start": {"known": "They have just sat down. They have not looked around yet.", "next": "type ls, to see what is here"},
-    "looked": {"known": "They typed ls and saw one file, note.txt. They read it. It says there is a parcel on this computer for them. The parcel is a hidden file and they have not seen it yet.", "next": "type ls -a, to see hidden files too"},
-    "found": {"known": "They typed ls -a and saw the parcel. Its name is .parcel, with a dot in front. They do not know what kind of file it is.", "next": "type file .parcel, to learn what it is"},
-    "named": {"known": "They know that .parcel is a tar archive. It is still closed.", "next": "type tar -xf .parcel, to open it"}
+    "start": {"known": "This is the beginning. No files have been listed yet.", "next": "ls", "prewritten": "Type ls. It shows what is here.", "does": "It lists what is here. It will show one thing, a note. It will not show the parcel."},
+    "looked": {"known": "They typed ls and saw one file, note.txt. They read it. It says there is a parcel on this computer for them. The parcel is a hidden file and they have not seen it yet.", "next": "ls -a", "prewritten": "Some things hide. Type ls -a.", "does": "It lists everything here, hidden things too. It will show the parcel."},
+    "found": {"known": "They typed ls -a and saw the parcel. Its name is .parcel, with a dot in front. They do not know what kind of file it is.", "next": "file .parcel", "prewritten": "Ask what it is. Type file .parcel.", "does": "It says what kind of thing the parcel is. It does not open it or show what is inside. The name starts with a dot."},
+    "named": {"known": "They know that .parcel is a tar archive. It is still closed.", "next": "tar -xf .parcel", "prewritten": "Tar opens it. Type tar -xf .parcel.", "does": "It opens the parcel. The x means take things out, and the f means the name comes next. The name starts with a dot."}
   },
   "cases": [
     {"id": 1, "stage": "start", "typed": "help", "screen": "help: command not found"},
