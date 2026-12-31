@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksHim, isSerious, nameIn, person, personIn } from "../server/person.js";
+import { asksHim, isSerious, mayAskHim, nameIn, person, personIn } from "../server/person.js";
 import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
@@ -55,6 +55,11 @@ test("asked for a name without an AI, he takes a name and never a sentence", () 
 test("he notices that they want him to write it", () => {
   for (const text of ["write it for me", "can you write it", "Just write it", "abeg write am for me", "help me write it", "draft a message to my boss", "pls write something nice for my mum", "write me a text for femi", "idk you write it", "can u draft smth", "make it sound nice", "you do it"]) assert.equal(asksHim(text), true, text);
   for (const text of ["i need to write it but i cant", "she wrote it for me last year", "i should write a letter to her", "i never write back", "thank you for the letter", "i made it", "he wrote me something horrible", ""]) assert.equal(asksHim(text), false, text);
+});
+
+test("an AI alone can't decide that they asked him: there has to be a word for it", () => {
+  for (const text of ["i dont know what to say", "that i cant come this week", "she fed me for months", "sorry", ""]) assert.equal(mayAskHim(text), false, text);
+  for (const text of ["what should i say to him", "help me with a text for my mum", "u do it for me", "can you maybe suggest something", "draft smth"]) assert.equal(mayAskHim(text), true, text);
 });
 
 test("death, danger and illness are serious even if an AI says they are not", () => {

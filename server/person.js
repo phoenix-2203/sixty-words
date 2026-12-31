@@ -85,3 +85,8 @@ const THEIR_OWN = /\b(?:i|she|he|they|we|to) (?:should |will |must |need to |wan
 
 /** They ask him to write the message. Without an AI this has to be plain. */
 export const asksHim = (text) => ASKS.some((ask) => ask.test(text)) && !THEIR_OWN.test(text);
+
+const MAY_ASK = /\b(?:writ\w*|draft\w*|compos\w*|word|wording|phras\w*|typ(?:e|ing)|generat\w*|script|template|reply|respond|finish|make|do it|help|for me|give me|suggest\w*|put it|what (?:should|do|can|could|would) i (?:say|write|tell|put|text)|you (?:say|tell))\b/iu;
+
+/** An AI thinks so. That counts only if there is a word for it. "I don't know what to say" doesn't ask for anything. */
+export const mayAskHim = (text) => MAY_ASK.test(text);

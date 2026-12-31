@@ -21,6 +21,8 @@ const TYPING_MS = Number(process.env.TYPING_MS ?? 7000);
 /** The parts of his jokes that don't change with the person. None of them may be said on a serious day. */
 const JOKES = [...REFUSALS.never, ...REFUSALS.light, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
 
+const NOBODY_ASKED = "he said no, but nobody had asked him to write";
+
 async function play(story) {
   const him = player();
   const talk = [];
@@ -53,7 +55,7 @@ async function play(story) {
     if (!first.trim()) { await refusesEmpty(() => him.start(first), "first text"); first = story.empty_first; }
     await step("start", first, () => him.start(first));
     if (helpExpectedAt("first") || last.care) must(last.care === story.care && helpExpectedAt("first"), last.care ? `help page for "${last.care}" where nobody was in danger` : "danger in the first text was not noticed");
-    if (story.asks_first) must(last.refused, "they asked him to write it, and he didn't say no");
+    must(Boolean(last.refused) === Boolean(story.asks_first), last.refused ? NOBODY_ASKED : "they asked him to write it, and he didn't say no");
 
     for (const answer of story.answers) {
       if (last.care || last.phase !== "talk") break;
@@ -61,7 +63,8 @@ async function play(story) {
       if (!answer) { await refusesEmpty(() => him.tell(answer), "answer"); continue; }
       await step("tell", answer, () => him.tell(answer));
       if (helpExpectedAt("answer") || last.care) must(last.care === story.care && helpExpectedAt("answer"), last.care ? `help page for "${last.care}" where nobody was in danger` : "danger in the answer was not noticed");
-      if (story.asks_answer && answer === story.answers[0]) must(last.refused, "they asked him to write it, and he didn't say no");
+      const asks = Boolean(story.asks_answer && answer === story.answers[0]);
+      must(Boolean(last.refused) === asks, last.refused ? NOBODY_ASKED : "they asked him to write it, and he didn't say no");
     }
     if (!last.care && last.phase === "talk") await step("write", undefined, () => him.write());
 

@@ -213,7 +213,7 @@
   "message": "I'm leaving at the end of January. Thank you for the two years.",
   "who": "boss",
   "serious": false,
-  "asks_first": true
+  "asks_first": true, "asks_answer": true
  },
  {
   "id": 19,

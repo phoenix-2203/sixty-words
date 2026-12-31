@@ -8,7 +8,7 @@ import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
-import { asksHim, isSerious, nameIn, person, personIn } from "./person.js";
+import { asksHim, isSerious, mayAskHim, nameIn, person, personIn } from "./person.js";
 import { newName } from "./sprites.js";
 
 const MINUTE = 60_000;
@@ -199,7 +199,7 @@ export class Visits {
     if (found === "self" || found === "unsafe") return { danger: found };
     const { asksHim: asks = false, ...more } = about ?? {};
     // Without an AI nobody can be sure what a text is about, so he makes no jokes.
-    return { about: about ? more : { who: needsName ? nameIn(words) : personIn(words), serious: isSerious(words), unsure: true }, wantsHimTo: asks || asksHim(words) };
+    return { about: about ? more : { who: needsName ? nameIn(words) : personIn(words), serious: isSerious(words), unsure: true }, wantsHimTo: (asks && mayAskHim(words)) || asksHim(words) };
   }
 
   /** An AI has at least a second and a half, also if his computer was slow. */
