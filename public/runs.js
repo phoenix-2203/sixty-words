@@ -189,9 +189,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I'm the wrong person. I'm not even a person."
+    "No. Mine would start with “you don't know me”. Yours won't."
    ],
-   "left": 20,
+   "left": 18,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -202,9 +202,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "Still not me."
+    "Still you."
    ],
-   "left": 17,
+   "left": 16,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -224,20 +224,67 @@ export const RUNS = {
     "lines": [
      "It's all there."
     ],
-    "left": 14,
+    "left": 13,
     "missing": ""
    }
   },
   {
    "end": {
     "name": "your boss",
-    "letter": "Hello, you. It gets easier after the first minute. Ask how their boss is.",
+    "letter": "Hello, you. I had sixty words. Ask how their boss is. Good luck.",
     "seconds": 0.3
    }
   },
   {
    "next": {
     "label": "your boss",
+    "word": "they"
+   }
+  }
+ ],
+ "later": [
+  {
+   "hello": {
+    "label": "Femi",
+    "word": "they"
+   }
+  },
+  {
+   "you": "i thought you were angry with me. no stress about the money. when are you coming?"
+  },
+  {
+   "he": [
+    "Femi asked:",
+    "Don't tell me. Tell Femi."
+   ],
+   "left": 50,
+   "who": {
+    "label": "Femi",
+    "word": "they"
+   },
+   "asked": "when are you coming?"
+  },
+  {
+   "message": "on sunday. and i bring the first 10k"
+  },
+  {
+   "done": {
+    "list": [],
+    "lines": [],
+    "left": 50,
+    "missing": ""
+   }
+  },
+  {
+   "end": {
+    "name": "Femi",
+    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. It's better from the one who was there. Please ask how Femi is. Take your time with it. I couldn't. I never asked if they can sing, and now it bothers me.",
+    "seconds": 0.3
+   }
+  },
+  {
+   "next": {
+    "label": "Femi",
     "word": "they"
    }
   }
