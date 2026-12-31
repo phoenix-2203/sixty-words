@@ -1,9 +1,9 @@
-// Keeps this Sprite awake while someone is at a desk. Without this it falls asleep after
+// Keeps this Sprite awake while somebody is here. Without this it falls asleep after
 // 30 quiet seconds, and a visitor who closed the page would leave a friend's computer behind.
 
 import { execFile } from "node:child_process";
 
-const HOLD_FOR = "15m"; // longer than the quiet time after which a desk is freed
+const HOLD_FOR = "15m"; // longer than the quiet time after which a place is freed
 const RENEW_AFTER_MS = 2 * 60_000;
 
 const spriteEnv = (...args) => execFile("sprite-env", ["keep-awake", ...args], { timeout: 10_000 }, (error) => {

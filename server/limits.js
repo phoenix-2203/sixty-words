@@ -1,5 +1,5 @@
-// How many plays there are in a day: in total, for one browser and for one internet address.
-// The free credit has to last until 6 January, so this is what keeps the desk open for the next person.
+// How many visits there are in a day: in total, for one browser and for one internet address.
+// The free credit has to last until 6 January, so this is what keeps the door open for the next person.
 //
 // Addresses are never written down. Only a short scrambled code is kept, and it is wiped every day.
 
@@ -19,34 +19,35 @@ export class Limits {
     this.perBrowser = perBrowser;
     this.perAddress = perAddress;
     try {
-      this.#day = JSON.parse(readFileSync(file, "utf8"));
+      const day = JSON.parse(readFileSync(file, "utf8"));
+      this.#day = Number.isInteger(day.visits) ? day : null;
     } catch {
       this.#day = null;
     }
   }
 
   get leftToday() {
-    return Math.max(0, this.perDay - this.#now().plays);
+    return Math.max(0, this.perDay - this.#now().visits);
   }
 
-  /** Counts one play. Returns why not, if a limit is reached: "day" or "visitor". */
+  /** Counts one visit. Returns why not, if a limit is reached: "day" or "visitor". */
   take(visitor) {
     const day = this.#now();
-    if (day.plays >= this.perDay) return "day";
+    if (day.visits >= this.perDay) return "day";
     const keys = this.#keys(visitor);
     if (keys.some(([key, most]) => (day.visitors[key] ?? 0) >= most)) return "visitor";
     this.#add(keys, 1);
     return null;
   }
 
-  /** For a play that never started because the computer could not be made. */
+  /** For a visit that ended before it began, because the computer could not be made. */
   giveBack(visitor) {
     this.#add(this.#keys(visitor), -1);
   }
 
   #now() {
     const date = this.#today();
-    if (this.#day?.date !== date) this.#day = { date, salt: randomBytes(16).toString("hex"), plays: 0, visitors: {} };
+    if (this.#day?.date !== date) this.#day = { date, salt: randomBytes(16).toString("hex"), visits: 0, visitors: {} };
     return this.#day;
   }
 
@@ -59,7 +60,7 @@ export class Limits {
 
   #add(keys, n) {
     const day = this.#now();
-    day.plays = Math.max(0, day.plays + n);
+    day.visits = Math.max(0, day.visits + n);
     for (const [key] of keys) day.visitors[key] = Math.max(0, (day.visitors[key] ?? 0) + n);
     mkdirSync(dirname(this.#file), { recursive: true });
     writeFileSync(`${this.#file}.new`, JSON.stringify(day));

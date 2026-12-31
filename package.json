@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "A friend has sixty words left. Every hint he gives you is a word he can't put in your goodbye letter.",
+  "description": "An AI friend that helps you finally send it, in your own words. He won't write it for you.",
   "license": "Apache-2.0",
   "engines": { "node": ">=22" },
   "scripts": {

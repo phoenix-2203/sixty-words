@@ -33,7 +33,7 @@ test("a restart does not reset the day, but the next day does", (t) => {
   assert.equal(make().leftToday, 4);
 });
 
-test("a play that never started is given back", (t) => {
+test("a visit that never began is given back", (t) => {
   const day = limits(t, { perBrowser: 1 }).make();
   const visitor = { address: "1.1.1.1", browser: "a" };
   day.take(visitor);

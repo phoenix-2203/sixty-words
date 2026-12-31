@@ -1,4 +1,4 @@
-// The part of Fly's Sprites API that the game needs.
+// The part of Fly's Sprites API that the app needs.
 //
 // The token can only read, create, use and delete Sprites whose names start with "friend-".
 // It cannot touch the Sprite this server runs on, and it cannot make a Sprite public.
