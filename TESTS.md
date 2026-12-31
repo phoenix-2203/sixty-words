@@ -41,7 +41,7 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 24.2 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 101 KB in 20 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 119 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 120 tests pass |
 
 The first two and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
@@ -64,6 +64,7 @@ He reads for danger with fixed phrases, and with a small AI model.
 | A list of "surely light" words let him joke in 10 of 59 serious texts | Dropped. Without an AI he never jokes |
 | One piece of text on a Sprite may have only 8 KB. Long answers broke his notes | They travel in pieces of 4 KB |
 | One of our own tests failed once in ten runs. Questions that arrived at the very moment when he looked at his notes got lost, and he asked nothing | He waits for them now. A test makes that moment happen every time |
+| Every 20 seconds the server looks for computers that nobody uses. In the first second of a visit it could take a new friend for one of them, and give his place away. In 41 conversations it never happened | A place belongs to somebody from the first moment. A test looks for it |
 | Somebody came back, he asked "How is Ada?", they typed "good", and the help page opened. The AI took the last friend's letter for a goodbye | No AI reads that letter any more. Nine made-up answers tried, no false alarm |
 | Somebody came back and said "he laughed, we meet on Friday". He asked: "What would you say if it was easy?" | He understands now how it went: good, no answer yet, not sent, bad, or something new |
 | The next friend got the letter and never read it. The name came from somewhere else | The letter is all he gets now, and he takes the name out of it |
