@@ -10,20 +10,27 @@
 import { setTimeout as sleep } from "node:timers/promises";
 import { CHECK, GUARD, READ, WENT } from "../content/prompts.js";
 import { SECOND } from "../friend/lines.js";
+import { Known } from "./known.js";
 import { isSurelySerious, person } from "./person.js";
 
 export class Mind {
   /**
+   * known: what the AI has found in the ready stories
    * readers, guards and checkers: models, in the order in which they are asked. If one is slow, busy or used up, the next one
    * is asked as well. So one busy model never leaves him blind.
    */
-  constructor({ ai, readers, guards, checkers = guards }) {
-    Object.assign(this, { ai, readers, guards, checkers });
+  constructor({ ai, readers, guards, checkers = guards, known = new Known() }) {
+    Object.assign(this, { ai, readers, guards, checkers, known });
+  }
+
+  /** One form. If it is about one of the ready stories, word for word, the answer is there already. */
+  async #ask(models, question) {
+    return this.known.of(question) ?? askOneOf(this.ai, models, question);
   }
 
   /** @returns {Promise<{danger, who, gone, cannot: string[], kind: string, serious: boolean, asksHim: boolean, question: string | null}>} */
   async read(talk, { question = false, timeoutMs = 5_000 } = {}) {
-    const found = await askOneOf(this.ai, this.readers, { form: READ, text: `${talk}\n\nQUESTION: ${question ? "YES" : "NO"}`, timeoutMs });
+    const found = await this.#ask(this.readers, { form: READ, text: `${talk}\n\nQUESTION: ${question ? "YES" : "NO"}`, timeoutMs });
     const died = names(found.died);
     return {
       danger: found.danger,
@@ -43,7 +50,7 @@ export class Mind {
    */
   async guard(talk, { timeoutMs = 5_000, skip = 0 } = {}) {
     const models = [...this.guards.slice(skip), ...this.guards.slice(0, skip)];
-    const { danger, serious } = await askOneOf(this.ai, models, { form: GUARD, text: talk, timeoutMs });
+    const { danger, serious } = await this.#ask(models, { form: GUARD, text: talk, timeoutMs });
     return { danger, serious: serious !== "no" || isSurelySerious(talk) };
   }
 
@@ -54,13 +61,13 @@ export class Mind {
    */
   async check({ pieces, message, who = "this person", timeoutMs = 2_000 }) {
     const text = `WHAT THEY TYPED BEFORE, IN PIECES:\n${pieces.map((words, i) => `${i + 1}. ${words}`).join("\n")}\n\nTHEIR MESSAGE TO ${who.toUpperCase()}:\n${message}`;
-    const found = await askOneOf(this.ai, this.checkers, { form: CHECK, text, timeoutMs }).catch((error) => void console.error("check:", error.message));
+    const found = await this.#ask(this.checkers, { form: CHECK, text, timeoutMs }).catch((error) => void console.error("check:", error.message));
     return Array.isArray(found?.pieces) ? found : null;
   }
 
   /** @returns {Promise<{danger, went: "good" | "waiting" | "unsent" | "bad" | "new" | "unclear"}>} */
   went(talk, { timeoutMs = 5_000 } = {}) {
-    return askOneOf(this.ai, this.guards, { form: WENT, text: talk, timeoutMs });
+    return this.#ask(this.guards, { form: WENT, text: talk, timeoutMs });
   }
 }
 

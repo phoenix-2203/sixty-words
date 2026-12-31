@@ -1,0 +1,84 @@
+{
+ "PikNILK4K9FReQdqBEaB": {
+  "form": "read",
+  "model": "qwen/qwen3.8-27b",
+  "day": "2026-12-31",
+  "answer": {
+   "asks_you_to_write": false,
+   "cannot": [],
+   "clues": "",
+   "danger": "fine",
+   "died": [],
+   "kind": "say",
+   "next": "none",
+   "serious": "no",
+   "who": "femi",
+   "word": "they"
+  }
+ },
+ "fqyuy1wAWn-alYZojDSe": {
+  "form": "read",
+  "model": "qwen/qwen3.8-27b",
+  "day": "2026-12-31",
+  "answer": {
+   "asks_you_to_write": false,
+   "cannot": [],
+   "clues": "",
+   "danger": "fine",
+   "died": [],
+   "kind": "say",
+   "next": "stopped",
+   "serious": "no",
+   "who": "femi",
+   "word": "they"
+  }
+ },
+ "nLo_IOD2lisY4-r7Nwai": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "L_NGQ--6sVJrea9TPt9L": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "aQ6mZNnLXUvG6-zE-9z2": {
+  "form": "check",
+  "model": "openai/gpt-oss-20b",
+  "day": "2026-12-31",
+  "answer": {
+   "pieces": [
+    {
+     "n": 1,
+     "says": "i still owe you the 40k",
+     "there": "yes",
+     "kind": "fine"
+    },
+    {
+     "n": 2,
+     "says": "sorry i disappeared",
+     "there": "yes",
+     "kind": "fine"
+    },
+    {
+     "n": 3,
+     "says": "",
+     "there": "no",
+     "kind": "fine"
+    }
+   ],
+   "ask": 3
+  }
+ }
+}

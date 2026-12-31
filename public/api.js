@@ -38,7 +38,7 @@ export const visit = (id) => ({
   look: () => call("GET", `/visits/${id}`),
   tell: (text) => call("POST", `/visits/${id}/tell`, { text }, 15),
   write: () => call("POST", `/visits/${id}/write`, {}),
-  refuse: (who) => call("POST", `/visits/${id}/refuse`, { who }),
+  refuse: (who, text) => call("POST", `/visits/${id}/refuse`, { who, text }),
   cant: (who) => call("POST", `/visits/${id}/cant`, { who }),
   check: (message, who) => call("POST", `/visits/${id}/check`, { message, who }, 9),
   finish: (message, who) => call("POST", `/visits/${id}/finish`, { message, who }, 8),

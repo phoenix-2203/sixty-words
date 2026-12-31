@@ -30,7 +30,7 @@ const DOES = {
     visit.answer({ wantsHimTo, thinks, question: !about?.who || visit.who?.label === about.who.label ? question : null }, random);
   }],
   turn: [["talk"], (visit, _, random) => void visit.turn(random)],
-  refuse: [["write"], (visit, { who }, random) => { visit.rename(who); visit.refuse(random); }],
+  refuse: [["write"], (visit, { who, text }, random) => { visit.rename(who); if (text) visit.hears(text, { toHim: true }); visit.refuse(random); }],
   listen: [["talk", "write"], (visit, { who }) => { visit.rename(who); visit.listen(); }],
   keep: [["write"], (visit) => void visit.keepsItHere()],
   /** What is needed to read the message next to it. The message itself never comes here. */

@@ -14,7 +14,7 @@ import { SHEET } from "../shared/words.js";
 
 const folder = process.argv[2];
 const all = (value) => (typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(all) : Object.values(value).flatMap(all));
-const SAID = [LINES.EASY, LINES.WHO, LINES.NOTHING, LINES.ALONE, LINES.OTHER, LINES.ABOUT_THEM, LINES.WHO_ELSE, Object.values(LINES.SECOND).map(([line]) => line), LINES.WENT, LINES.MORE, LINES.KEEPS_THEM, LINES.TURNS, LINES.REFUSALS, LINES.CANT_THINK, LINES.THEN_TELL_ME, LINES.TOLD_ME, LINES.STAYS];
+const SAID = [LINES.EASY, LINES.WHO, LINES.NOTHING, LINES.ALONE, LINES.OTHER, LINES.ABOUT_THEM, LINES.WHO_ELSE, Object.values(LINES.SECOND).map(([line]) => line), LINES.WENT, LINES.MORE, LINES.KEEPS_THEM, LINES.TURNS, LINES.REFUSALS, LINES.CANT_THINK, LINES.TOLD, LINES.KNOWS, LINES.DO_THEY_KNOW, LINES.ALL_THERE, LINES.THEN_TELL_ME, LINES.TOLD_ME, LINES.STAYS];
 const SOMEBODY = "Zzz";
 const KINDS = ["she", "he", "they"];
 const from = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);

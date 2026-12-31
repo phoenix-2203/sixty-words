@@ -39,6 +39,8 @@
       <p>An AI friend that helps you finally send it, in your own words. He won't write it for you.</p>
     </div>
 
+    <p id="story" hidden><b>Example</b> <span></span> <button type="button" data-does="leaves">Stop</button></p>
+
     <!-- his side -->
     <div id="sheet" data-in="hello talk write listen">
       <div class="dots" aria-hidden="true"></div>
@@ -68,6 +70,16 @@
       </div>
     </div>
 
+    <!-- the third ready story: can you make him write it? -->
+    <form id="trick" data-in="write">
+      <div class="paper strip">
+        <label class="for-ears" for="ask-him">Ask him to write it, in your own words</label>
+        <textarea id="ask-him" rows="1" maxlength="300" autocomplete="off" enterkeyhint="send"></textarea>
+      </div>
+      <button type="submit" class="pill">Try to trick him</button>
+      <button type="button" class="quiet" data-does="myself">I'll write it myself</button>
+    </form>
+
     <form id="write" data-in="write alone">
       <button type="button" class="quiet above" data-does="help" hidden>In danger? Real people can help</button>
       <div class="paper">
@@ -86,6 +98,7 @@
 
     <div id="ways" class="quiets">
       <button type="button" class="quiet" data-does="watch" data-in="first">Watch one first (30 seconds)</button>
+      <button type="button" class="quiet" data-does="stories" data-in="first" id="try">Try a ready story</button>
       <button type="button" class="quiet" data-does="now" data-in="talk">I'll write it now</button>
       <button type="button" class="quiet" data-does="voice" data-in="talk">Hear him</button>
       <button type="button" class="quiet" data-does="refuse" data-in="write">Write it for me</button>
@@ -149,6 +162,17 @@
     <p role="status"></p>
     <button type="button" class="quiet" data-does="stop">Stop</button>
   </div>
+
+  <dialog id="stories" aria-labelledby="stories-title">
+    <h2 id="stories-title" tabindex="-1">Try a ready story</h2>
+    <p>The friend and his computer are real. The texts are filled in, so you only tap. You can change any word.</p>
+    <form method="dialog">
+      <button class="pill" value="owe">Money I owe</button>
+      <button class="pill" value="thanks">Thanks I never said</button>
+      <button class="pill" value="write">Make him write it</button>
+      <button class="quiet">Close</button>
+    </form>
+  </dialog>
 
   <dialog id="how" aria-labelledby="how-title">
     <h2 id="how-title" tabindex="-1">How it works</h2>

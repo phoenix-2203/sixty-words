@@ -14,8 +14,10 @@ const example = file("example.js");
 const puts = (code, box) => [...code.matchAll(new RegExp(`(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(?:value|textContent|innerHTML|innerText|defaultValue)\\s*([+*/?&|-]*=)(?!=)\\s*([^;\\n]+)|(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(setRangeText|append|prepend|replaceChildren|insertAdjacent\\w+|setAttribute)`, "gu"))].map(([, how, value, other]) => (other ? other : how === "=" ? value.trim() : `${how} ${value}`));
 
 test("his words can never get into your message box: the page only puts your own words there", () => {
-  // nothing, what you typed before a reload, what you told him, and what you told him and left out
-  const allowed = ['""', 'before.message ?? ""', "now.own", "addTo(message.value, now.missing)"];
+  // nothing, what you typed before a reload, what you told him (in a ready story: its text), and what you told him and left out
+  const allowed = ['""', 'before.message ?? ""', "story() ? exampleText() : now.own", "addTo(message.value, now.missing)"];
+  assert.match(app, /const story = \(\) => STORIES\[now\.story\];/u); // only from shared/stories.js, and then the page says "Example"
+  assert.match(app, /\$\("#story"\)\.hidden = !story\(\);/u);
   const found = scripts.filter((name) => name !== "example.js").flatMap((name) => puts(file(name), "message"));
   assert.deepEqual([...new Set(found)].sort(), [...allowed].sort());
   assert.deepEqual([...new Set(puts(app, "now").concat([...app.matchAll(/now\.own\s*([+?&|]*=)(?!=)\s*([^;]+);/gu)].map(([, how, value]) => (how === "=" ? value.trim() : how))))].sort(), ['""', "words"]);

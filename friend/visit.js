@@ -99,8 +99,9 @@ export class Visit {
 
   // ---- what he learns ----
 
-  hears(text) {
-    this.lines.push({ you: text });
+  /** toHim: they try to make him write it. That is not for the person, so he doesn't look for it in the message. */
+  hears(text, { toHim = false } = {}) {
+    this.lines.push(toHim ? { you: text, toHim } : { you: text });
   }
 
   /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
@@ -242,7 +243,7 @@ export class Visit {
 
   /** Everything that they typed about the message of today. */
   get typed() {
-    return this.lines.slice(this.from).filter(({ you }) => you).map(({ you }) => you);
+    return this.lines.slice(this.from).filter(({ you, toHim }) => you && !toHim).map(({ you }) => you);
   }
 
   /** He says nothing about their message: on a serious day, if no AI has understood it, and the second time. */

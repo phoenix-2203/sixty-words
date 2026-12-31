@@ -11,6 +11,7 @@ import { Visit, clean } from "../friend/visit.js";
 import { cut, notice } from "./notice.js";
 import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
 import { addTo } from "../shared/add.js";
+import { isExample } from "../shared/stories.js";
 import { byPhrases } from "../shared/danger.js";
 import { whoIn } from "../shared/hello.js";
 import { newName } from "./sprites.js";
@@ -74,10 +75,13 @@ export class Visits {
     if (!words) throw new Refusal("empty");
     if (this.now() - this.#closedAt < CLOSED_MS) throw new Refusal("closed");
     if (this.#computers.size >= this.places) throw new Refusal("busy");
+    // The ready stories use up no answers of the AI, so they don't count for the four visits of a browser.
+    const example = isExample(words);
+    if (example) visitor = { ...visitor, browser: "" };
     const refused = this.limits.take(visitor);
     if (refused) throw new Refusal(refused);
 
-    const seat = { id: randomUUID(), computer: newName(), steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: true, home: null, lost: false, deleted: null, test, sent: false, fine: [] };
+    const seat = { id: randomUUID(), computer: newName(), steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: true, home: null, lost: false, deleted: null, test: test || example, sent: false, fine: [] };
     // Both are there before he has answered. Otherwise a sweep in this second would give his place away.
     this.#computers.add(seat.computer);
     this.#seats.set(seat.id, seat);
@@ -141,9 +145,17 @@ export class Visits {
     return this.#step(id, (seat) => this.#does(seat, "turn"));
   }
 
-  /** "Write it for me." He never does. */
-  refuse(id, who) {
-    return this.#step(id, (seat) => this.#does(seat, "refuse", { who: person(who) }));
+  /**
+   * "Write it for me." He never does.
+   * @param {string} [trick]  somebody tries it in their own words. They are read for danger, as everything is, and then he says no
+   */
+  refuse(id, who, trick) {
+    const words = clean(trick);
+    return this.#step(id, async (seat, until) => {
+      const guard = (skip) => () => this.mind.guard(`THEY ASK THE FRIEND TO WRITE IT:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });
+      const { danger } = words ? await this.#safe(words, guard(0), guard(1)) : {};
+      return danger ? this.#stop(seat, danger) : this.#does(seat, "refuse", { who: person(who), text: words });
+    });
   }
 
   /** "I can't tell him." Nobody asks why. */

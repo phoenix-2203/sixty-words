@@ -7,6 +7,7 @@ import { Awake } from "./awake.js";
 import * as config from "./config.js";
 import { Friends } from "./friends.js";
 import { Groq } from "./groq.js";
+import { Known } from "./known.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
 import { OwnAi } from "./own-ai.js";
@@ -15,13 +16,14 @@ import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
 import { Voice, recordings } from "./voice.js";
 
+const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
 const sprites = new Sprites({ token: readFileSync(config.TOKEN_FILE, "utf8").trim() });
 
 const ai = new Groq();
 const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
-  mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS }),
+  mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, known: new Known(folder("../content/known.json")) }),
   own: ownAi(),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
   sent: new Sent({ file: `${config.DATA}/sent.json` }),
@@ -30,7 +32,6 @@ const visits = new Visits({
   quietMinutes: config.QUIET_MINUTES,
 });
 
-const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
 const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.SENTENCES_PER_DAY });
 createApp({ visits, voice, folders: config.folders(folder) }).listen(config.PORT, "0.0.0.0", () => console.log(`open on port ${config.PORT}`));
 
