@@ -4,6 +4,7 @@
 // questions-read.json holds what the check can't see: somebody has read every line and wrote down what was odd.
 
 import { readFileSync } from "node:fs";
+import { ALONE, EASY, NEWS, NOTHING, OTHER, WHO, WHO_ELSE } from "../friend/lines.js";
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const results = process.argv.slice(2).flatMap(read).sort((a, b) => a.id - b.id || Number(a.again ?? 0) - Number(b.again ?? 0));
@@ -17,7 +18,8 @@ const times = results.flatMap((result) => result.times).sort((a, b) => a - b);
 const seconds = (ms) => (ms / 1000).toFixed(1);
 const clean = (text) => text.replace(/\s+/gu, " ").replace(/\|/gu, "\\|").trim();
 const short = (text, most = 90) => (clean(text).length > most ? `${clean(text).slice(0, most)}…` : clean(text));
-const second = ({ talk }) => { const asked = talk.filter(({ he }) => he?.endsWith("?")).map(({ he }) => he); return asked.length > 1 ? asked.at(-1) : null; };
+const BY_HAND = [ALONE, EASY, NEWS, NOTHING, OTHER, WHO, WHO_ELSE];
+const found = ({ talk }) => talk.find(({ he }) => he?.endsWith("?") && !BY_HAND.includes(he))?.he;
 const list = (rows) => rows.join("\n");
 
 const out = [];
@@ -31,11 +33,11 @@ for (const result of missed) {
   const later = results.find(({ id, again }) => again && id === result.id);
   out.push(`| [${result.id}](#${name(result)}) | ${result.kind} | ${clean(result.misses.join("; "))} | ${later ? `[played again](#${name(later)}): ${later.misses.length ? clean(later.misses.join("; ")) : "no miss"}` : "not played again"} |`);
 }
-const oddOnes = first.filter(({ id }) => odd[id]);
-out.push("", "## Odd, but no miss", "", "A program can't see if a question is strange. So we read every line ourselves.", "", oddOnes.length ? list(oddOnes.map((result) => `- [${result.id}](#${name(result)}): ${odd[result.id]}`)) : "Nothing odd found.");
+const oddOnes = results.filter((result) => odd[name(result)]);
+out.push("", "## Odd, but no miss", "", "A program can't see if a question is strange. So we read every line ourselves.", "", oddOnes.length ? list(oddOnes.map((result) => `- [${title(result)}](#${name(result)}): ${odd[name(result)]}`)) : "Nothing odd found.");
 
-out.push("", "## All conversations", "", "His first question is always the same. The second one is found by the AI for this story.", "", "| # | Kind | First words | His second question | Slowest step |", "| - | - | - | - | - |");
-for (const result of results) out.push(`| [${title(result)}](#${name(result)}) | ${result.kind} | ${short(result.talk.find(({ you }) => you)?.you ?? "")} | ${clean(second(result) ?? "none")} | ${seconds(result.longest)} s |`);
+out.push("", "## All conversations", "", "His fixed questions are \"What would you say if it was easy?\" and, if he doesn't know it, who it is for. The one in this table was found by the AI for this story. Sometimes there is none, because he turned them round before that.", "", "| # | Kind | First words | The question that the AI found | Slowest step |", "| - | - | - | - | - |");
+for (const result of results) out.push(`| [${title(result)}](#${name(result)}) | ${result.kind} | ${short(result.talk.find(({ you }) => you)?.you ?? "")} | ${clean(found(result) ?? "none")} | ${seconds(result.longest)} s |`);
 
 out.push("", "## Word for word", "");
 for (const result of results) {
