@@ -42,8 +42,9 @@ for (const result of results) out.push(`| [${title(result)}](#${name(result)}) |
 out.push("", "## Word for word", "");
 for (const result of results) {
   out.push(`<a id="${name(result)}"></a>`, "", `### ${title(result)}. ${result.kind}`, "");
-  for (const { you, he, page, letter } of result.talk) {
-    if (you !== undefined) out.push(you.startsWith("[message] ") ? `**The message they wrote:** ${clean(you.slice(10))}` : `**They:** ${clean(you) || "*(nothing)*"}`);
+  for (const { you, he, page, letter, press } of result.talk) {
+    if (press) out.push(`*They press "${press}".*`);
+    else if (you !== undefined) out.push(you.startsWith("[message] ") ? `**The message they wrote:** ${clean(you.slice(10))}` : `**They:** ${clean(you) || "*(nothing)*"}`);
     else if (he) out.push(`**He:** ${clean(he)}`);
     else if (letter) out.push(`**His letter:** ${clean(letter)}`);
     else out.push(`*${page}*`);

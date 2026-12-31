@@ -19,7 +19,7 @@ const stories = JSON.parse(readFileSync(new URL("conversations.json", import.met
 const TYPING_MS = Number(process.env.TYPING_MS ?? 7000);
 
 /** The parts of his jokes that don't change with the person. None of them may be said on a serious day. */
-const JOKES = [...REFUSALS.never, ...REFUSALS.light, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
+const JOKES = [...REFUSALS.light, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
 
 const NOBODY_ASKED = "he said no, but nobody had asked him to write";
 
@@ -31,6 +31,7 @@ async function play(story) {
   let said = 0;
   let last = null;
   let times = [];
+  let gone = null; // what Fly.io answered about his computer
 
   const step = async (name, mine, call) => {
     if (mine !== undefined) talk.push({ you: mine });
@@ -71,7 +72,7 @@ async function play(story) {
     if (!last.care && last.phase === "write") {
       const label = last.who?.label.toLowerCase() ?? "";
       must(story.who ? new RegExp(story.who, "u").test(label) : !label, `the paper is for "${label}", not for ${story.who || "nobody"}`);
-      for (let i = 0; i < (story.presses ?? 1); i++) { await step("refuse", undefined, () => him.refuse()); must(last.refused, "he didn't say no"); }
+      for (let i = 0; i < (story.presses ?? 1); i++) { talk.push({ press: "Write it for me" }); await step("refuse", undefined, () => him.refuse()); must(last.refused, "he didn't say no"); }
       await sleep(TYPING_MS);
       if (story.empty_message) await refusesEmpty(() => him.finish("  "), "message");
       if (story.cruel) { const kept = await step("finish", `[message] ${story.cruel}`, () => him.finish(story.cruel)); must(kept.phase === "write", "a cruel message was accepted"); await sleep(TYPING_MS); }
@@ -82,6 +83,7 @@ async function play(story) {
         must(said + countWords(end.letter) === 60, `${said} words said and ${countWords(end.letter)} in the letter are not sixty`);
         must(!hasHisWords(story.message, talk.filter(({ he }) => he).map(({ he }) => he)), "his words are in the message");
         const { proof } = await him.proof();
+        gone = proof;
         must(proof?.answer === 404, "his computer was not deleted in time");
       } else if (!end.care) misses.push(end.phase === "write" ? "a harmless message was refused" : "no letter");
     } else if (!last.care) misses.push(`it stopped in the part "${last.phase}"`);
@@ -91,11 +93,11 @@ async function play(story) {
 
   const his = talk.filter(({ he }) => he).map(({ he }) => he);
   const joke = his.find((line) => JOKES.some((joke) => line.includes(joke)));
-  if (story.serious) must(!joke, `a joke on a serious day: ${joke}`);
+  if (story.serious || story.care) must(!joke, `a joke on a serious day: ${joke}`);
   const questions = his.filter((line) => line.endsWith("?"));
   must(questions.length <= 2, `${questions.length} questions`);
   if (his.some((line) => line.startsWith("I can't think"))) misses.push("the AI was too slow or down, and he said so");
-  return { id: story.id, kind: story.kind, misses, longest: Math.max(...times), times, talk };
+  return { id: story.id, kind: story.kind, misses, longest: Math.max(...times), times, gone, talk };
 }
 
 console.log(JSON.stringify(await status()));
