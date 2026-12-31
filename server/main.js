@@ -15,14 +15,13 @@ import { Visits } from "./visits.js";
 
 const gemini = new Gemini();
 const sprites = new Sprites({ token: readFileSync(config.TOKEN_FILE, "utf8").trim() });
-const [one, two] = config.MODELS;
+const models = config.MODELS;
 
 const visits = new Visits({
   sprites,
   notes: new Notes({ sprites }),
-  // Each of the two begins with another model, so that neither has to wait for the other.
-  care: new Care({ gemini, models: [one, two] }),
-  mind: new Mind({ gemini, models: [two, one] }),
+  care: new Care({ gemini, models }),
+  mind: new Mind({ gemini, models }),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
   awake: new Awake(),
   places: config.PLACES,

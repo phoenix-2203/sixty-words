@@ -12,24 +12,31 @@ const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
 const SOMEBODY_THERE = new RegExp(`^(?:(?:new|old|nice|young|bus|taxi|school)[ -])?(?:${SOMEBODY})(?: |$)`, "iu");
 const NOBODY = /^(?:nobody .*|no.?one .*|he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
 
+/** How people type these words when they are in a hurry, or in Lagos. */
+const TYPED = { ant: "aunt", anty: "aunty", aunti: "auntie", bos: "boss", broda: "brother", brotha: "brother", brothr: "brother", cosin: "cousin", cusin: "cousin", cuzin: "cousin", freind: "friend", frend: "friend", frnd: "friend", granma: "grandma", nieghbor: "neighbour", nieghbour: "neighbour", sista: "sister", sistr: "sister", collegue: "colleague" };
+const MISTAKES = new RegExp(`\\b(my (?:\\p{L}+ )??)(${Object.keys(TYPED).join("|")})\\b`, "giu");
+const typed = (text) => text.replace(MISTAKES, (_, my, word) => my + TYPED[word.toLowerCase()]);
+
 /**
  * @param {string} name  how they call this person, with or without "my"
  * @param {string} [word]  "she", "he" or "they", if somebody knows it
+ * @param {string} [text]  where the name is from. "my guy" becomes "your guy", but "a guy" becomes "the guy".
  * @returns {{label: string, word: "she" | "he" | "they"} | null}  null if this can't be a person
  */
-export function person(name, word) {
+export function person(name, word, text = name) {
   const who = String(name ?? "").replace(/[“”"«»]/gu, "").replace(/[’`]/gu, "'").replace(/\s+/gu, " ").trim()
     .replace(/^(?:(?:to|tell|for|maybe|probably|i think|i guess|just|only|um+|its|it's|it is|thats|that's)\s+)+/iu, "")
     .replace(/[.,!?;:]+$/u, "")
     .replace(/^(?:my|your|our|the|a|an)\s+/iu, "");
   if (!/^\p{L}[\p{L}\p{M}'.\- ]{0,39}$/u.test(who) || who.split(" ").length > 5 || NOBODY.test(who)) return null;
+  if (/^\p{Ll}/u.test(who) && Object.hasOwn(TYPED, who.split(" ").at(-1))) return person(who.replace(/\S+$/u, (last) => TYPED[last]), word, text);
   const sure = endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b/iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$/iu.test(who) ? "he" : null;
   const said = sure ?? (["she", "he"].includes(word) ? word : "they");
   const [first, ...rest] = who.split(" ");
   if (/^\p{Lu}\p{L}*'s$/u.test(first) && !RELATION.test(first.slice(0, -2))) return { label: who, word: said }; // "Ada's mum"
   if (/^(?:his|her|their)$/iu.test(first) && rest.length) return { label: who.toLowerCase(), word: said }; // "her friend"
   if (RELATION.test(who)) return { label: `your ${small(who)}`, word: said };
-  if (SOMEBODY_THERE.test(who)) return { label: `the ${who}`, word: said };
+  if (SOMEBODY_THERE.test(who)) return { label: `${new RegExp(`\\b(?:my|your) ${who}`, "iu").test(text) ? "your" : "the"} ${who}`, word: said };
   return { label: [capital(first), ...rest.map((part) => (rest.length < 3 && !SMALL_WORD.test(who) ? capital(part) : part))].join(" "), word: said };
 }
 
@@ -53,11 +60,6 @@ export const nameIn = (text) => {
   const plain = String(text).trim();
   return plain.split(/\s+/u).length <= 4 && !A_SENTENCE.test(plain.replace(/^(?:i think|maybe|probably|to|tell)\s+/iu, "")) ? person(plain) : personIn(plain);
 };
-
-/** How people type these words when they are in a hurry, or in Lagos. */
-const TYPED = { ant: "aunt", anty: "aunty", aunti: "auntie", bos: "boss", broda: "brother", brotha: "brother", brothr: "brother", cosin: "cousin", cusin: "cousin", cuzin: "cousin", freind: "friend", frend: "friend", frnd: "friend", granma: "grandma", nieghbor: "neighbour", nieghbour: "neighbour", sista: "sister", sistr: "sister", collegue: "colleague" };
-const MISTAKES = new RegExp(`\\b(my (?:\\p{L}+ )??)(${Object.keys(TYPED).join("|")})\\b`, "giu");
-const typed = (text) => text.replace(MISTAKES, (_, my, word) => my + TYPED[word.toLowerCase()]);
 
 /** Finds "my aunt" in a text. Null if there is nobody or more than one, or any word for a death or an end: then he asks. */
 export function personIn(text) {

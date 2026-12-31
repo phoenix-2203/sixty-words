@@ -8,7 +8,7 @@ export const PORT = Number(process.env.PORT ?? 8080);
 export const DATA = process.env.SIXTY_DATA ?? join(homedir(), "sixty-data");
 export const TOKEN_FILE = process.env.SIXTY_TOKEN_FILE ?? join(homedir(), ".friend-token");
 
-/** Small and quick, and Google gives 500 free answers a day for each. If one is busy or used up, the other one is asked. */
+/** Small and quick, and Google gives 500 free answers a day for each. The first one is quicker (measured on 31 December). If it is busy or used up, the other one is asked. */
 export const MODELS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite"];
 
 /** Fly's free plan allows 3 Sprites: this server and two friends. */

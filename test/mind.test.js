@@ -10,7 +10,7 @@ function saying(...answers) {
 const about = (json, talk = "they said something") => new Mind({ gemini: saying(typeof json === "string" ? json : JSON.stringify(json)), models: ["one"] }).about(talk);
 
 test("who it is for comes back as a person he can name", async () => {
-  const found = await about({ who: "aunt", word: "she", died: [], cannot: [], kind: "say", serious: false, asks_you_to_write: false, never: "eaten beans" }, "THEIR FIRST TEXT:\nmy aunt fed me\n\nTHEIR ANSWER:\nbeans. every day");
+  const found = await about({ who: "aunt", word: "she", died: [], cannot: [], kind: "say", serious: false, asks_you_to_write: false, sore: false, never: "eaten beans" }, "THEIR FIRST TEXT:\nmy aunt fed me\n\nTHEIR ANSWER:\nbeans. every day");
   assert.deepEqual(found, { who: { label: "your aunt", word: "she" }, gone: null, cannot: [], kind: "say", serious: false, asksHim: false, never: "eaten beans" });
 });
 
@@ -32,12 +32,18 @@ test("his no is built around a small harmless thing, or not at all", () => {
 });
 
 test("a thing that is not in their own words is dropped", async () => {
-  const never = async (words, text) => (await about({ who: "dad", never: words }, `THEIR FIRST TEXT:\n${text}\n\nTHE FRIEND SAID:\nDoes he like lemons?`)).never;
+  const never = async (words, text) => (await about({ who: "dad", sore: false, never: words }, `THEIR FIRST TEXT:\n${text}\n\nTHE FRIEND SAID:\nDoes he like lemons?`)).never;
   assert.equal(await never("held an umbrella", "i still have her umbrela"), "held an umbrella");
   assert.equal(await never("been sixty", "forgot my dads 60th birthday"), "been sixty");
   assert.equal(await never("had a cat", "she fed my cats"), "had a cat");
   assert.equal(await never("eaten a lemon", "my daughter only writes k"), "");
   assert.equal(await never("fixed a pipe", "water never come since monday"), "");
+});
+
+test("in a sore story he makes no joke about anything in it", async () => {
+  const talk = "THEIR FIRST TEXT:\ni broke her guitar";
+  assert.equal((await about({ who: "cousin", sore: true, never: "held a guitar" }, talk)).never, "");
+  assert.equal((await about({ who: "cousin", never: "held a guitar" }, talk)).never, ""); // it didn't say
 });
 
 test("only short, real questions get through", () => {
@@ -46,7 +52,7 @@ test("only short, real questions get through", () => {
 });
 
 test("four questions at most, and one of them is chosen by its number", async () => {
-  const gemini = saying("1. What did you usually eat?\n- Does she know?\n\"Where was that?\"\nnonsense\nWho else knows?\nWhat happened then?", "The best one is 2.", "0");
+  const gemini = saying("1. What did you usually eat?\n- Does she know?\n\"Where was that?\"\nnonsense\nWhat would you say if you could?\nWho else knows?\nWhat happened then?", "The best one is 2.", "0");
   const mind = new Mind({ gemini, models: ["one"] });
   const questions = await mind.questions("talk");
   assert.deepEqual(questions, ["What did you usually eat?", "Does she know?", "Where was that?", "Who else knows?"]);
@@ -61,4 +67,13 @@ test("if one model is busy or says nothing, the next one is asked", async () => 
   assert.deepEqual(gemini.asked.map(({ model }) => model), ["one", "two", "three"]);
   await assert.rejects(new Mind({ gemini: saying(new Error("busy")), models: ["one"] }).choose("talk", ["Does she know?"]), /busy/u);
   await assert.rejects(new Mind({ gemini: saying(), models: ["resting"] }).about("talk"), /resting/u);
+});
+
+test("a model that hangs doesn't use up all the time", async () => {
+  const gemini = saying("1", "1");
+  await new Mind({ gemini, models: ["one", "two"] }).choose("talk", ["Does she know?"], { timeoutMs: 5000 });
+  assert.ok(gemini.asked[0].timeoutMs <= 3000);
+  const last = saying("1");
+  await new Mind({ gemini: last, models: ["one"] }).choose("talk", ["Does she know?"], { timeoutMs: 5000 });
+  assert.ok(last.asked[0].timeoutMs > 4900);
 });

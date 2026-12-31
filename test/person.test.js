@@ -5,19 +5,24 @@ import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
   const names = {
-    aunt: "your aunt", "my aunt": "your aunt", femi: "Femi", Tunde: "Tunde", "Old Boss": "your old boss", "mr bello": "Mr Bello", "best friend": "your best friend", "old maths teacher": "your old maths teacher", "upstairs neighbour": "your upstairs neighbour",
+    aunt: "your aunt", "my aunt": "your aunt", femi: "Femi", Tunde: "Tunde", "Old Boss": "your old boss", "mr bello": "Mr Bello", "best friend": "your best friend", "old maths teacher": "your old maths teacher", ant: "your aunt", bos: "your boss", "elder sista": "your elder sister", Ant: "Ant", "upstairs neighbour": "your upstairs neighbour",
     "friend's mum": "your friend's mum", "Ada's mum": "Ada's mum", "ada from work": "Ada from work", "girl from Spanish class": "the girl from Spanish class",
-    "the new guy": "the new guy", "bus driver": "the bus driver", "her friend": "her friend", "to my mum": "your mum", "i think my boss.": "your boss", "your brother": "your brother",
+    "the new guy": "the new guy", "bus driver": "the bus driver", "my guy": "your guy", guy: "the guy", "her friend": "her friend", "to my mum": "your mum", "i think my boss.": "your boss", "your brother": "your brother",
     "the girl from Spanish class": "the girl from Spanish class", "Amy Stone": "Amy Stone", "ọlá": "Ọlá",
   };
   for (const [name, label] of Object.entries(names)) assert.equal(person(name)?.label, label, name);
 });
 
 test("a name that was made once stays the same when it is read again", () => {
-  for (const name of ["aunt", "femi", "girl from Spanish class", "Ada's mum", "best friend", "mr bello", "her friend"]) {
+  for (const name of ["aunt", "femi", "my guy", "girl from Spanish class", "Ada's mum", "best friend", "mr bello", "her friend"]) {
     const { label, word } = person(name);
     assert.deepEqual(person(label, word), { label, word });
   }
+});
+
+test("an AI gives only the name, their own text says whose person it is", () => {
+  assert.equal(person("guy", "he", "THEIR FIRST TEXT:\nmy guy borrow my generator").label, "your guy");
+  assert.equal(person("guy", "he", "THEIR FIRST TEXT:\na guy in my street").label, "the guy");
 });
 
 test("she, he or they: only if somebody can know it", () => {

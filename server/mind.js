@@ -12,6 +12,8 @@ import { isSerious, person } from "./person.js";
 
 const LONGEST_QUESTION = 8; // words
 const KINDS = ["say", "news", "nothing", "alone", "other"];
+/** "What would you say if it was easy?" is always his first question. */
+const HIS_FIRST = /^what would you (?:say|tell|write)\b/iu;
 
 export class Mind {
   /** models: asked in this order. The next one is asked when one is busy or its free limit is used up. */
@@ -21,7 +23,7 @@ export class Mind {
   }
 
   /**
-   * never: the end of "I've never ...", for example "eaten beans". His no is built around it.
+   * never: the end of "I've never ...", for example "eaten beans". His no is built around it, but never in a sore story.
    * @returns {Promise<{who, gone, cannot: string[], kind: string, serious: boolean, asksHim: boolean, never: string}>}
    */
   async about(talk, { timeoutMs = 4_500 } = {}) {
@@ -31,27 +33,27 @@ export class Mind {
     const names = (list) => (Array.isArray(list) ? list : []).map((name) => String(name).trim()).filter(Boolean);
     const died = names(found.died);
     return {
-      who: person(found.who, found.word),
+      who: person(found.who, found.word, talk),
       gone: died.length ? person(died[0]) : null,
       cannot: [...died, ...names(found.cannot)],
       kind: KINDS.includes(found.kind) ? found.kind : "say",
       serious: found.serious !== false || died.length > 0 || isSerious(talk),
       asksHim: found.asks_you_to_write === true,
-      never: mayNever(found.never) && isIn(talk, found.never) ? found.never.trim() : "",
+      never: found.sore === false && mayNever(found.never) && isIn(talk, found.never) ? found.never.trim() : "",
     };
   }
 
   /** Up to four questions, the best one first. This takes a few seconds, so it runs while they answer the first one. */
   async questions(talk, { timeoutMs = 20_000 } = {}) {
     const reply = await this.#ask({ system: QUESTIONS, text: talk, thinking: "high", mostTokens: 6000, timeoutMs });
-    return reply.split("\n").map((line) => line.replace(/^[-*\d.) ]+/u, "").replace(/^["“]|["”]$/gu, "").trim()).filter(mayAsk).slice(0, 4);
+    return reply.split("\n").map((line) => line.replace(/^[-*\d.) ]+/u, "").replace(/^["“]|["”]$/gu, "").trim()).filter((line) => mayAsk(line) && !HIS_FIRST.test(line)).slice(0, 4);
   }
 
-  /** The best one of them now, or null if none of them fits any more. */
+  /** The best one of them now, or null if none of them fits any more. Somebody waits for this one, so it thinks only a little. */
   async choose(talk, questions, { timeoutMs = 5_000 } = {}) {
     if (!questions.length) return null;
     const list = questions.map((question, i) => `${i + 1}. ${question}`).join("\n");
-    const reply = await this.#ask({ system: CHOOSE, text: `TYPED\n${talk}\n\nQUESTIONS\n${list}`, thinking: "high", mostTokens: 6000, timeoutMs });
+    const reply = await this.#ask({ system: CHOOSE, text: `TYPED\n${talk}\n\nQUESTIONS\n${list}`, timeoutMs });
     return questions[Number(reply.match(/\d+/u)?.[0] ?? 0) - 1] ?? null;
   }
 
@@ -82,16 +84,16 @@ function isIn(talk, never) {
 /** One line, a few words, and really a question. */
 export const mayAsk = (line) => /^\p{Lu}[^\n{}[\]<>]*\?$/u.test(line) && countWords(line) >= 2 && countWords(line) <= LONGEST_QUESTION;
 
-/** One question to the first model that answers it in time. */
+/** One question to the first model that answers it in time. The first one gets a bit more than half of the time. */
 export async function askOneOf(gemini, models, { timeoutMs, ...question }) {
   const until = Date.now() + timeoutMs;
   let problem = new Error("every model is resting");
-  for (const model of models) {
+  const free = models.filter((model) => gemini.canAsk(model));
+  for (const [i, model] of free.entries()) {
     const left = until - Date.now();
     if (left < 300) break;
-    if (!gemini.canAsk(model)) continue;
     try {
-      const { text } = await gemini.ask({ ...question, model, timeoutMs: left });
+      const { text } = await gemini.ask({ ...question, model, timeoutMs: i < free.length - 1 ? Math.round(left * 0.6) : left });
       if (text) return text;
       problem = new Error("Google's filter blocked it");
     } catch (error) {
