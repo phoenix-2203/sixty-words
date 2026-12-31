@@ -13,7 +13,7 @@ import { countWords } from "../shared/words.js";
 import { isSerious, person } from "./person.js";
 
 const LONGEST_QUESTION = 8; // words
-const KINDS = ["say", "news", "nothing", "alone", "other"];
+const KINDS = ["say", "nothing", "alone", "other"];
 /** "What would you say if it was easy?" is always his first question. */
 const HIS_FIRST = /^what would you (?:say|tell|write)\b/iu;
 

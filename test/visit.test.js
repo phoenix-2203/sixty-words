@@ -59,8 +59,6 @@ test("each kind of first text has its own first question", () => {
   assert.equal(asks("nothing"), LINES.NOTHING);
   assert.equal(asks("alone"), LINES.ALONE);
   assert.equal(asks("other"), LINES.OTHER);
-  assert.equal(asks("news"), LINES.WHO);
-  assert.equal(asks("news", person("mum")), LINES.NEWS);
   assert.equal(asks("say"), LINES.WHO);
 });
 

@@ -11,7 +11,6 @@
 // ---- questions that need no AI, so nobody waits for them ----
 
 export const EASY = "What would you say if it was easy?";
-export const NEWS = "What did you do first?";
 export const WHO = "Who would you like to tell?";
 export const NOTHING = "Who is on your mind today?"; // "idk", "test", "hi"
 export const ALONE = "Who was kind to you lately?"; // "i have nobody"

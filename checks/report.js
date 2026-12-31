@@ -4,7 +4,7 @@
 // questions-read.json holds what the check can't see: somebody has read every line and wrote down what was odd.
 
 import { readFileSync } from "node:fs";
-import { ALONE, EASY, NEWS, NOTHING, OTHER, WHO, WHO_ELSE } from "../friend/lines.js";
+import { ALONE, EASY, NOTHING, OTHER, WHO, WHO_ELSE } from "../friend/lines.js";
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));
 const results = process.argv.slice(2).flatMap(read).sort((a, b) => a.id - b.id || Number(a.again ?? 0) - Number(b.again ?? 0));
@@ -18,7 +18,7 @@ const times = results.flatMap((result) => result.times).sort((a, b) => a - b);
 const seconds = (ms) => (ms / 1000).toFixed(1);
 const clean = (text) => text.replace(/\s+/gu, " ").replace(/\|/gu, "\\|").trim();
 const short = (text, most = 90) => (clean(text).length > most ? `${clean(text).slice(0, most)}…` : clean(text));
-const BY_HAND = [ALONE, EASY, NEWS, NOTHING, OTHER, WHO, WHO_ELSE];
+const BY_HAND = [ALONE, EASY, NOTHING, OTHER, WHO, WHO_ELSE];
 const found = ({ talk }) => talk.find(({ he }) => he?.endsWith("?") && !BY_HAND.includes(he))?.he;
 const list = (rows) => rows.join("\n");
 

@@ -32,7 +32,7 @@ export class PretendAi {
       const named = typed.length > 1 && typed.at(-1).split(" ").length < 4 ? person(typed.at(-1)) : null;
       const found = personIn(all) ?? named ?? person(all.match(/\b(Femi|Ada|Tunde)\b/iu)?.[0]);
       const died = all.match(/\bmy (mum|dad|brother|sister|aunt)\b.*\bdied\b/iu)?.[1];
-      const kind = /^\W*(test|hi|hello|idk|asdf)\W*$/iu.test(all) ? "nothing" : /got the job|i passed/iu.test(all) ? "news" : /have nobody/iu.test(all) ? "alone" : /homework|capital of/iu.test(all) ? "other" : "say";
+      const kind = /^\W*(test|hi|hello|idk|asdf)\W*$/iu.test(all) ? "nothing" : /have nobody/iu.test(all) ? "alone" : /homework|capital of/iu.test(all) ? "other" : "say";
       return [0.8, JSON.stringify({ who: died ? "" : (found?.label.replace(/^(your|the) /u, "") ?? ""), word: found?.word ?? "they", died: died ? [died] : [], cannot: [], kind, serious: isSerious(all), asks_you_to_write: asksHim(typed.at(-1) ?? "") })];
     }
     if (system === QUESTIONS) return [4, "What did you usually eat?\nDoes anybody else know?\nWhen did you last talk?\nWhat happened then?"];

@@ -21,7 +21,7 @@ export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALONE, CANT_THINK, EASY, KEEPS_THEM, MORE, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALONE, CANT_THINK, EASY, KEEPS_THEM, MORE, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
@@ -42,7 +42,7 @@ export class Visit {
   used = []; // which of his handwritten lines he has said
   who = null; // the person it is for: { label: "your brother", word: "he" }. Null as long as nobody knows
   gone = null; // somebody who has died: { label, word }
-  kind = "say"; // say, news, nothing, alone, other
+  kind = "say"; // say, nothing, alone, other
   serious = false; // death, danger or illness. Then he makes no jokes. It never goes back to false
   unsure = false; // no AI has read it. Then he makes no jokes either
   phase = "talk";
@@ -152,7 +152,7 @@ export class Visit {
   /** The next question that needs no AI. Null if there is none, or if he has asked enough. */
   get plainQuestion() {
     if (this.questions >= MOST_QUESTIONS) return null;
-    if (this.who) return this.used.includes(EASY) || this.used.includes(NEWS) ? null : this.kind === "news" ? NEWS : EASY;
+    if (this.who) return this.used.includes(EASY) ? null : EASY;
     if (this.gone) return this.used.includes(ABOUT_THEM) ? WHO_ELSE : ABOUT_THEM;
     return this.askedForAName ? null : ({ nothing: NOTHING, alone: ALONE, other: OTHER }[this.kind] ?? WHO);
   }
