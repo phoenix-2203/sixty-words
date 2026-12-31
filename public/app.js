@@ -225,6 +225,7 @@ function help(danger) {
   notice.hidden = true;
   $("#keep-mine").hidden = danger === "self";
   desk.show("help");
+  remember();
   $("#help h2").focus({ preventScroll: true });
 }
 
