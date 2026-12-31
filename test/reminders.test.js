@@ -54,7 +54,7 @@ test("the key is made once, and only the owner of the computer can read it", (t)
 
 test("only real browsers get a signal: nobody can let this server knock at other doors", () => {
   for (const address of [FEMI, ADA, "https://web.push.apple.com/QAbc", "https://wns2-by3p.notify.windows.com/w/?token=1"]) assert.ok(isBrowser(address), address);
-  for (const address of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.example/", "https://localhost/", "https://127.0.0.1/", "https://fcm.googleapis.com:8080/", "https://me@fcm.googleapis.com/", "https://evilpush.apple.com/", "", null, "x".repeat(2000)]) assert.equal(isBrowser(address), false, String(address));
+  for (const address of ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.example/", "https://localhost/", "https://127.0.0.1/", "https://fcm.googleapis.com:8080/", `https://me${"@"}fcm.googleapis.com/`, "https://evilpush.apple.com/", "", null, "x".repeat(2000)]) assert.equal(isBrowser(address), false, String(address));
 });
 
 test("in one minute: only the address and the time are kept, and after the signal nothing", async (t) => {
