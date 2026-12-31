@@ -18,14 +18,19 @@ export class Notes {
   }
 
   async write(computer, page, value) {
-    const { exit } = await this.sprites.run(computer, ["sh", "-c", WRITE, "sh", FOLDER, page, ascii(value)]);
+    const { exit } = await this.#run(computer, ["sh", "-c", WRITE, "sh", FOLDER, page, ascii(value)]);
     if (exit !== 0) throw new Error("his notes could not be written");
   }
 
   /** Null if this page was never written, or if his computer has lost it. */
   async read(computer, page) {
-    const { exit, output } = await this.sprites.run(computer, ["cat", `${FOLDER}/${page}`]);
+    const { exit, output } = await this.#run(computer, ["cat", `${FOLDER}/${page}`]);
     if (exit !== 0) return null;
     try { return JSON.parse(output); } catch { return null; }
+  }
+
+  /** An error of the API may repeat the command, and the notes are part of it. So only its number gets out. */
+  #run(computer, argv) {
+    return this.sprites.run(computer, argv).catch((error) => { throw new Error(`his computer didn't answer (${error.status ?? error.name})`); });
   }
 }

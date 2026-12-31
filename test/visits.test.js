@@ -71,6 +71,21 @@ test("the message is never written into his notes", async (t) => {
   assert.doesNotMatch(readFileSync(page("visit"), "utf8"), /xylophone/u);
 });
 
+test("nothing that they write gets into the server's log, also when something breaks", async (t) => {
+  const { visits, sprites, ai } = open(t);
+  const log = console.error.mock;
+  const secret = "xylophone";
+  ai.ask = async () => ({ text: `{ "who": ${secret}` }); // an answer that is broken and repeats their words
+  const run = sprites.run.bind(sprites);
+  const { id } = await visits.start(me, { text: `i never told my aunt about the ${secret}` });
+  await visits.look(id);
+  sprites.run = async (name, argv) => { throw Object.assign(new Error(`could not run ${argv.join(" ")}`), { status: 502 }); };
+  await assert.rejects(visits.tell(id, `the ${secret} again`), refused("trouble"));
+  sprites.run = run;
+  assert.ok(log.callCount() > 0);
+  for (const { arguments: words } of log.calls) assert.doesNotMatch(words.join(" "), new RegExp(secret, "u"));
+});
+
 test("every language and sign comes back from his notes unchanged", async (t) => {
   const { visits } = open(t);
   const text = "Ẹ ṣé, àǹtí mi 🙏🏾 \"quotes\" $HOME `ls` \\ 'x'\nنعم 你好";

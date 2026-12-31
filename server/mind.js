@@ -23,8 +23,8 @@ export class Mind {
   /** @returns {Promise<{who, gone, cannot: string[], kind: string, serious: boolean, asksHim: boolean}>} */
   async about(talk, { timeoutMs = 4_500 } = {}) {
     const reply = await this.#ask({ system: ABOUT, text: talk, timeoutMs });
-    const found = JSON.parse(reply.match(/\{.*\}/su)?.[0] ?? "null");
-    if (!found) throw new Error("an answer that nobody can read");
+    const found = parse(reply);
+    if (!found) throw new Error("an answer that nobody can read"); // the answer itself may hold their words, so it is not in the error
     const names = (list) => (Array.isArray(list) ? list : []).map((name) => String(name).trim()).filter(Boolean);
     const died = names(found.died);
     return {
@@ -55,6 +55,10 @@ export class Mind {
   async #ask({ timeoutMs, thinking = "low", mostTokens = 1500, ...question }) {
     return askOneOf(this.gemini, this.models, { ...question, thinking, mostTokens, timeoutMs });
   }
+}
+
+function parse(reply) {
+  try { return JSON.parse(reply.match(/\{.*\}/su)?.[0] ?? "null"); } catch { return null; }
 }
 
 /** One line, a few words, and really a question. */
