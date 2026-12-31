@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Mind, mayAsk, mayNever } from "../server/mind.js";
+import { Mind, askOneOf, mayAsk, mayNever } from "../server/mind.js";
 
 /** An AI that answers with these texts, in this order. An Error is thrown instead. */
 function saying(...answers) {
@@ -69,11 +69,18 @@ test("if one model is busy or says nothing, the next one is asked", async () => 
   await assert.rejects(new Mind({ gemini: saying(), models: ["resting"] }).about("talk"), /resting/u);
 });
 
-test("a model that hangs doesn't use up all the time", async () => {
-  const gemini = saying("1", "1");
-  await new Mind({ gemini, models: ["one", "two"] }).choose("talk", ["Does she know?"], { timeoutMs: 5000 });
-  assert.ok(gemini.asked[0].timeoutMs <= 3000);
-  const last = saying("1");
-  await new Mind({ gemini: last, models: ["one"] }).choose("talk", ["Does she know?"], { timeoutMs: 5000 });
-  assert.ok(last.asked[0].timeoutMs > 4900);
+test("if a model is slow, the next one is asked too, and the first answer counts", async () => {
+  /** Answers after so many milliseconds, unless nobody waits any more. */
+  const after = (times) => {
+    const gemini = { asked: [], stopped: [], canAsk: () => true, ask: ({ model, signal }) => new Promise((resolve, reject) => { gemini.asked.push(model); setTimeout(() => resolve({ text: model }), times[model]); signal.addEventListener("abort", () => { gemini.stopped.push(model); reject(new Error("stopped")); }); }) };
+    return gemini;
+  };
+  const slow = after({ one: 400, two: 5 });
+  assert.equal(await askOneOf(slow, ["one", "two"], { timeoutMs: 5000, patienceMs: 20 }), "two");
+  assert.ok(slow.stopped.includes("one"));
+  const quick = after({ one: 5, two: 5 });
+  assert.equal(await askOneOf(quick, ["one", "two"], { timeoutMs: 5000, patienceMs: 200 }), "one");
+  assert.deepEqual(quick.asked, ["one"]); // the second one isn't needed, so it isn't asked
+  const bothSlow = after({ one: 60, two: 400 });
+  assert.equal(await askOneOf(bothSlow, ["one", "two"], { timeoutMs: 5000, patienceMs: 20 }), "one");
 });

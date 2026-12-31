@@ -6,6 +6,7 @@
 //
 // Code checks every answer. No AI ever writes a word of the visitor's message.
 
+import { setTimeout as sleep } from "node:timers/promises";
 import { ABOUT, CHOOSE, QUESTIONS } from "../content/prompts.js";
 import { countWords } from "../shared/words.js";
 import { isSerious, person } from "./person.js";
@@ -45,7 +46,7 @@ export class Mind {
 
   /** Up to four questions, the best one first. This takes a few seconds, so it runs while they answer the first one. */
   async questions(talk, { timeoutMs = 20_000 } = {}) {
-    const reply = await this.#ask({ system: QUESTIONS, text: talk, thinking: "high", mostTokens: 6000, timeoutMs });
+    const reply = await this.#ask({ system: QUESTIONS, text: talk, thinking: "high", mostTokens: 6000, timeoutMs, patienceMs: 6_000 });
     return reply.split("\n").map((line) => line.replace(/^[-*\d.) ]+/u, "").replace(/^["“]|["”]$/gu, "").trim()).filter((line) => mayAsk(line) && !HIS_FIRST.test(line)).slice(0, 4);
   }
 
@@ -84,21 +85,32 @@ function isIn(talk, never) {
 /** One line, a few words, and really a question. */
 export const mayAsk = (line) => /^\p{Lu}[^\n{}[\]<>]*\?$/u.test(line) && countWords(line) >= 2 && countWords(line) <= LONGEST_QUESTION;
 
-/** One question to the first model that answers it in time. The first one gets a bit more than half of the time. */
-export async function askOneOf(gemini, models, { timeoutMs, ...question }) {
+/**
+ * One question, and the first good answer. If the first model fails or is slow, the next one is asked as well,
+ * because Google's free models sometimes need ten times as long as usual.
+ * patienceMs: how long a model may think before the next one is asked too
+ */
+export async function askOneOf(gemini, models, { timeoutMs, patienceMs = 1_800, ...question }) {
   const until = Date.now() + timeoutMs;
-  let problem = new Error("every model is resting");
+  const answered = new AbortController();
   const free = models.filter((model) => gemini.canAsk(model));
-  for (const [i, model] of free.entries()) {
-    const left = until - Date.now();
-    if (left < 300) break;
-    try {
-      const { text } = await gemini.ask({ ...question, model, timeoutMs: i < free.length - 1 ? Math.round(left * 0.6) : left });
+  const asked = [];
+  let problem = new Error("every model is resting");
+  const ask = async (model) => {
+    const { text } = await gemini.ask({ ...question, model, timeoutMs: Math.max(1, until - Date.now()), signal: answered.signal });
+    if (!text) throw new Error("Google's filter blocked it");
+    return text;
+  };
+  try {
+    for (const [i, model] of free.entries()) {
+      asked.push(ask(model));
+      asked.at(-1).catch((error) => { problem = error; });
+      const isLast = i === free.length - 1;
+      const text = await Promise.race([Promise.any(asked).catch(() => null), ...(isLast ? [] : [sleep(patienceMs, null, { ref: false })])]);
       if (text) return text;
-      problem = new Error("Google's filter blocked it");
-    } catch (error) {
-      problem = error;
     }
+    throw problem;
+  } finally {
+    answered.abort(); // nobody waits for the others any more
   }
-  throw problem;
 }
