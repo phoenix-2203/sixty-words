@@ -9,8 +9,9 @@ import { Desk } from "./desk.js";
 import { play } from "./example.js";
 import * as keep from "./keep.js";
 import * as his from "./voice.js";
+import { addTo } from "./shared/add.js";
 import { hello } from "./shared/hello.js";
-import { hasHisWords } from "./shared/his-words.js";
+import { hisWordsIn } from "./shared/his-words.js";
 import { SHEET, countWords } from "./shared/words.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -19,6 +20,11 @@ const desk = new Desk();
 
 /** The free copy on GitHub Pages has no server (bin/copy.js). Nobody can come there, and nothing is sent. */
 const IS_COPY = "copy" in document.documentElement.dataset;
+
+/** The phone's own menu: WhatsApp, SMS and the rest. */
+const CAN_SEND = "share" in navigator;
+for (const id of ["#send", "#share"]) $(id).hidden = !CAN_SEND;
+$("#take").classList.toggle("second", CAN_SEND);
 
 /** Our own tests open the page with "?test". They never count for "I sent it". */
 const OURS = new URLSearchParams(location.search).has("test");
@@ -43,7 +49,7 @@ const phrases = () => import("./shared/danger.js");
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, over: 0, computer: null, sent: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "" });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -234,38 +240,86 @@ function alone(reason) {
   notice.hidden = false;
 }
 
+/** "I'm done." He reads your message next to everything that you typed before. */
 $("#write").addEventListener("submit", async (event) => {
   event.preventDefault();
   const words = message.value.trim();
   if (!words) return message.focus();
   if (busy()) return;
+  const pill = $("#write > .pill");
   busy(true);
   his.hush();
-  // The message is read once more for danger. If the server can't, the page looks for the words itself, and it is yours to copy.
-  const byItself = () => phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? null : { care })).catch(() => null);
-  const read = visit ? visit.finish(words, who.value).catch(byItself) : byItself();
-  const allowed = read.then((answer) => {
-    if (answer?.care || answer?.phase === "write") throw answer;
-    return words;
-  });
-  allowed.catch(() => {});
-  const copied = await copy(allowed).catch(() => false);
-  const answer = await read;
+  message.readOnly = true;
+  pill.textContent = visit ? "He's reading…" : "One moment…";
+  // It is always read for danger. If the server can't, the page looks for the words itself.
+  const byItself = () => phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? {} : { care })).catch(() => ({}));
+  const answer = visit ? await visit.check(words, who.value).catch(byItself) : await byItself();
+  pill.textContent = DONE;
+  message.readOnly = false;
+  busy(false);
+  if (answer.care) return help(answer.care);
+  if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
+  if (answer.list?.length) return shows(answer);
+  desk.stage = "ready";
+});
+const DONE = "I'm done";
+
+/** What he has noticed: your own words with ticks, and perhaps one that is missing. */
+async function shows({ list, missing, lines, tickets, left }) {
+  now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
+  now.his.push(...lines);
+  desk.stage = missing ? "asks" : "ready";
+  scrollTo({ top: 0, behavior: "instant" });
+  const asks = missing ? lines.filter((line) => line.endsWith("?")) : [];
+  const first = missing ? lines.filter((line) => !asks.includes(line)) : [];
+  desk.speak(first, left + countWords([...asks, ...(missing ? [] : lines)].join(" ")));
+  if (missing) said(lines, tickets);
+  await desk.ticks(list);
+  if (missing) desk.speak(asks, left, $("#asks"));
+  else desk.speak(lines, left);
+  if (!missing) said(lines, tickets);
+}
+
+/** "I'll add it": your own words from before, exactly as you typed them, at the end of your message. */
+function adds() {
+  message.value = addTo(message.value, now.missing);
+  fits(message);
+  goesOn();
+  message.scrollIntoView({ block: "nearest" });
+}
+
+function goesOn() {
+  desk.stage = "";
+  desk.stage = "ready";
+  desk.aside("", "");
+  remember();
+}
+
+/** "Send it" or "Copy". Only here your words leave this page, and only because you tap. He writes his letter, and goes. */
+async function takes(send) {
+  const words = message.value.trim();
+  if (!words || busy()) return;
+  busy(true);
+  his.hush();
+  const out = send ? shares(words) : copy(Promise.resolve(words));
+  const [copied, answer] = await Promise.all([out.catch(() => false), visit?.finish(words, who.value).catch(() => null)]);
   busy(false);
   if (answer?.care) return help(answer.care);
-  if (answer?.phase === "write") return hear(answer); // a threat or an insult stays with him
-  finish({ words, copied, answer });
-});
+  if (answer?.phase === "write") return hear(answer);
+  finish({ words, copied, shared: send, answer, status: copied ? "Copied." : send ? "" : BLOCKED });
+}
+const BLOCKED = "Copying is blocked here. Hold your finger on the text to copy it.";
+
+/** The phone's own menu, with your message in it. You choose the app and the person. Nobody tells us what you did there. */
+const shares = (words) => navigator.share({ text: words }).then(() => false, ({ name }) => (name === "AbortError" ? false : copy(Promise.resolve(words))));
 
 // ---- the end ----
 
-function finish({ words, copied, answer }) {
-  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null, copied, over: Date.now() });
+function finish({ words, copied, shared, answer, status }) {
+  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null, copied, shared, over: Date.now() });
   now.said = answer?.tickets ? [{ line: answer.letter, ticket: answer.tickets[0] }] : []; // he reads it if you open it
   if (now.letter) keep.letter.write({ text: now.letter, who: answer.who });
-  showTheEnd(now, copied ? "Copied." : "");
-  $("#copy").hidden = copied; // some browsers want a second tap
-  $("#copy-again").hidden = !copied;
+  showTheEnd(now, status);
   const friend = visit;
   visit = null;
   now.id = null;
@@ -299,12 +353,22 @@ async function looks() {
 }
 
 /** What you told him and what you wrote, side by side. */
-function showTheEnd({ first, message: words, name, met, his = [], letter, gone }, status = "") {
-  $("#rough").textContent = first;
+function showTheEnd({ first, slips, message: words, name, met, his = [], letter, gone }, status = "") {
+  const typed = slips?.length ? slips : [first];
+  $("#rough").replaceChildren(...typed.map((text) => paragraph([{ text }])));
+  $("#done").textContent = words;
+  import("./shared/both.js").then(({ inBoth }) => { // your own words that are in your message: underlined on both papers
+    const both = inBoth(typed, words);
+    if (now.message && now.message !== words) return;
+    $("#rough").replaceChildren(...both.typed.map(paragraph));
+    $("#done").replaceChildren(...paragraph(both.message).childNodes);
+  }, () => {});
+  const wrote = met ? hisWordsIn(words, his) : 0;
+  $("#stamp").textContent = met ? `${counted(words)}.\nHe wrote ${wrote}.` : "";
   $(".rough h3").textContent = met ? "What you told him" : "What you typed first";
   $("#to").textContent = name || "them";
-  $("#done").textContent = words;
-  $("#none").hidden = !met || hasHisWords(words, his); // only if it is true
+  $("#none").hidden = !met || wrote > 0; // only if it is true
+  $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
   $("#sent").hidden = !now.letter || now.sent;
   $("#last .people").hidden = true;
   $("#next").hidden = !letter;
@@ -332,6 +396,16 @@ function people(sent) {
     line.textContent = `${sent === 1 ? "1 person has" : `${sent} people have`} pressed “I sent it”.`;
     line.hidden = !sent;
   }
+}
+
+/** "17 words" */
+const counted = (text) => { const words = countWords(text); return `${words} ${words === 1 ? "word" : "words"}`; };
+
+/** A text, and in it the pieces that are in both texts, underlined. */
+function paragraph(pieces) {
+  const p = document.createElement("p");
+  p.append(...pieces.map(({ text, both }) => (both ? Object.assign(document.createElement("u"), { textContent: text }) : text)));
+  return p;
 }
 
 /** You couldn't tell the person, so you told him. His letter is for you, and the next friend won't ask about it. */
@@ -403,7 +477,12 @@ const DOES = {
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
   new: () => begin(),
-  copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
+  add: () => adds(),
+  leave: () => goesOn(),
+  send: () => takes(true),
+  take: () => takes(false),
+  share: () => shares(now.message),
+  copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? "Copied." : BLOCKED; $("#copy").textContent = "Copy it again"; },
   how: () => { $("#look").hidden = !now.computer; $("#computer").hidden = true; $("#how").showModal(); },
   look: () => looks(),
   sent: () => iSentIt(),
@@ -435,6 +514,7 @@ $("#letter").addEventListener("close", () => {
 // ---- typing ----
 
 for (const box of [say, message]) box.addEventListener("input", () => { fits(box); remember(); });
+message.addEventListener("input", () => { if (desk.stage) desk.stage = ""; }); // a new text, so he hasn't read it yet
 say.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
@@ -460,7 +540,7 @@ function fits(box) {
 const LAST_PAGE_MS = 10 * 60_000;
 
 /** The last page is over after ten minutes, or when the link is opened fresh. A reload shows it again. A message that is not copied stays. */
-const isOver = ({ copied, over }, fresh = false) => copied && (fresh || Date.now() - over > LAST_PAGE_MS);
+const isOver = ({ copied, shared, over }, fresh = false) => (copied || shared) && (fresh || Date.now() - over > LAST_PAGE_MS);
 
 /** The tab was in the background for a while. */
 const lookAgain = () => { if (desk.part === "last" && !watching && isOver(now)) begin(); };

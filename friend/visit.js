@@ -21,7 +21,7 @@ export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALONE, CANT_THINK, EASY, KEEPS_THEM, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALL_THERE, ALONE, CANT_THINK, DO_THEY_KNOW, EASY, KEEPS_THEM, KNOWS, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, THEN_TELL_ME, TOLD, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
@@ -57,6 +57,7 @@ export class Visit {
   phase = "talk";
   questions = 0;
   refused = 0;
+  noticed = null; // what they told him and left out of the message, in their own words. "" if he found nothing. He looks only once
 
   static from(json) {
     return Object.assign(new Visit(), json);
@@ -73,7 +74,7 @@ export class Visit {
   fill(line, { toTheNext = false } = {}) {
     const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
     const who = toTheNext ? label.replace(/^your /u, "their ") : label;
-    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
+    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", Do: areMany(label) ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
     const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
     return text.replace("{n}", String(this.left - countWords(text)));
   }
@@ -237,6 +238,30 @@ export class Visit {
     const saving = this.mayJoke ? short : shortAndSerious;
     const list = this.refused > 2 ? saving : !this.mayJoke ? serious : this.refused > 1 ? again : this.who ? first : firstForNobody;
     return this.say(this.#oneOf(list, random)) || this.say(this.#oneOf(saving, random));
+  }
+
+  /** Everything that they typed about the message of today. */
+  get typed() {
+    return this.lines.slice(this.from).filter(({ you }) => you).map(({ you }) => you);
+  }
+
+  /** He says nothing about their message: on a serious day, if no AI has understood it, and the second time. */
+  get isQuiet() {
+    return !this.mayJoke || this.unread || this.noticed !== null;
+  }
+
+  /**
+   * He has read the message next to everything that they typed.
+   * missing: their own words that are not in it. complete: he is sure that nothing is missing
+   */
+  notices({ missing = "", complete = false }) {
+    this.noticed = missing;
+    if (missing) {
+      this.say(TOLD);
+      this.say(this.who ? KNOWS : DO_THEY_KNOW);
+    } else if (complete) {
+      this.say(ALL_THERE);
+    }
   }
 
   /** The person has died, is dangerous, or it just can't be said. Nobody asks why. */

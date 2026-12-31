@@ -1,0 +1,51 @@
+// Which of your own words ended up in your message? The page underlines them on both papers. Plain code, no AI.
+//
+// Two or more words in a row count, and also one word alone if it is more than a little one like "i" or "the".
+
+import { LITTLE } from "./little.js";
+
+/** Every word of a text, where it stands, and how it reads without its big letters and full stops. */
+const wordsOf = (text) => [...text.matchAll(/\S+/gu)].map(({ 0: word, index }) => ({ from: index, to: index + word.length, word: word.toLowerCase().replace(/[’`]/gu, "'").replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "") }));
+
+/** A text in pieces: those that are in the other text too, and the rest. */
+function pieces(text, words, marked) {
+  const all = [];
+  let done = 0;
+  for (let i = 0; i < words.length; i++) {
+    if (!marked.has(i)) continue;
+    let last = i;
+    while (marked.has(last + 1)) last++;
+    if (words[i].from > done) all.push({ text: text.slice(done, words[i].from), both: false });
+    all.push({ text: text.slice(words[i].from, words[last].to), both: true });
+    done = words[last].to;
+    i = last;
+  }
+  if (done < text.length) all.push({ text: text.slice(done), both: false });
+  return all;
+}
+
+/**
+ * @param {string[]} typed  everything that you told him
+ * @param {string} message
+ * @returns {{typed: {text: string, both: boolean}[][], message: {text: string, both: boolean}[]}}
+ */
+export function inBoth(typed, message) {
+  const inMessage = wordsOf(message);
+  const markedThere = new Set();
+  const before = typed.map((text) => {
+    const words = wordsOf(text);
+    const marked = new Set();
+    for (let i = 0; i < words.length; i++) {
+      for (let j = 0; j < inMessage.length; j++) {
+        const same = (step) => Boolean(words[i + step]?.word) && words[i + step].word === inMessage[j + step]?.word;
+        if (!same(0) || same(-1)) continue; // a run begins here, or it has begun before
+        let long = 1;
+        while (same(long)) long++;
+        if (words.slice(i, i + long).every(({ word }) => LITTLE.has(word))) continue;
+        for (let step = 0; step < long; step++) { marked.add(i + step); markedThere.add(j + step); }
+      }
+    }
+    return pieces(text, words, marked);
+  });
+  return { typed: before, message: pieces(message, inMessage, markedThere) };
+}

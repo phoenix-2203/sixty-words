@@ -59,6 +59,15 @@
       <button type="submit" class="pill">Tell the AI friend</button>
     </form>
 
+    <!-- "I'm done": what you typed before, and if your message holds it too -->
+    <div id="check" data-in="write">
+      <div class="paper"><ul aria-live="polite"></ul><p class="hand" id="asks"></p></div>
+      <div id="add">
+        <button type="button" class="pill" data-does="add">I'll add it</button>
+        <button type="button" class="quiet" data-does="leave">Leave it out</button>
+      </div>
+    </div>
+
     <form id="write" data-in="write alone">
       <button type="button" class="quiet above" data-does="help" hidden>In danger? Real people can help</button>
       <div class="paper">
@@ -68,7 +77,11 @@
         <textarea id="message" rows="4" maxlength="1000" autocomplete="off"></textarea>
         <p class="rule">He won't write it for you. It should sound like you.</p>
       </div>
-      <button type="submit" class="pill">Copy my message</button>
+      <button type="submit" class="pill">I'm done</button>
+      <div id="ready">
+        <button type="button" class="pill" data-does="send" id="send">Send it</button>
+        <button type="button" class="pill second" data-does="take" id="take">Copy</button>
+      </div>
     </form>
 
     <div id="ways" class="quiets">
@@ -91,16 +104,16 @@
     <section id="last" data-in="last">
       <h2 class="for-ears" tabindex="-1">Your message</h2>
       <div class="both">
-        <div class="paper rough"><h3>What you told him</h3><p id="rough"></p></div>
-        <div class="paper done"><h3>What you wrote to <span id="to"></span></h3><p id="done"></p></div>
+        <div class="paper rough"><h3>What you told him</h3><div id="rough"></div></div>
+        <div class="paper done"><h3>What you wrote to <span id="to"></span></h3><p id="done"></p><p id="stamp"></p></div>
       </div>
       <p id="none">He wrote none of this.</p>
-      <button type="button" class="pill" data-does="copy" id="copy" hidden>Copy my message</button>
       <p id="back"><span id="copied" role="status"></span> <span id="next">When you come back, the next AI friend will ask how it went.</span></p>
       <p class="people" role="status" hidden></p>
       <div class="quiets">
         <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
-        <button type="button" class="quiet" data-does="copy" id="copy-again">Copy it again</button>
+        <button type="button" class="quiet" data-does="share" id="share">Send it</button>
+        <button type="button" class="quiet" data-does="copy" id="copy">Copy it again</button>
         <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
         <button type="button" class="quiet" data-does="new" id="meet">Meet the next friend</button>
       </div>

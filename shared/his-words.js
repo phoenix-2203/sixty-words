@@ -7,11 +7,20 @@ import { splitWords } from "./words.js";
 const RUN = 4;
 const plain = (text) => splitWords(text.toLowerCase()).map((word) => word.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
 
-/** True if the message holds a run of his words. */
-export function hasHisWords(message, hisLines) {
-  const theirs = ` ${plain(message).join(" ")} `;
-  return hisLines.some((line) => {
+/** How many words of the message are his: every run of four words or more that he has said. */
+export function hisWordsIn(message, hisLines) {
+  const theirs = plain(message);
+  const taken = new Set();
+  for (const line of hisLines) {
     const his = plain(line);
-    return his.some((_, i) => i + RUN <= his.length && theirs.includes(` ${his.slice(i, i + RUN).join(" ")} `));
-  });
+    for (let i = 0; i + RUN <= his.length; i++) {
+      for (let j = 0; j + RUN <= theirs.length; j++) {
+        if (his.slice(i, i + RUN).every((word, step) => word === theirs[j + step])) for (let step = 0; step < RUN; step++) taken.add(j + step);
+      }
+    }
+  }
+  return taken.size;
 }
+
+/** True if the message holds a run of his words. */
+export const hasHisWords = (message, hisLines) => hisWordsIn(message, hisLines) > 0;

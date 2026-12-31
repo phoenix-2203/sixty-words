@@ -15,6 +15,9 @@ export const TOKEN_FILE = process.env.SIXTY_TOKEN_FILE ?? join(homedir(), ".frie
 export const READERS = ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 export const GUARDS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-safeguard-20b", "openai/gpt-oss-20b"];
 
+/** Reads the message next to everything that they typed. The small model is quick, and the others don't need it. */
+export const CHECKERS = ["openai/gpt-oss-20b", "openai/gpt-oss-120b"];
+
 /** Fly's free plan allows 3 Sprites: this server and two friends. */
 export const PLACES = 2;
 export const QUIET_MINUTES = 10;

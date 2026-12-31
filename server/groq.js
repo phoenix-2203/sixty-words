@@ -31,7 +31,9 @@ export const duration = (text) => {
 };
 
 /** How much a model may think and write. Qwen answers at once: its free plan allows only 1,000 words of answers in a minute. */
-const HOW = (model, effort) => (model.startsWith("qwen/") ? { reasoning_effort: "none", max_completion_tokens: 200 } : { reasoning_effort: effort, include_reasoning: false, max_completion_tokens: 1_000 });
+const HOW = (model, effort, most = 200) => (model.startsWith("qwen/") ? { reasoning_effort: "none", max_completion_tokens: most } : { reasoning_effort: effort, include_reasoning: false, max_completion_tokens: 1_000 });
+
+const parse = (text) => { try { return JSON.parse(text); } catch { return null; } };
 
 export class Groq {
   #address;
@@ -69,12 +71,18 @@ export class Groq {
         model,
         messages: [{ role: "system", content: form.system }, { role: "user", content: mask(text) }],
         response_format: { type: "json_schema", json_schema: { name: form.name, strict: !model.includes("safeguard"), schema: form.schema } },
-        ...HOW(model, effort),
+        ...HOW(model, effort, form.most),
       }),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     });
     const said = (name) => response.headers.get(name);
     if (said("x-ratelimit-limit-requests")) this.limits[model] = { most: Number(said("x-ratelimit-limit-requests")), left: Number(said("x-ratelimit-remaining-requests")) };
+    if (response.status === 400 && form.repair) {
+      // The model has answered, but not in the shape of the form. Groq sends that answer back with the error.
+      const { error } = await response.json().catch(() => ({}));
+      const repaired = form.repair(parse(error?.failed_generation));
+      if (repaired) return repaired;
+    }
     if (!response.ok) {
       // Groq says how long to wait. An error may repeat what they typed, so only its number gets out.
       if (response.status === 429) this.#restUntil.set(model, this.#now() + Math.max(1000, duration(said("retry-after")) || MINUTE));

@@ -40,6 +40,7 @@ export const visit = (id) => ({
   write: () => call("POST", `/visits/${id}/write`, {}),
   refuse: (who) => call("POST", `/visits/${id}/refuse`, { who }),
   cant: (who) => call("POST", `/visits/${id}/cant`, { who }),
+  check: (message, who) => call("POST", `/visits/${id}/check`, { message, who }, 9),
   finish: (message, who) => call("POST", `/visits/${id}/finish`, { message, who }, 8),
   proof: () => call("GET", `/visits/${id}/proof`, undefined, 30),
   computer: () => call("GET", `/visits/${id}/computer`, undefined, 30),

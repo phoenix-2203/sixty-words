@@ -4,11 +4,13 @@
 // it brings him what you say, asks an AI at Groq about it for him, and brings back what he says.
 // Between two steps it remembers only which computer it is. When the visit is over, that computer is really deleted.
 
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
+import { cut, notice } from "./notice.js";
 import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
+import { addTo } from "../shared/add.js";
 import { byPhrases } from "../shared/danger.js";
 import { whoIn } from "../shared/hello.js";
 import { newName } from "./sprites.js";
@@ -21,6 +23,8 @@ const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
 const MOST_STEPS = 40; // far more than any visit needs
 const LIST = { reads: async (words) => byPhrases(words, { alone: true }) };
+
+const print = (text) => createHash("sha256").update(text).digest("base64");
 
 /** Something the visitor asked for that can't happen now. The page has a sentence for each reason. */
 export class Refusal extends Error {
@@ -73,7 +77,7 @@ export class Visits {
     const refused = this.limits.take(visitor);
     if (refused) throw new Refusal(refused);
 
-    const seat = { id: randomUUID(), computer: newName(), steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: true, home: null, lost: false, deleted: null, test, sent: false };
+    const seat = { id: randomUUID(), computer: newName(), steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: true, home: null, lost: false, deleted: null, test, sent: false, fine: [] };
     // Both are there before he has answered. Otherwise a sweep in this second would give his place away.
     this.#computers.add(seat.computer);
     this.#seats.set(seat.id, seat);
@@ -148,8 +152,39 @@ export class Visits {
   }
 
   /**
+   * "I'm done." The message is read for danger, and next to everything that they typed before.
+   * Then he asks about one thing that is missing, or says that it's all there, or nothing. Nobody keeps the message:
+   * the server only remembers a fingerprint of it, so that the same text isn't read twice.
+   */
+  check(id, { message, who }) {
+    return this.#step(id, async (seat, until) => {
+      const words = clean(message);
+      if (!words) throw new Refusal("empty");
+      if (seat.fine.includes(print(words))) return { list: [] };
+      const to = person(who);
+      const { typed, quiet } = await this.#does(seat, "compare");
+      const pieces = quiet ? [] : cut(typed);
+      const guard = this.#guardOf(words, until);
+      const [{ danger, cruel, read }, found] = await Promise.all([
+        this.#safe(words, guard(0), guard(1)),
+        pieces.length ? this.mind.check({ pieces, message: words, who: to?.label }) : null,
+      ]);
+      if (danger) return this.#stop(seat, danger);
+      if (cruel) return this.#does(seat, "keep");
+      seat.fine = [print(words)];
+      if (!found || !read || read.serious) return { list: [] };
+      const { list, missing, complete } = notice({ typed, pieces, message: words, who: to, found: found.pieces, ask: found.ask });
+      if (!list.length) return { list };
+      if (missing) seat.fine.push(print(addTo(words, missing)));
+      return { ...(await this.#does(seat, "notice", { who: to, missing, complete })), list, missing };
+    });
+  }
+
+  #guardOf = (words, until) => (skip) => () => this.mind.guard(`THEIR MESSAGE TO THIS PERSON:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });
+
+  /**
    * The message is written, or they have told him instead. He writes his letter, and his computer is deleted.
-   * The message is only read for danger. It is not kept, and he never gets it.
+   * A message that nobody has read yet is read for danger first.
    */
   finish(id, { message, who }) {
     return this.#step(id, async (seat, until) => {
@@ -157,8 +192,8 @@ export class Visits {
       if (phase === "write") {
         const words = clean(message);
         if (!words) throw new Refusal("empty");
-        const guard = (skip) => () => this.mind.guard(`THEIR MESSAGE TO THIS PERSON:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });
-        const { danger, cruel } = await this.#safe(words, guard(0), guard(1));
+        const guard = this.#guardOf(words, until);
+        const { danger, cruel } = seat.fine.includes(print(words)) ? {} : await this.#safe(words, guard(0), guard(1));
         if (danger) return this.#stop(seat, danger);
         if (cruel) return this.#does(seat, "keep");
       }

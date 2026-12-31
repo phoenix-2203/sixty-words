@@ -9,7 +9,7 @@ function filling(...forms) {
   const asked = [];
   return { asked, canAsk: (model) => model !== "resting", ask: async (question) => { asked.push(question); const next = forms.shift(); if (next instanceof Error) throw next; return next; } };
 }
-const FORM = { danger: "fine", who: "aunt", word: "she", died: [], cannot: [], kind: "say", serious: false, asks_you_to_write: false, next: "none" };
+const FORM = { danger: "fine", who: "aunt", word: "she", died: [], cannot: [], kind: "say", serious: "no", asks_you_to_write: false, next: "none" };
 const mind = (ai) => new Mind({ ai, readers: ["one"], guards: ["two"] });
 const read = (form, talk = "THEIR FIRST TEXT:\nthey said something", more) => mind(filling({ ...FORM, ...form })).read(talk, more);
 

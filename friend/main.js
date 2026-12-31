@@ -33,6 +33,9 @@ const DOES = {
   refuse: [["write"], (visit, { who }, random) => { visit.rename(who); visit.refuse(random); }],
   listen: [["talk", "write"], (visit, { who }) => { visit.rename(who); visit.listen(); }],
   keep: [["write"], (visit) => void visit.keepsItHere()],
+  /** What is needed to read the message next to it. The message itself never comes here. */
+  compare: [["write"], (visit) => ({ typed: visit.typed, quiet: visit.isQuiet })],
+  notice: [["write"], (visit, { who, missing, complete }) => { visit.rename(who); visit.notices({ missing, complete }); }],
   /** The end: all the words that he has left. */
   leave: [["write", "listen"], (visit, { who }, random) => { visit.rename(who); return { letter: visit.letter(random), who: visit.who }; }],
   look: [["talk", "write", "listen"], (visit) => ({ lines: visit.lines })],

@@ -14,10 +14,12 @@ const example = file("example.js");
 const puts = (code, box) => [...code.matchAll(new RegExp(`(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(?:value|textContent|innerHTML|innerText|defaultValue)\\s*([+*/?&|-]*=)(?!=)\\s*([^;\\n]+)|(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(setRangeText|append|prepend|replaceChildren|insertAdjacent\\w+|setAttribute)`, "gu"))].map(([, how, value, other]) => (other ? other : how === "=" ? value.trim() : `${how} ${value}`));
 
 test("his words can never get into your message box: the page only puts your own words there", () => {
-  const allowed = ['""', 'before.message ?? ""', "now.own"]; // nothing, what you typed before a reload, what you told him
+  // nothing, what you typed before a reload, what you told him, and what you told him and left out
+  const allowed = ['""', 'before.message ?? ""', "now.own", "addTo(message.value, now.missing)"];
   const found = scripts.filter((name) => name !== "example.js").flatMap((name) => puts(file(name), "message"));
   assert.deepEqual([...new Set(found)].sort(), [...allowed].sort());
   assert.deepEqual([...new Set(puts(app, "now").concat([...app.matchAll(/now\.own\s*([+?&|]*=)(?!=)\s*([^;]+);/gu)].map(([, how, value]) => (how === "=" ? value.trim() : how))))].sort(), ['""', "words"]);
+  assert.deepEqual([...app.matchAll(/now\.missing\s*=(?!=)\s*([^;]+);/gu)].map(([, value]) => value), ['now.slips.some((text) => text.replace(/\\s+/gu, " ").includes(missing)) ? missing : ""']);
   // The check itself has to notice it if somebody lets him write.
   for (const trick of ['message.value = now.line;', '$("#message").value = now.line;', "message.value += line;", 'message.setRangeText(line);', "message.textContent = line;"]) assert.ok(puts(trick, "message").some((value) => !allowed.includes(value)), trick);
   // The example types its own story. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.

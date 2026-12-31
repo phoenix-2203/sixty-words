@@ -2,22 +2,23 @@
 //
 //   read    is somebody in danger, who is it for, is it serious, and which of his questions fits next
 //   guard   only: is somebody in danger, and is it serious?
+//   check   the message is written: which of their own words are not in it?
 //   went    somebody has come back: are they in danger, and how did it go with the last message?
 //
-// A visit needs four answers: read twice, guard twice. No AI writes a word of the visitor's message, and no word of his.
+// A visit needs four or five answers: read twice, guard once or twice, check once. No AI writes a word of the visitor's message, and no word of his.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { GUARD, READ, WENT } from "../content/prompts.js";
+import { CHECK, GUARD, READ, WENT } from "../content/prompts.js";
 import { SECOND } from "../friend/lines.js";
-import { isSerious, person } from "./person.js";
+import { isSurelySerious, person } from "./person.js";
 
 export class Mind {
   /**
-   * readers and guards: models, in the order in which they are asked. If one is slow, busy or used up, the next one
+   * readers, guards and checkers: models, in the order in which they are asked. If one is slow, busy or used up, the next one
    * is asked as well. So one busy model never leaves him blind.
    */
-  constructor({ ai, readers, guards }) {
-    Object.assign(this, { ai, readers, guards });
+  constructor({ ai, readers, guards, checkers = guards }) {
+    Object.assign(this, { ai, readers, guards, checkers });
   }
 
   /** @returns {Promise<{danger, who, gone, cannot: string[], kind: string, serious: boolean, asksHim: boolean, question: string | null}>} */
@@ -30,7 +31,7 @@ export class Mind {
       gone: died.length ? person(died[0]) : null,
       cannot: [...died, ...names(found.cannot)],
       kind: found.kind,
-      serious: found.serious !== false || died.length > 0 || isSerious(talk),
+      serious: found.serious !== "no" || died.length > 0 || isSurelySerious(talk),
       asksHim: found.asks_you_to_write === true,
       question: question && Object.hasOwn(SECOND, found.next) ? found.next : null,
     };
@@ -43,7 +44,18 @@ export class Mind {
   async guard(talk, { timeoutMs = 5_000, skip = 0 } = {}) {
     const models = [...this.guards.slice(skip), ...this.guards.slice(0, skip)];
     const { danger, serious } = await askOneOf(this.ai, models, { form: GUARD, text: talk, timeoutMs });
-    return { danger, serious: serious !== false || isSerious(talk) };
+    return { danger, serious: serious !== "no" || isSurelySerious(talk) };
+  }
+
+  /**
+   * The message next to everything that they typed before. Null if nobody answers in time: then he says nothing.
+   * @param {string[]} pieces  what they typed, cut into pieces
+   * @returns {Promise<{pieces: {n: number, says: string, there: string, kind: string}[], ask: number} | null>}
+   */
+  async check({ pieces, message, who = "this person", timeoutMs = 2_000 }) {
+    const text = `WHAT THEY TYPED BEFORE, IN PIECES:\n${pieces.map((words, i) => `${i + 1}. ${words}`).join("\n")}\n\nTHEIR MESSAGE TO ${who.toUpperCase()}:\n${message}`;
+    const found = await askOneOf(this.ai, this.checkers, { form: CHECK, text, timeoutMs }).catch((error) => void console.error("check:", error.message));
+    return Array.isArray(found?.pieces) ? found : null;
   }
 
   /** @returns {Promise<{danger, went: "good" | "waiting" | "unsent" | "bad" | "new" | "unclear"}>} */

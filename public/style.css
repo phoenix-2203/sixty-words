@@ -136,6 +136,27 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #to-them { font-size: 15.5px; font-weight: 520; line-height: 1.35; margin-bottom: 4px; }
 .rule { font-size: 15.5px; font-weight: 520; line-height: 1.35; }
 
+/* ---- "I'm done": he reads it next to what you told him ---- */
+
+#check, #ready { display: none; }
+:is([data-stage="asks"], [data-stage="ready"]) :is(#slips, #ways, .rule, #write > .pill) { display: none; }
+[data-stage="asks"] #check, [data-stage="ready"] #check:has(li) { display: flex; flex-direction: column; gap: 14px; }
+[data-stage="ready"] #ready { display: flex; flex-direction: column; gap: 10px; }
+:is([data-stage="asks"], [data-stage="ready"]) #his { min-height: 54px; }
+#check .paper { padding: 13px 16px 14px; rotate: -0.3deg; }
+#check ul { list-style: none; margin: 0; padding: 0; }
+#check li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; padding: 3px 0; font-size: 18px; line-height: 1.36; overflow-wrap: anywhere; }
+#check li::before { content: "\2713"; font-weight: 700; }
+#check li.not { font-weight: 640; }
+#check li.not::before { content: "\2717"; color: var(--mark); }
+#asks { padding-left: 26px; font-size: 33px; }
+#asks:empty { display: none; }
+#asks span { display: inline-block; clip-path: inset(-30% 101% -30% -8%); }
+#asks span.inked { clip-path: inset(-30% -10% -30% -8%); transition: clip-path 0.2s linear; }
+[data-stage="ready"] #add { display: none; }
+#add { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.pill.second { background: var(--paper); color: var(--ink); }
+
 /* ---- the end ---- */
 
 .both { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; align-items: start; margin-top: min(4vh, 30px); }
@@ -144,6 +165,11 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .both p { font-size: 17px; line-height: 1.36; white-space: pre-wrap; overflow-wrap: anywhere; }
 .rough { rotate: -1.7deg; color: var(--ink-soft); }
 .done { rotate: 1.1deg; margin-top: 16px; font-weight: 480; }
+.both p + p { margin-top: 8px; }
+.both u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+.rough u { color: var(--ink); font-weight: 560; }
+.both #stamp { width: fit-content; margin: 18px -2px 0 auto; padding: 5px 9px 7px; rotate: -5deg; border: 2.5px solid var(--mark); border-radius: 5px; color: var(--mark); font-size: 16px; font-weight: 780; line-height: 1.12; text-align: center; white-space: pre-line; }
+#stamp:empty { display: none; }
 #none { margin: 20px 0 12px; font-size: var(--size-none); font-weight: 620; letter-spacing: -0.022em; line-height: 1.08; text-align: center; }
 #back { margin: 0 0 10px; text-align: center; text-wrap: balance; }
 #last .pill { margin-bottom: 14px; }
@@ -203,7 +229,8 @@ dialog form { margin-top: 20px; gap: 4px; }
   #sheet { grid-area: sheet; align-self: center; }
   #his { grid-area: his; min-height: 150px; }
   #notice { grid-area: notice; }
-  #slips { grid-area: slips; }
+  #slips, #check { grid-area: slips; }
+  #add { align-items: flex-start; }
   :is([data-part="hello"], [data-part="talk"], [data-part="listen"]) #mine, #write { grid-area: paper; }
   :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) > .quiets { grid-area: ways; justify-content: flex-start; }
   [data-part="hello"] #reader { grid-area: reader; text-align: left; justify-self: start; }
@@ -220,6 +247,7 @@ dialog form { margin-top: 20px; gap: 4px; }
   .both .paper { min-height: 300px; max-height: 52vh; padding: 24px 28px 30px; }
   .both h3 { font-size: 19px; margin-bottom: 14px; }
   .both p { font-size: 25px; }
+  .both #stamp { font-size: 24px; padding: 8px 15px 11px; white-space: normal; }
   .done { margin-top: 26px; }
   #none { margin: 34px 0 20px; }
   #last { text-align: center; }

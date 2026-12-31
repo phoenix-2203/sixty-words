@@ -70,6 +70,7 @@ export function createApp({ visits, folders, voice = null }) {
     "POST /api/visits/:id/write": (id) => visits.write(id),
     "POST /api/visits/:id/refuse": (id, body) => visits.refuse(id, text(body.who)),
     "POST /api/visits/:id/cant": (id, body) => visits.cant(id, text(body.who)),
+    "POST /api/visits/:id/check": (id, body) => visits.check(id, { message: text(body.message), who: text(body.who) }),
     "POST /api/visits/:id/finish": (id, body) => visits.finish(id, { message: text(body.message), who: text(body.who) }),
     "GET /api/visits/:id/proof": (id) => visits.proof(id),
     "GET /api/visits/:id/computer": (id) => visits.computer(id),

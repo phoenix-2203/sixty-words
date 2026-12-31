@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { GUARD, READ, WENT } from "../content/prompts.js";
+import { CHECK, GUARD, READ, WENT } from "../content/prompts.js";
 import { Groq, duration, mask } from "../server/groq.js";
 
 const reply = (form, headers = {}) => new Response(JSON.stringify({ choices: [{ message: { content: form === null ? "" : JSON.stringify(form) } }] }), { headers });
@@ -37,6 +37,14 @@ test("what never changes comes first, and the form is strict", async () => {
 test("an empty form is an error, and an error never repeats what they typed", async () => {
   await assert.rejects(groq(reply(null)).ai.ask(question), /left the form empty/u);
   await assert.rejects(groq(new Response("my secret text", { status: 400 })).ai.ask(question), (error) => /answered 400$/u.test(error.message) && !/secret/u.test(error.message));
+});
+
+test("the small model sometimes sends only the list, and Groq calls that an error: its answer still counts", async () => {
+  const list = [{ n: 1, says: "", there: "no", kind: "fine" }];
+  const refused = (failed_generation) => new Response(JSON.stringify({ error: { code: "json_validate_failed", failed_generation } }), { status: 400 });
+  assert.deepEqual(await groq(refused(JSON.stringify(list))).ai.ask({ ...question, form: CHECK }), { pieces: list, ask: 0 });
+  for (const broken of ["[{", '{"ask": 1}', undefined]) await assert.rejects(groq(refused(broken)).ai.ask({ ...question, form: CHECK }), /answered 400$/u);
+  await assert.rejects(groq(refused("[]")).ai.ask(question), /answered 400$/u); // no other form does that
 });
 
 test("a model rests as long as Groq says, and the others can still be asked", async () => {

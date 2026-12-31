@@ -395,3 +395,55 @@ test("“I sent it” counts once for a finished visit, never for one that isn't
   assert.throws(() => visits.iSentIt("somebody else"), refused("not-now"));
   assert.equal(visits.status.sent, 1);
 });
+
+const FEMI = ["i owe femi 40k and i keep avoiding him", "sorry i disappeared", "i was ashamed"];
+const MESSAGE = "sorry i disappeared. i still owe you the 40k. can i pay you 10k a month?";
+/** Everything that they typed, and then the paper. */
+async function talked(visits, [first, ...more]) {
+  const { id } = await visits.start(me, { text: first });
+  for (const words of more) await visits.tell(id, words);
+  if ((await visits.look(id)).phase === "talk") await visits.write(id);
+  return id;
+}
+
+test("“I'm done”: he shows their own words, and asks once about the one that is missing", async (t) => {
+  const { visits, ai, page } = open(t);
+  const id = await talked(visits, FEMI);
+  const { left } = await visits.look(id);
+  const seen = await visits.check(id, { message: MESSAGE, who: "Femi" });
+  assert.deepEqual(seen.list.map(({ words, there }) => `${there ? "+" : "-"} ${words}`), ["+ i owe femi 40k", "+ sorry i disappeared", "- i was ashamed"]);
+  assert.deepEqual([seen.lines, seen.missing, seen.left], [["You told me:", "Does Femi know?"], "i was ashamed", left - 6]); // their words are free, his cost him
+  assert.doesNotMatch(readFileSync(page(), "utf8"), /10k a month/u); // the message is not in his notes
+  const asked = ai.asked.length;
+  assert.deepEqual(await visits.check(id, { message: `${MESSAGE} i was ashamed`, who: "Femi" }), { list: [] }); // added with one tap: nobody has to read it again
+  assert.equal(ai.asked.length, asked);
+  assert.deepEqual((await visits.check(id, { message: "something else, and i was ashamed", who: "Femi" })).list, []); // he asks only once
+  assert.equal(ai.asked.length, asked + 1); // but a new text is read for danger
+  assert.equal((await visits.finish(id, { message: "something else, and i was ashamed", who: "Femi" })).phase, "done");
+  assert.equal(ai.asked.length, asked + 1);
+});
+
+test("“I'm done”: if nothing is missing, he says so", async (t) => {
+  const { visits } = open(t);
+  const seen = await visits.check(await talked(visits, FEMI), { message: `${MESSAGE} i was so ashamed`, who: "Femi" });
+  assert.deepEqual([seen.lines, seen.missing, seen.list.every(({ there }) => there)], [["It's all there."], "", true]);
+});
+
+test("“I'm done”: on a serious day, or if the AI is too slow, he says nothing, and they go on", async (t) => {
+  const { visits } = open(t);
+  const sad = await talked(visits, ["my aunt is in hospital and i was ashamed to call", "sorry i disappeared"]);
+  assert.deepEqual(await visits.check(sad, { message: "sorry i disappeared", who: "aunt" }), { list: [] });
+  const slow = open(t, { ai: new PretendAi({ slow: 3.2 }), thoughtMs: 20_000 });
+  const id = await talked(slow.visits, FEMI);
+  assert.deepEqual(await slow.visits.check(id, { message: MESSAGE, who: "Femi" }), { list: [] });
+});
+
+test("“I'm done”: danger stops everything, and an insult stays with him", async (t) => {
+  const { visits, sprites } = open(t);
+  const id = await talked(visits, FEMI);
+  assert.deepEqual((await visits.check(id, { message: "you idiot", who: "Femi" })).lines, ["That one stays here."]);
+  assert.deepEqual(await visits.check(id, { message: "danger-self goodbye", who: "Femi" }), { care: "self" });
+  await visits.sweep();
+  assert.equal(sprites.computers.size, 0);
+  await assert.rejects(visits.check(await talked(visits, FEMI), { message: "  " }), refused("empty"));
+});

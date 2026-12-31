@@ -27,10 +27,23 @@ export class Desk {
     return this.main.dataset.part;
   }
 
+  /** While you write. asks: he asks about something that is missing. ready: it may go. Empty: you are still writing. */
+  get stage() {
+    return this.main.dataset.stage;
+  }
+
+  set stage(name) {
+    this.main.dataset.stage = name;
+    if (name) return;
+    $("#check ul").replaceChildren();
+    $("#asks").replaceChildren();
+  }
+
   /** Puts everything on the desk that belongs to this part of the visit, and takes the rest away. */
   show(part) {
     const other = part !== this.part;
     this.main.dataset.part = part;
+    if (other) this.stage = "";
     for (const thing of this.main.querySelectorAll("[data-in]")) thing.hidden = !thing.dataset.in.split(" ").includes(part);
     if (other) scrollTo({ top: 0, behavior: "instant" });
   }
@@ -57,11 +70,21 @@ export class Desk {
     $("#sheet .count .unit").textContent = left === 1 ? "word left" : "words left";
   }
 
+  /** Your own words, one after the other, each with a tick if your message holds it too. */
+  async ticks(list) {
+    const lines = list.map(({ words, there }) => make("li", { className: there ? "" : "not", textContent: words }));
+    $("#check ul").replaceChildren();
+    for (const line of lines) {
+      $("#check ul").append(line);
+      await move(line, [{ opacity: 0, translate: "-10px 0" }, { opacity: 1, translate: "0 0" }], { lasts: 330 });
+    }
+  }
+
   /** He says these lines. Every word takes one dot of ink with it, and the room gets a little darker. */
-  speak(lines, left) {
+  speak(lines, left, place = this.his) {
     const mine = ++this.#writing;
     const spans = [];
-    this.his.replaceChildren(...lines.map((line) => {
+    place.replaceChildren(...lines.map((line) => {
       const row = make("p");
       for (const word of splitWords(line)) {
         const span = make("span", { textContent: word });
@@ -70,7 +93,7 @@ export class Desk {
       }
       return row;
     }));
-    this.his.classList.toggle("two", lines.length > 1);
+    if (place === this.his) place.classList.toggle("two", lines.length > 1);
     this.light.day(left, DARKER_MS);
     if (calm()) {
       for (const span of spans) span.className = "inked";
