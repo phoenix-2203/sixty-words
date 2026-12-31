@@ -52,6 +52,21 @@ test("a whole visit: two questions, a no, my message, his letter, and his comput
   assert.equal(visits.status.free, 2);
 });
 
+test("questions that are ready at the very moment when he looks at his notes are not lost", async (t) => {
+  const { visits, sprites } = open(t);
+  const run = sprites.run.bind(sprites);
+  const [looked, arrived] = [Promise.withResolvers(), Promise.withResolvers()];
+  sprites.run = async (name, argv, more) => {
+    if (argv[2] === "prepare") await looked.promise;
+    const answer = await run(name, argv, more);
+    if (argv[2] === "prepare") setTimeout(arrived.resolve, 20);
+    if (argv[2] === "hear") { looked.resolve(); await arrived.promise; }
+    return answer;
+  };
+  const { id } = await visits.start(me, { text: "my aunt fed me for three months" });
+  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["What did you usually eat?"]);
+});
+
 test("what they tell him is on his computer and nowhere else: without that file nobody remembers it", async (t) => {
   const { visits, page } = open(t);
   const { id } = await visits.start(me, { text: AUNT });

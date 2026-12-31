@@ -102,10 +102,11 @@ export class Visits {
     const words = clean(text);
     if (!words) throw new Refusal("empty");
     return this.#step(id, async (seat, until) => {
+      const { thinking } = seat; // as it is before he looks at his notes, or questions that arrive in that moment are lost
       const { talk, needs, questions } = await this.#does(seat, "hear", { text: words });
       const [{ danger, ...found }, thought] = await Promise.all([
         this.#read(words, talk, { ai: seat.ai, until, needsName: needs.name }),
-        needs.question && seat.ai ? this.#choose(seat, talk, questions, until) : {},
+        needs.question && seat.ai ? this.#choose(talk, thinking ?? questions, until) : {},
       ]);
       return danger ? this.#stop(seat, danger) : this.#does(seat, "answer", { ...found, thought });
     });
@@ -215,9 +216,9 @@ export class Visits {
     return questions;
   }
 
-  /** The best second question. Never waits long: if he can't think, he says so. */
-  #choose(seat, talk, questions, until) {
-    const choosing = (async () => ({ question: await this.mind.choose(talk, seat.thinking ? await seat.thinking : questions, { timeoutMs: this.#timeUntil(until) }) }))();
+  /** The best second question, out of some that are ready or on their way. Never waits long: if he can't think, he says so. */
+  #choose(talk, questions, until) {
+    const choosing = (async () => ({ question: await this.mind.choose(talk, await questions, { timeoutMs: this.#timeUntil(until) }) }))();
     choosing.catch((error) => console.error("choose:", error.message));
     return Promise.race([choosing, sleep(Math.max(0, until - this.now())).then(() => ({ thinks: false }))]).catch(() => ({ thinks: false }));
   }
