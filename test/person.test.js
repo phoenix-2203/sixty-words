@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksHim, isSerious, person, personIn } from "../server/person.js";
+import { asksHim, isSerious, nameIn, person, personIn } from "../server/person.js";
 import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
@@ -34,7 +34,17 @@ test("without an AI he finds one clear person, or asks", () => {
   const found = (text) => personIn(text)?.label ?? null;
   assert.equal(found("i never thanked my aunt. she fed me for months"), "your aunt");
   assert.equal(found("my old boss was right and i never said it"), "your old boss");
+  assert.equal(found("i nevr thankd my ant for lettin me stay"), "your aunt");
+  assert.equal(found("my elder sista dey vex"), "your elder sister");
   for (const text of ["my mum died", "i lost my dad in may", "my brother and my sister fight", "my ex blocked me", "sorry i forgot", "", "my phone is dead"]) assert.equal(found(text), null, text);
+});
+
+test("asked for a name without an AI, he takes a name and never a sentence", () => {
+  const found = (text) => nameIn(text)?.label ?? null;
+  assert.equal(found("ada"), "Ada");
+  assert.equal(found("maybe my brother"), "your brother");
+  assert.equal(found("ok fine. its my sister, she lives in kano"), "your sister");
+  for (const text of ["that im here", "sorry it took so long", "make e bring am back", "late", "idk", "it was me", "nobody really", "yes"]) assert.equal(found(text), null, text);
 });
 
 test("he notices that they want him to write it", () => {

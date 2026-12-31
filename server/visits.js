@@ -6,7 +6,7 @@
 
 import { randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
-import { asksHim, isSerious, person, personIn } from "./person.js";
+import { asksHim, isSerious, nameIn, person, personIn } from "./person.js";
 import { newName } from "./sprites.js";
 import { Visit, clean } from "./visit.js";
 
@@ -196,9 +196,8 @@ export class Visits {
       ai ? this.mind.about(visit.talk).catch((error) => console.error("about:", error.message)) : null,
     ]);
     if (found === "self" || found === "unsafe") return { danger: found };
-    const named = asked && !visit.who ? person(words) : null;
     // Without an AI nobody can be sure what a text is about, so he makes no jokes.
-    visit.learn(about ? { ...about, who: about.who ?? named } : { who: named ?? personIn(words), serious: true });
+    visit.learn(about ?? { who: asked && !visit.who ? nameIn(words) : personIn(words), serious: true });
     return { wantsHimTo: about?.asksHim || asksHim(words) };
   }
 

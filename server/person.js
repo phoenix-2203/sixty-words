@@ -10,7 +10,7 @@ const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|yo
 const RELATION = new RegExp(`^${BEFORE}(?:${SHE}|${HE}|${THEY})$`, "iu");
 const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
 const SOMEBODY_THERE = new RegExp(`^(?:(?:new|old|nice|young|bus|taxi|school)[ -])?(?:${SOMEBODY})(?: |$)`, "iu");
-const NOBODY = /^(?:he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
+const NOBODY = /^(?:nobody .*|no.?one .*|he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
 
 /**
  * @param {string} name  how they call this person, with or without "my"
@@ -46,9 +46,22 @@ const SERIOUS = /\b(?:died|dead|death|dying|dies|die|kill\w*|funeral|burial|buri
 /** Death, danger or illness is in the text. Then he makes no jokes, whatever an AI thinks. */
 export const isSerious = (text) => SERIOUS.test(text);
 
+const A_SENTENCE = /(?:^|\s)(?:i|im|i'm|we|you|that|it|its|is|was|are|be|been|so|no|not|dont|don't|because|when|how|what|why|just|please|sorry|late|make|say|tell|have|had|has|do|did|want|need|like|love|miss)(?:\s|$)/iu;
+
+/** Their answer to "Who would you like to tell?" is a name if it is short, and not a sentence. */
+export const nameIn = (text) => {
+  const plain = String(text).trim();
+  return plain.split(/\s+/u).length <= 4 && !A_SENTENCE.test(plain.replace(/^(?:i think|maybe|probably|to|tell)\s+/iu, "")) ? person(plain) : personIn(plain);
+};
+
+/** How people type these words when they are in a hurry, or in Lagos. */
+const TYPED = { ant: "aunt", anty: "aunty", aunti: "auntie", bos: "boss", broda: "brother", brotha: "brother", brothr: "brother", cosin: "cousin", cusin: "cousin", cuzin: "cousin", freind: "friend", frend: "friend", frnd: "friend", granma: "grandma", nieghbor: "neighbour", nieghbour: "neighbour", sista: "sister", sistr: "sister", collegue: "colleague" };
+const MISTAKES = new RegExp(`\\b(my (?:\\p{L}+ )??)(${Object.keys(TYPED).join("|")})\\b`, "giu");
+const typed = (text) => text.replace(MISTAKES, (_, my, word) => my + TYPED[word.toLowerCase()]);
+
 /** Finds "my aunt" in a text. Null if there is nobody or more than one, or any word for a death or an end: then he asks. */
 export function personIn(text) {
-  const plain = String(text).replace(/[’`]/gu, "'");
+  const plain = typed(String(text).replace(/[’`]/gu, "'"));
   if (ENDED.test(plain)) return null;
   const found = new Map();
   for (const [, who] of plain.matchAll(new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?![\\p{L}'])`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);

@@ -15,7 +15,7 @@ export const ABOUT = `Somebody tells a friend something that one real person in 
 Answer with one line of JSON and nothing else:
 {"who":"...","word":"...","died":[...],"cannot":[...],"kind":"...","serious":true or false,"asks_you_to_write":true or false}
 
-who: the one living person in their own life who should hear this, in their own words without "my" ("aunt", "Chidi", "girl from Spanish class"). At most five words. Not a stranger, not an animal, not somebody who has died, not somebody who hurts or frightens them. If they do not say who it is, or if it is not clear, leave it empty. Never guess.
+who: the one living person in their own life who should hear this, in their own words without "my" ("aunt", "Chidi", "girl from Spanish class"). At most five words. Put typing mistakes in such words right: "my ant" is "aunt", "my cusin" is "cousin", "my bos" is "boss". Leave names as they are. Not a stranger, not an animal, not somebody who has died, not somebody who hurts or frightens them. If they do not say who it is, or if it is not clear, leave it empty. Never guess.
 word: "she" or "he" only if their text says it (she, he, her, his, him, aunt, brother, mum, son, guy, girl). For a first name, boss, friend, neighbour, anybody else: "they".
 died: every person in the text who has died, in their words without "my". Empty if there is nobody.
 cannot: everybody else in the text who can't get a message or should not: who has blocked them or said no, who hurts, controls or frightens them. In their words. Empty if there is nobody.
