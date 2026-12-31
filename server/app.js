@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
+import { gzipSync } from "node:zlib";
 import { Refusal } from "./visits.js";
 
 const TYPES = {
@@ -40,7 +41,8 @@ function readPages(folders) {
       const file = join(entry.parentPath, entry.name);
       const body = readFileSync(file);
       const path = at + file.slice(from.length).replaceAll("\\", "/").replace(/^\/+/, "");
-      pages.set(path, { body, type: TYPES[extname(file)], tag: `"${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"` });
+      const type = TYPES[extname(file)];
+      pages.set(path, { body, type, small: /text|json|svg/u.test(type) ? gzipSync(body, { level: 9 }) : null, tag: `"${createHash("sha256").update(body).digest("base64url").slice(0, 16)}"` });
     }
   }
   pages.set("/", pages.get("/index.html"));
@@ -131,6 +133,8 @@ function page(request, response, found) {
     response.writeHead(304, headers);
     return response.end();
   }
-  response.writeHead(200, { ...headers, "Content-Length": found.body.length });
-  return response.end(request.method === "HEAD" ? undefined : found.body);
+  const small = found.small && /\bgzip\b/u.test(request.headers["accept-encoding"] ?? "");
+  const body = small ? found.small : found.body;
+  response.writeHead(200, { ...headers, "Content-Length": body.length, Vary: "Accept-Encoding", ...(small && { "Content-Encoding": "gzip" }) });
+  return response.end(request.method === "HEAD" ? undefined : body);
 }

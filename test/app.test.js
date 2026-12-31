@@ -24,6 +24,15 @@ test("the page and its parts are served, with rules that keep strangers' scripts
   assert.equal(headers.get("x-content-type-options"), "nosniff");
 });
 
+test("pages are sent small, because data costs money", async (t) => {
+  const ask = await serve(t);
+  const size = async (path) => Number((await ask(path, { headers: { "accept-encoding": "gzip" } })).headers.get("content-length"));
+  const whole = async (path) => Number((await ask(path, { headers: { "accept-encoding": "identity" } })).headers.get("content-length"));
+  for (const path of ["/", "/app.js", "/style.css"]) assert.ok((await size(path)) < (await whole(path)) / 2, path);
+  assert.equal(await size("/art/paper.webp"), await whole("/art/paper.webp"));
+  assert.match(await (await ask("/")).text(), /Which message do you keep putting off/u);
+});
+
 test("nothing outside the two public folders can be read", async (t) => {
   const ask = await serve(t);
   for (const path of ["/../server/config.js", "/%2e%2e/server/config.js", "/shared/%2e%2e/%2e%2e/package.json", "/server/main.js", "/content/lines.js", "/.git/config", "/.friend-token"]) assert.equal((await ask(path)).status, 404, path);
