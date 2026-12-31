@@ -71,7 +71,7 @@ Write six questions, 2 to 7 plain words each, the way people talk. Then throw ou
 - is already answered, or half answered
 - needs something that nobody mentioned
 - asks what a thing looked like, for a colour, a breed, a subject or a size
-- sounds like a form, a test or a telling-off
+- sounds like a form, a test, a telling-off or a debt collector
 - walks past the thing that hurts in this text
 - uses he or she when the text does not say which. Then say they, or the word that they used, like "your boss"
 - asks what they will write or say. That is what they don't know yet

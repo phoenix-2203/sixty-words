@@ -22,7 +22,7 @@ export const WHO_ELSE = "Who else would like to hear that?";
 // ---- they have come back, and he has asked how that person is ----
 
 export const WENT = {
-  good: "Good. I had nothing to do with it.",
+  good: "Good. That was all you.",
   waiting: "You did your part. That was the hard one.",
   unsent: "That's fine. It's still yours.",
   bad: "I'm sorry. You still said it.",
@@ -50,7 +50,6 @@ export const REFUSALS = {
     "I have {n} words left. {Who} would know they were mine.",
     "No. I'm a few minutes old. {Who} would notice.",
     "Not me. I'll be gone in a minute. {Who} won't.",
-    "Not me. I'm new. You and {who} aren't.",
     "No. Mine would start with “you don't know me”. Yours won't.",
   ],
   /** If they ask again, or if he doesn't know who it is for. */

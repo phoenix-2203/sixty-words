@@ -231,8 +231,8 @@ const back = (went, text = "ok") => { const visit = new Visit(); visit.arrivesWi
 
 test("they come back and tell him how it went: he is glad and short, and has words for another message", () => {
   const good = back("good", "he laughed. we are fine");
-  assert.deepEqual(his(good), ["How is Femi?", "Good. I had nothing to do with it.", "I still have words for another message."]);
-  assert.deepEqual([good.phase, good.offersMore, good.who, good.left], ["talk", true, null, 42]);
+  assert.deepEqual(his(good), ["How is Femi?", "Good. That was all you.", "I still have words for another message."]);
+  assert.deepEqual([good.phase, good.offersMore, good.who, good.left], ["talk", true, null, 45]);
   assert.deepEqual(["waiting", "unsent"].map((went) => back(went).who.label), ["Femi", "Femi"]); // it may still be about him
   assert.deepEqual(his(back("unclear")).slice(1), ["I still have words for another message."]);
 });

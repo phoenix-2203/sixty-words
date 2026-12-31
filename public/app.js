@@ -18,7 +18,7 @@ const $ = (selector) => document.querySelector(selector);
 const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map($);
 const desk = new Desk();
 
-const EXAMPLES = ["thanks to my teacher", "a no to my boss", "asking my cousin for my money"];
+const EXAMPLES = ["thanks to my aunt", "a no to my boss", "asking my cousin for my money"];
 
 /** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
 const REASONS = {
@@ -34,7 +34,7 @@ const REASONS = {
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -124,12 +124,13 @@ async function step(action, words) {
   }
 }
 
-function hear({ lines, left, phase, who: person, easy, more, went }) {
-  Object.assign(now, { who: person, easy, more });
+function hear({ lines, left, phase, who: person, easy, more, went, refused }) {
+  Object.assign(now, { who: person, easy, more, refused: now.refused || Boolean(refused) });
   if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
+  if (refused) $("[data-does=refuse]").textContent = AGAIN;
   if (phase === "write") return startWriting();
   ask(phase);
 }
@@ -150,12 +151,15 @@ function startWriting() {
   if (desk.part !== "write") paper(now.who);
 }
 
+const AGAIN = "Ask him again"; // he has said no
+
 /** "Femi" or "my brother", if it fits on a button. */
 const short = (label = "") => (label && label.length < 17 ? label.replace(/^your /u, "my ") : "them");
 
 /** The paper for the real person. */
 function paper(person) {
   who.value = person?.label ?? "";
+  $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Write it for me";
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   desk.show("write");
   fits(message);
@@ -209,7 +213,7 @@ function finish({ words, copied, answer }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = (seconds) => `His computer is deleted, and so are his notes about you. Fly.io, which ran it, confirmed that after ${seconds} seconds.`;
+const IS_GONE = (seconds) => `His computer is deleted, with his notes about you. Only his letter is left, in this browser. Fly.io confirmed it after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {

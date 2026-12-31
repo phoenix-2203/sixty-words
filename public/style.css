@@ -27,7 +27,7 @@ a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
 
 /* The light lies on everything that belongs to the desk. Words that lie on the desk itself stay above it. */
 #light { position: fixed; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; z-index: 5; }
-header, #front, #his, .pill, .quiets, #real-help, .small, #none, #back, #yours h2 { position: relative; z-index: 10; }
+header, #front, #his, .pill, .quiets, #links, .small, #none, #back, #yours h2 { position: relative; z-index: 10; }
 
 /* ---- the desk: one column on a phone ---- */
 
@@ -90,7 +90,8 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .quiet:active, .quiet.pressed { background: var(--paper); }
 @media (hover: hover) and (pointer: fine) { .quiet:hover { background: var(--paper); } }
 
-#real-help { align-self: center; min-height: 44px; padding: 0 8px; border: 0; background: none; font-size: 14.5px; text-decoration: underline 1px; text-underline-offset: 0.25em; }
+#links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 14px; }
+#links button { min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 14.5px; text-decoration: underline 1px; text-underline-offset: 0.25em; }
 
 /* ---- his sixty words: a dot of ink for each one that is left ---- */
 
@@ -141,7 +142,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #back { margin: 0 0 10px; text-align: center; text-wrap: balance; }
 #last .pill { margin-bottom: 14px; }
 #copied { font-weight: 640; }
-#proof { min-height: 1.4em; margin-top: 13px; text-align: center; font-size: 14px; }
+#proof { min-height: 1.4em; margin-top: 13px; text-align: center; text-wrap: balance; font-size: 14px; }
 
 #yours { display: flex; flex-direction: column; gap: 18px; margin: auto 0; }
 #yours h2 { font-size: 30px; }
@@ -195,7 +196,7 @@ dialog form { margin-top: 20px; gap: 4px; }
   #slips { grid-area: slips; }
   :is([data-part="hello"], [data-part="talk"], [data-part="listen"]) #mine, #write { grid-area: paper; }
   :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) > .quiets { grid-area: ways; justify-content: flex-start; }
-  [data-part="hello"] #google, #real-help { grid-area: google; text-align: left; justify-self: start; }
+  [data-part="hello"] #google, #links { grid-area: google; text-align: left; justify-self: start; }
   .strip { padding: 20px 24px 19px; }
   .pill { font-size: 22px; max-width: 430px; }
   [data-part="first"] .pill { align-self: center; }
