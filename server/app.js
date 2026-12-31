@@ -1,11 +1,11 @@
-// The web server: the pages, and a small JSON interface for one play.
+// The web server: the pages, and a small JSON interface for one visit.
 // It never logs what a visitor writes.
 
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
-import { Refusal } from "./desks.js";
+import { Refusal } from "./visits.js";
 
 const TYPES = {
   ".css": "text/css; charset=utf-8",
@@ -27,7 +27,7 @@ const SAFE = {
   "X-Content-Type-Options": "nosniff",
 };
 
-const MOST_BYTES = 8_000; // sixty words are far below this
+const MOST_BYTES = 8_000; // a thousand characters fit in any language
 
 const STATUS_FOR = { cleared: 404, busy: 409, "one-moment": 409, "not-now": 409, visitor: 429, day: 429, closed: 503, trouble: 503 };
 
@@ -47,34 +47,38 @@ function readPages(folders) {
   return pages;
 }
 
-export function createApp({ desks, folders }) {
+export function createApp({ visits, folders }) {
   const pages = readPages(folders);
 
   const actions = {
-    "GET /api/status": () => desks.status,
-    "POST /api/plays": (_, body, request) => desks.start({ address: addressOf(request), browser: text(body.browser).slice(0, 60) }),
-    "GET /api/plays/:id": (id) => desks.look(id),
-    "POST /api/plays/:id/stay": (id) => desks.stay(id),
-    "POST /api/plays/:id/run": (id, body) => desks.run(id, body.line),
-    "POST /api/plays/:id/ask": (id) => desks.ask(id),
-    "POST /api/plays/:id/reply": (id, body) => desks.reply(id, text(body.answer)),
-    "GET /api/plays/:id/letter": (id) => desks.letter(id),
-    "POST /api/plays/:id/goodbye": (id) => desks.goodbye(id),
-    "GET /api/plays/:id/envelope": (id) => desks.envelope(id),
-    "POST /api/plays/:id/envelope": (id, body) => desks.leaveEnvelope(id, text(body.text)),
-    "POST /api/plays/:id/away": (id) => desks.away(id),
+    "GET /api/status": () => visits.status,
+    "POST /api/visits": (_, body, request) => visits.start(
+      { address: addressOf(request), browser: text(body.browser).slice(0, 60) },
+      { text: text(body.text), ai: body.ai !== false, next: body.next && typeof body.next === "object" ? { who: text(body.next.who), word: text(body.next.word) } : undefined },
+    ),
+    "GET /api/visits/:id": (id) => visits.look(id),
+    "POST /api/visits/:id/tell": (id, body) => visits.tell(id, text(body.text)),
+    "POST /api/visits/:id/write": (id) => visits.write(id),
+    "POST /api/visits/:id/refuse": (id, body) => visits.refuse(id, text(body.who)),
+    "POST /api/visits/:id/cant": (id, body) => visits.cant(id, text(body.who)),
+    "POST /api/visits/:id/finish": (id, body) => visits.finish(id, { message: text(body.message), who: text(body.who) }),
+    "GET /api/visits/:id/proof": (id) => visits.proof(id),
+    "POST /api/visits/:id/away": (id) => visits.away(id),
   };
 
   return createServer(async (request, response) => {
     const { pathname } = new URL(request.url, "http://here");
     try {
       if (pathname.startsWith("/api/")) {
-        const [, id] = pathname.match(/^\/api\/plays\/([0-9a-f-]{36})(?=\/|$)/) ?? [];
+        const [, id] = pathname.match(/^\/api\/visits\/([0-9a-f-]{36})(?=\/|$)/) ?? [];
         const action = actions[`${request.method} ${id ? pathname.replace(id, ":id") : pathname}`];
         if (!action) return json(response, 404, { reason: "unknown" });
-        // Any page may ask if a desk is free. Everything else works only from our own page.
+        // Any page may ask if there is a place. Everything else works only from our own page.
         if (action === actions["GET /api/status"]) response.setHeader("Access-Control-Allow-Origin", "*");
-        return json(response, 200, (await action(id, await bodyOf(request), request)) ?? {});
+        // Browsers say where a request comes from. No other page may start a visit in somebody's name.
+        if (request.method === "POST" && !["same-origin", undefined].includes(request.headers["sec-fetch-site"])) return json(response, 403, { reason: "unknown" });
+        const body = await bodyOf(request);
+        return json(response, 200, (await action(id, body, request)) ?? {});
       }
       if (!["GET", "HEAD"].includes(request.method)) return json(response, 405, { reason: "unknown" });
       return page(request, response, pages.get(pathname));
