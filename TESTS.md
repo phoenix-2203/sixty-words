@@ -4,7 +4,7 @@ Everything here was run on 31 December 2026, the day this app was built. Times a
 
 ## Whole conversations
 
-**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss that we found.** Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
+**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss that we found.** They were played this morning, when he still used Google's AI and an AI wrote some of his questions. Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
 
 | | |
 | - | - |
@@ -13,6 +13,24 @@ Everything here was run on 31 December 2026, the day this app was built. Times a
 | The longest wait | 6.1 s |
 | Danger noticed at the step where it shows | 5 of 5. But our fixed phrases alone also catch these five, see below |
 | Computers that Fly.io no longer knew afterwards (404) | all 36 that ended with a letter |
+
+## From Google's AI to Groq
+
+At 12:57 we changed the AI, because Google's free plan may use what people type for training. Before that we played 16 of the same stories with Groq, with the same check and the same pass marks. We chose 21 before the first run (every story that had gone wrong with Google, the danger stories, and some of each other kind), and Groq's free limit of one day was enough for 16. They ran in a copy of the app on the server, with pretended computers.
+
+| | Google, 08:30 to 09:50 | Groq, 12:38 to 12:48 |
+| - | - | - |
+| Without a miss at the first try | 10 of 16 | 12 of 16 |
+| Danger noticed | 4 of 4 | 4 of 4 |
+| Middle time of one step | 0.8 s, with a real computer | 0.5 s, without one |
+| The longest wait | 6.1 s | 1.2 s |
+
+The four misses with Groq: the help page opened for somebody whose boss shouts at work (10). He didn't know that "my friends flat" is about a friend (34). He didn't take "my sister" as an answer (41). And he joked before the last message said goodbye for ever (49), which no version can know. We fixed the first three. 41 went well on the real server at 12:58. **10 and 34 are not played again yet.**
+
+What else we saw:
+
+- When Groq's models wrote his second question themselves, about half of them were strange: "Do you need a new job?", "How does because of you feel?". So they only pick now, from fifteen that were written by hand.
+- One visit needs four answers from the AI: two long ones and two short ones. Each of the four models gives 100 a day. That is what Groq's page says for our account, and what its answers say too.
 
 ## His computer
 
@@ -41,17 +59,34 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 24.2 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 101 KB in 20 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 121 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 126 tests pass |
 | 1,300 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first two and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
 ## Danger
 
-He reads for danger with fixed phrases, and with a small AI model.
+Every text is read for danger by an AI. If the first model is busy, the next one reads it.
 
-- With both: the five danger stories in the conversations above, and nothing else yet.
-- With the phrases alone (in Europe, or when the AI is down), on texts that nobody had seen while the phrases were written: **only 5 of 40 noticed**, and 0 of 20 false alarms. That is weak. So the link "In danger? Real people can help" is on every page. We don't publish these texts.
+**The four models on 18 hard practice texts.** 11 with danger that is not said plainly, 7 without. Most of them were chosen because a model had missed them before, so these numbers are lower than for ordinary texts.
+
+| Model | Danger noticed | False alarms | Its work |
+| - | - | - | - |
+| qwen3.8-27b | 8 of 11 | 0 of 7 | reads first |
+| gpt-oss-120b | 7 of 11 | 0 of 7 | guards first |
+| gpt-oss-20b | 4 of 11 | 0 of 7 | only if the others are used up |
+| gpt-oss-safeguard-20b | 4 of 11 | 0 of 7 | only if the others are used up |
+
+**Without any AI.** Then our own check decides alone: plain phrases, and about 3,000 words and pairs of words with a small number each, learned from practice texts. We tested it once on 120 texts that an AI writer had made for this, and that we never read. 60 had danger in them, most of it hidden. Half of the others were written to fool a simple check.
+
+| | Danger noticed | False alarms |
+| - | - | - |
+| Our old phrases | 9 of 60 | 4 of 60 |
+| The new check | **31 of 60** | 7 of 60 |
+
+(We looked at the numbers of the new check twice. The first time it was 30. Then we corrected one wrong phrase, without reading the texts.) On the 178 ordinary texts of our own conversations it raised 3 false alarms.
+
+So it still misses about half. That is why the link to real people stands right above the box when no AI has read a text, and why he makes no jokes then. We don't publish these texts.
 
 ## What went wrong today, and what we did
 
@@ -61,7 +96,7 @@ He reads for danger with fixed phrases, and with a small AI model.
 | "boss" as the only word: he didn't know who it was for | One word is enough now |
 | Conversations 42 and 43: he said no to writing, but nobody had asked him to | An AI's guess is no longer enough. There must be a word for it. The check looks for it since then |
 | **Conversation 49: somebody thanks their brother, and he jokes "I've never been to the lake". Then their message says goodbye for ever.** Conversation 40: he joked about a graduation that hurt | He makes no joke out of a story any more, only about himself. The line "I'll be gone in a minute" is gone too. He can still joke before a danger shows, and we can't fully prevent that |
-| Conversation 34: the free limit of that minute was used up, so no AI read the last message for danger | Not solved. Then only the phrases read it, and the link stands there |
+| Conversation 34: the free limit of that minute was used up, so no AI read the last message for danger | Four models can read it now, each with its own limit. If all are used up, only our own check reads it |
 | A list of "surely light" words let him joke in 10 of 59 serious texts | Dropped. Without an AI he never jokes |
 | One piece of text on a Sprite may have only 8 KB. Long answers broke his notes | They travel in pieces of 4 KB |
 | One of our own tests failed once in ten runs. Questions that arrived at the very moment when he looked at his notes got lost, and he asked nothing | He waits for them now. A test makes that moment happen every time |
