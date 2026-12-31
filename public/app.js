@@ -432,8 +432,7 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#to").textContent = name || "them";
   $("#none").hidden = !met || wrote > 0; // only if it is true
   $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
-  $("#share").hidden = !CAN_SEND || !now.shared; // only the one that you have used, so there are fewer things to press
-  $("#copy").hidden = CAN_SEND && now.shared;
+  $("#share").hidden = !CAN_SEND || !now.shared; // after a copy it would only be one more thing to press
   $("#sent").hidden = !now.letter || now.sent || Boolean(now.story);
   $("#last .people").hidden = true;
   asksToRemind();
