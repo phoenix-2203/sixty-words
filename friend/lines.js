@@ -19,6 +19,18 @@ export const OTHER = "I only do one thing. Who is it for?"; // somebody wants hi
 export const ABOUT_THEM = "Tell me about {gone}.";
 export const WHO_ELSE = "Who else would like to hear that?";
 
+// ---- they have come back, and he has asked how that person is ----
+
+export const WENT = {
+  good: "Good. I had nothing to do with it.",
+  waiting: "You did your part. That was the hard one.",
+  unsent: "That's fine. It's still yours.",
+  bad: "I'm sorry. You still said it.",
+  heard: "Thank you for telling me.", // no AI has read it, so he doesn't know how it went
+};
+export const MORE = "I still have words for another message.";
+export const KEEPS_THEM = "Good. Then I'll keep them.";
+
 // ---- from here on they write, and he doesn't ----
 
 export const TURNS = {

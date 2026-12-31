@@ -34,7 +34,7 @@ const REASONS = {
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -59,9 +59,11 @@ function begin({ next = keep.letter.read(), words = "" } = {}) {
 function ask(part, words = say.value) {
   desk.show(part);
   say.value = words;
-  say.placeholder = { first: `for example: ${EXAMPLES[0]}`, hello: "how it went", talk: now.easy ? "just as it comes" : "", listen: "take your time" }[part];
+  const example = `for example: ${EXAMPLES[0]}`;
+  say.placeholder = { first: example, hello: "how it went", talk: now.more ? example : now.easy ? "just as it comes" : "", listen: "take your time" }[part];
   // Never "Tell him": the person that you are talking about is often a "him" too.
-  $("#mine .pill").textContent = ["first", "listen"].includes(part) ? "Tell the AI friend" : "Answer";
+  $("#mine .pill").textContent = ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer";
+  if (now.more) $("[data-does=now]").hidden = true; // there is nothing to write yet
   fits(say);
   focusOn(say);
 }
@@ -77,6 +79,10 @@ $("#mine").addEventListener("submit", (event) => {
   event.preventDefault();
   const words = say.value.trim();
   if (!words) return say.focus();
+  if (now.more) { // you have told him how the last one went, and this is another message
+    Object.assign(now, { first: words, slips: [], own: "", more: false });
+    desk.clearSlips();
+  }
   step(() => (visit ? visit.tell(words) : meet(words)), words);
 });
 
@@ -118,8 +124,9 @@ async function step(action, words) {
   }
 }
 
-function hear({ lines, left, phase, who: person, easy }) {
-  Object.assign(now, { who: person, easy });
+function hear({ lines, left, phase, who: person, easy, more, went }) {
+  Object.assign(now, { who: person, easy, more });
+  if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
@@ -340,12 +347,12 @@ async function comeBack() {
   say.value = before.say ?? "";
   try {
     visit = api.visit(before.id);
-    const { talk, left, phase, who: person, easy } = await visit.look();
+    const { talk, left, phase, who: person, easy, more } = await visit.look();
     desk.set(left);
     const last = talk.findLastIndex(({ you }) => you);
     now.his = talk.slice(0, last + 1).filter(({ he }) => he).map(({ he }) => he);
     const lines = talk.slice(last + 1).map(({ he }) => he);
-    hear({ lines, left, phase, who: person, easy });
+    hear({ lines, left, phase, who: person, easy, more });
   } catch (error) {
     alone(error.reason);
   }

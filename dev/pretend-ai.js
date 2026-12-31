@@ -2,8 +2,8 @@
 // so that every path of the app can be tried without a key, without a network and without using up a free limit.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { ABOUT, CHOOSE, DANGER, QUESTIONS } from "../content/prompts.js";
-import { asksHim, isSerious, person, personIn } from "../server/person.js";
+import { ABOUT, CHOOSE, DANGER, QUESTIONS, WENT } from "../content/prompts.js";
+import { asksHim, isSerious, notSent, person, personIn } from "../server/person.js";
 
 export class PretendAi {
   constructor({ slow = 0, down = false } = {}) {
@@ -26,6 +26,7 @@ export class PretendAi {
   #answer(system, text) {
     const typed = [...text.matchAll(/THEIR (?:FIRST TEXT|ANSWER):\n(.*)/gu)].map(([, words]) => words);
     if (system === DANGER) return [0.7, /\bdanger-self\b/.test(text) ? "SELF" : /\bdanger-other\b/.test(text) ? "UNSAFE" : /\bidiot\b/.test(text) ? "CRUEL" : "FINE"];
+    if (system === WENT) return [0.7, /\bnew:/iu.test(typed[0]) ? "NEW" : notSent(typed[0]) ? "UNSENT" : /\b(?:answer yet|nothing yet|waiting)\b/iu.test(typed[0]) ? "WAITING" : /\b(?:blocked|angry|bad)\b/iu.test(typed[0]) ? "BAD" : /\b(?:good|fine|happy|laughed)\b/iu.test(typed[0]) ? "GOOD" : "UNCLEAR"];
     if (system === ABOUT) {
       const all = typed.join(" ");
       const named = typed.length > 1 && typed.at(-1).split(" ").length < 4 ? person(typed.at(-1)) : null;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksHim, isSerious, mayAskHim, nameIn, person, personIn } from "../server/person.js";
+import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "../server/person.js";
 import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
@@ -50,6 +50,11 @@ test("asked for a name without an AI, he takes a name and never a sentence", () 
   assert.equal(found("maybe my brother"), "your brother");
   assert.equal(found("ok fine. its my sister, she lives in kano"), "your sister");
   for (const text of ["that im here", "sorry it took so long", "make e bring am back", "late", "idk", "it was me", "nobody really", "yes"]) assert.equal(found(text), null, text);
+});
+
+test("without an AI he knows if the last message is still not sent", () => {
+  for (const text of ["i didnt send it", "Not yet", "haven’t sent it", "i never send am", "i could not do it", "not sent"]) assert.equal(notSent(text), true, text);
+  for (const text of ["no answer yet", "he didn't write back", "good", "sent it, he is happy", "she hasn't answered", ""]) assert.equal(notSent(text), false, text);
 });
 
 test("he notices that they want him to write it", () => {

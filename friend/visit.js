@@ -21,15 +21,24 @@ export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALONE, CANT_THINK, EASY, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALONE, CANT_THINK, EASY, KEEPS_THEM, MORE, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
+const NO = ["no", "nope", "nah", "none", "nothing", "not", "all", "done", "bye", "goodbye", "thanks", "thank", "i'm", "im"];
+const AROUND_NO = [...NO, "now", "today", "really", "that's", "thats", "it", "good", "fine", "you", "else", "for", "ok", "okay"];
+/** "no", "that's all", "nothing for now, thanks", "I'm good" */
+const saysNo = (text) => {
+  const words = text.toLowerCase().replace(/[’`]/gu, "'").match(/[\p{L}']+/gu) ?? [];
+  return words.length < 6 && words.every((word) => AROUND_NO.includes(word)) && words.some((word) => NO.includes(word));
+};
+
 export class Visit {
-  before = ""; // the letter from the last friend
+  before = ""; // the letter from the last friend. It is why he begins with "How is Femi?"
   lines = []; // the talk in order: { he: "..." } or { you: "..." }
+  from = 0; // the first line that is about the message of today. Before that, they told him how the last one went
   used = []; // which of his handwritten lines he has said
   who = null; // the person it is for: { label: "your brother", word: "he" }. Null as long as nobody knows
   gone = null; // somebody who has died: { label, word }
@@ -108,10 +117,9 @@ export class Visit {
     this.who = who ?? this.who;
   }
 
-  /** The talk as the small models read it. */
+  /** The talk as the small models read it. The last friend's letter is not in it: one of them took it for a goodbye. */
   get talk() {
-    const talk = this.lines.map(({ he, you }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`));
-    return [...(this.before ? [`A LETTER FROM THE LAST FRIEND:\n${this.before}`] : []), ...talk].join("\n\n");
+    return this.lines.slice(this.from).map(({ he, you }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`)).join("\n\n");
   }
 
   // ---- what he says ----
@@ -122,6 +130,20 @@ export class Visit {
     this.who = who;
     this.before = clean(letter).slice(0, LONGEST_LETTER);
     this.say(hello(who));
+  }
+
+  /** They have answered. went: good, waiting, unsent, bad, or heard if nobody knows. */
+  hearsHowItWent(went) {
+    this.say(WENT[went]);
+    if (went === "bad") return void Object.assign(this, { serious: true, phase: "listen" });
+    if (went !== "waiting" && went !== "unsent") this.who = null; // that story is over
+    this.say(MORE);
+    this.from = this.lines.length;
+  }
+
+  /** The next thing that they type begins something new. */
+  get offersMore() {
+    return this.phase === "talk" && [MORE, KEEPS_THEM].includes(this.used.at(-1)) && !this.lines.at(-1).you;
   }
 
   /** Is this the question on the table: what would you say if it was easy? Its answer is nearly the message. */
@@ -158,6 +180,11 @@ export class Visit {
    * thinks: false if the AI is down or too slow
    */
   answer({ wantsHimTo = false, question = null, thinks = true } = {}, random = Math.random) {
+    if (this.used.at(-1) === MORE && saysNo(this.lines.at(-1).you)) {
+      this.say(KEEPS_THEM);
+      this.from = this.lines.length;
+      return;
+    }
     if (wantsHimTo) {
       this.refuse(random);
       if (this.who && this.questions > 0) return void (this.phase = "write"); // he has said no, and the paper is theirs

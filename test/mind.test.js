@@ -46,6 +46,11 @@ test("in a sore story he makes no joke about anything in it", async () => {
   assert.equal((await about({ who: "cousin", never: "held a guitar" }, talk)).never, ""); // it didn't say
 });
 
+test("how it went is one of six words, whatever the AI writes around it", async () => {
+  const went = (reply) => new Mind({ gemini: saying(reply), models: ["one"] }).went("talk");
+  assert.deepEqual([await went("GOOD"), await went("Unsent."), await went("**WAITING**"), await went("I would say NEW"), await went("no idea")], ["good", "unsent", "waiting", "new", "unclear"]);
+});
+
 test("only short, real questions get through", () => {
   for (const line of ["What did you usually eat?", "Does she know?", "Where were you really?"]) assert.equal(mayAsk(line), true, line);
   for (const line of ["Why?", "Tell me more.", "what did you eat?", "What did you eat, and who else was there with you that day?", "Is {who} fine?", "<b>What is it?</b>", ""]) assert.equal(mayAsk(line), false, line);

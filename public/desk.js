@@ -100,6 +100,11 @@ export class Desk {
     move(slip, [{ opacity: 0, translate: "0 34px" }, { opacity: 1, translate: "0 0" }], { lasts: 320 });
   }
 
+  /** Something new begins, and what you told him before is off the desk. */
+  clearSlips() {
+    $("#slips").replaceChildren();
+  }
+
   /** These words lie on another paper now. */
   takeSlip(text) {
     for (const slip of [...$("#slips").children]) if (slip.textContent === text) slip.remove();

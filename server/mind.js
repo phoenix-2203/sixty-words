@@ -1,5 +1,6 @@
 // What he asks an AI. Small models only: quick, with a large free limit, and good enough for short things.
 //
+//   went       somebody has come back: how did it go with the last message?
 //   about      who the message is for, what kind of thing it is, and if it is serious
 //   questions  four short questions that fit exactly this text
 //   choose     which of them is the best one now
@@ -7,7 +8,7 @@
 // Code checks every answer. No AI ever writes a word of the visitor's message.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { ABOUT, CHOOSE, QUESTIONS } from "../content/prompts.js";
+import { ABOUT, CHOOSE, QUESTIONS, WENT } from "../content/prompts.js";
 import { countWords } from "../shared/words.js";
 import { isSerious, person } from "./person.js";
 
@@ -42,6 +43,12 @@ export class Mind {
       asksHim: found.asks_you_to_write === true,
       never: found.sore === false && mayNever(found.never) && isIn(talk, found.never) ? found.never.trim() : "",
     };
+  }
+
+  /** How it went with the last message. @returns {Promise<"good" | "waiting" | "unsent" | "bad" | "new" | "unclear">} */
+  async went(talk, { timeoutMs = 4_500 } = {}) {
+    const reply = await this.#ask({ system: WENT, text: talk, mostTokens: 800, timeoutMs });
+    return reply.toUpperCase().match(/GOOD|WAITING|UNSENT|BAD|NEW|UNCLEAR/u)?.[0].toLowerCase() ?? "unclear";
   }
 
   /** Up to four questions, the best one first. This takes a few seconds, so it runs while they answer the first one. */

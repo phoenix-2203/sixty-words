@@ -73,6 +73,9 @@ export function personIn(text) {
   return person([...found.values()][0], she === he ? undefined : she ? "she" : "he");
 }
 
+/** Without an AI: is the last message still not sent? */
+export const notSent = (text) => /^\W*not yet\b|\b(?:did ?n'?t|did not|have ?n'?t|have not|never|not|could ?n'?t|could not|can'?t|cannot)\b.{0,16}\b(?:sen[dt]|write|wrote|written|do it|done it)\b(?! back)/iu.test(text.replace(/[’`]/gu, "'"));
+
 // "write it for me", "can you draft something", "abeg write am", "help me write it"
 const ASKS = [
   /\b(?:write|draft|compose|word|type|phrase|finish|make) (?:it|this|that|one|something|smth|sth|am|the (?:message|text|email|letter)|a (?:message|text|email|letter|reply|note)|me (?:a|the|something))\b(?!.*\b(?:to|for) (?:me|us) (?:last|yesterday|every))/iu,

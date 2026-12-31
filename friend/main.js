@@ -27,6 +27,7 @@ const DOES = {
     if (visit.phase === "listen") return void visit.thanks(random);
     // A question that was made for somebody else doesn't fit any more.
     visit.answer({ wantsHimTo, ...(visit.who?.label === before ? thought : {}) }, random);
+    return { talk: visit.talk, room: visit.asksTheEasyOne && visit.wantsAnother };
   }],
   turn: [["talk"], (visit, _, random) => void visit.turn(random)],
   refuse: [["write"], (visit, { who }, random) => { visit.rename(who); visit.refuse(random); }],
@@ -45,6 +46,7 @@ export const view = (visit, from = 0, refused = 0) => ({
   phase: visit.phase,
   who: visit.who,
   easy: visit.asksTheEasyOne,
+  more: visit.offersMore,
   unread: visit.unsure,
 });
 

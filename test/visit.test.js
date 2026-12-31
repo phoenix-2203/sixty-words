@@ -9,6 +9,7 @@ import { countWords } from "../shared/words.js";
 const first = () => 0; // always takes the first line of a list
 const last = () => 0.999;
 const texts = (visit) => visit.lines.map(({ he, you }) => he ?? `> ${you}`);
+const his = (visit) => visit.lines.filter(({ he }) => he).map(({ he }) => he);
 
 /** A visit in which somebody has told him this, and he knows who it is for. */
 function talking({ text = "i never thanked my aunt", who = person("aunt"), ...about } = {}) {
@@ -218,11 +219,53 @@ test("the next friend has the last one's letter, and begins with the person", ()
   const visit = new Visit();
   visit.arrivesWith("Ask how Femi is. ".repeat(100), person("femi"));
   visit.hears("he wrote back");
-  assert.match(visit.talk, /^A LETTER FROM THE LAST FRIEND:\nAsk how Femi is\.[\s\S]*THE FRIEND SAID:\nHow is Femi\?\n\nTHEIR ANSWER:\nhe wrote back$/u);
+  assert.equal(visit.talk, "THE FRIEND SAID:\nHow is Femi?\n\nTHEIR ANSWER:\nhe wrote back"); // no AI reads the letter: one of them took it for a goodbye
   assert.ok(visit.before.length <= 600);
   const nobody = new Visit();
   nobody.arrivesWith("a letter", null);
   assert.deepEqual([nobody.lines, nobody.before], [[], ""]);
+});
+
+/** Somebody has come back, and told him how it went. */
+const back = (went, text = "ok") => { const visit = new Visit(); visit.arrivesWith("Ask how Femi is.", person("femi")); visit.hears(text); visit.hearsHowItWent(went); return visit; };
+
+test("they come back and tell him how it went: he is glad and short, and has words for another message", () => {
+  const good = back("good", "he laughed. we are fine");
+  assert.deepEqual(his(good), ["How is Femi?", "Good. I had nothing to do with it.", "I still have words for another message."]);
+  assert.deepEqual([good.phase, good.offersMore, good.who, good.left], ["talk", true, null, 42]);
+  assert.deepEqual(["waiting", "unsent"].map((went) => back(went).who.label), ["Femi", "Femi"]); // it may still be about him
+  assert.deepEqual(his(back("unclear")).slice(1), ["I still have words for another message."]);
+});
+
+test("if it went badly he makes no joke, asks for nothing and listens", () => {
+  const visit = back("bad", "he blocked me");
+  assert.deepEqual([texts(visit).at(-1), visit.phase, visit.mayJoke, visit.offersMore], ["I'm sorry. You still said it.", "listen", false, false]);
+  visit.thanks(first);
+  assert.equal(texts(visit).at(-1), "I'm glad you told me.");
+  assert.equal(countWords(visit.letter(first)), visit.left);
+});
+
+test("another message after that is a new talk, and nothing of the last one is mixed into it", () => {
+  const visit = back("good", "he laughed");
+  visit.hears("i need to say no to my boss");
+  assert.equal(visit.talk, "THEIR FIRST TEXT:\ni need to say no to my boss");
+  visit.learn({ who: person("boss"), serious: false });
+  visit.answer({}, first);
+  assert.deepEqual([texts(visit).at(-1), visit.who.label, visit.asksTheEasyOne, visit.offersMore], ["What would you say if it was easy?", "your boss", true, false]);
+});
+
+test("no other message: he keeps his words, and they can still change their mind", () => {
+  for (const no of ["no", "No.", "nope", "that's all", "no thanks", "not today", "I'm good", "nothing else", "thank you, bye", "not for now"]) {
+    const visit = back("good");
+    visit.hears(no);
+    visit.answer({}, first);
+    assert.deepEqual([texts(visit).at(-1), visit.phase, visit.offersMore], ["Good. Then I'll keep them.", "talk", true], no);
+  }
+  const visit = back("good");
+  visit.hears("no to my boss, he wants me on sunday");
+  visit.learn({ who: person("boss"), serious: false });
+  visit.answer({}, first);
+  assert.equal(texts(visit).at(-1), "What would you say if it was easy?");
 });
 
 test("his letter has exactly the words that he has left, for every number and every name", () => {
