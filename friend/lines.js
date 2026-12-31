@@ -50,6 +50,8 @@ export const WENT = {
   bad: "I'm sorry. You still said it.",
   heard: "Thank you for telling me.", // no AI has read it, so he doesn't know how it went
 };
+/** They show him the answer. His question stands under this line, word for word, and costs him nothing. */
+export const ASKED = "{Who} asked:";
 export const MORE = "I still have words for another message.";
 export const KEEPS_THEM = "Good. Then I'll keep them.";
 

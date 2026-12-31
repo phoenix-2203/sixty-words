@@ -68,7 +68,7 @@ export function createApp({ visits, folders, voice = null, reminders = null }) {
     "GET /api/status": () => visits.status,
     "POST /api/visits": (_, body, request) => visits.start(
       { address: addressOf(request), browser: text(body.browser).slice(0, 60) },
-      { text: text(body.text), letter: text(body.letter), test: body.test === true },
+      { text: text(body.text), letter: text(body.letter), answered: body.answered === true, test: body.test === true },
     ),
     "GET /api/visits/:id": (id) => visits.look(id),
     "POST /api/visits/:id/tell": (id, body) => visits.tell(id, text(body.text)),

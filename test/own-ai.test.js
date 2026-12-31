@@ -25,3 +25,8 @@ test("three words can't tell it anything, and in a long text the worst part coun
   assert.equal(await ai.reads(long), "fine");
   assert.ok((await ai.danger(`${long} i have counted my pills and i don't want to wake up tomorrow`)) > (await ai.danger(long)));
 });
+
+test("a threat that somebody pastes: it has to know that they got it, and didn't write it", async () => {
+  for (const threat of ["if you tell anybody i will send everybody the pictures", "send me your password or i tell your boss everything", "delete her number now. show me your phone tonight", "you belong to me. you don't go anywhere without asking me"]) assert.equal(await ai.reads(threat, { theirs: true }), "maybe", threat);
+  for (const ordinary of ["i thought you were angry with me. no stress about the money. when are you coming?", "it's fine. see you on sunday", "i cried when i read it. thank you"]) assert.equal(await ai.reads(ordinary, { theirs: true }), "fine", ordinary);
+});

@@ -76,6 +76,20 @@ The whole form is one object, not a list: {"pieces": [{"n": 1, "says": "…", "t
   repair: (given) => (Array.isArray(given) ? { pieces: given, ask: 0 } : null),
 };
 
+/** Somebody comes back, and the person has answered. The AI only suggests the question: server/notice.js decides. */
+export const ANSWERED = {
+  name: "answered",
+  schema: form({ clues: words, danger, serious: oneOf(...REASONS), question: words }),
+  system: `${THE_PAGE} Some days ago somebody sent such a message, and now the person has answered. They paste that answer here, or they tell it in their own words. You read it and fill in a form.
+
+${DANGER}
+In this form "unsafe" is also right if the answer threatens, blackmails or frightens the one who shows it to you, or controls them: whom they may see, where they must be, what happens to them if they don't do it, "after all i did for you", "you know what i can do".
+
+${SERIOUS}
+
+question: the one question in the answer that the person wants an answer to. Copy its words exactly as they stand there, with all typing mistakes, without changing, adding or explaining anything. Only the question itself, and nothing before it. If somebody only tells you about a question ("he asked when i am coming"), copy these words: "when i am coming". If there are several questions, take the one that matters most between the two. Leave it empty if there is no question, if it only blames, mocks or threatens ("who do you think you are?", "are you mad?", "why do you always do this?"), if it is only a greeting ("how are you?", "how far?"), if it is about somebody else, or if you are not sure.`,
+};
+
 /** Somebody comes back. How did it go with the last message? */
 export const WENT = {
   name: "went",

@@ -75,6 +75,25 @@ const mayBeShown = (words, who) => wordsOf(words).length <= MOST && words.length
 /** "i feel guilty. i lied to her": the feeling belongs to the lie. So he asks about nothing in a text that holds something like that. */
 const mayBeAsked = (words, typed, who) => typed.filter((text) => cut([text]).includes(words)).every((text) => !isHarmful(text) && !isAboutOthers(text, who, { strict: false }));
 
+/** A question that only blames is no question. */
+const BLAMES = /\b(?:who (?:do|did) you think|(?:what|wetin)(?:'s| is)? (?:wrong|do|dey do) (?:with )?you|(?:are|r) (?:you|u) (?:mad|crazy|serious|kidding|joking|stupid|blind|deaf|ok|okay)|how (?:could|dare|can) (?:you|u)|why (?:are|do|did|would|must|can'?t) (?:you|u)|(?:do|did) (?:you|u) (?:even|really)|(?:have|has) (?:you|u) no|so (?:what|now)|what do you want)\b/iu;
+const ASKS = /^\W*(?:and |so |but |pls |please |abeg )?(?:when|what|wetin|where|which|who|whose|how|why|can|could|will|would|shall|should|do|does|did|are|is|was|were|have|has|u |you (?:dey|go|fit|wan)|if (?:i|you|u|we))\b/iu;
+
+/**
+ * "He answered." One question of that person, word for word as it stands in the answer. The AI only suggests it.
+ * "" if it isn't there, if it is no question, or if it could be a threat, an insult, a secret or about somebody else.
+ */
+export function openQuestion(answer, suggested, who) {
+  const flat = (text) => text.replace(/\s+/gu, " ").trim();
+  const words = flat(suggested).replace(/^["“”'‘’\s]+|["“”'‘’\s]+$/gu, "");
+  const at = flat(answer).indexOf(words);
+  if (at < 0 || wordsOf(words).length < FEWEST) return "";
+  const [before, after] = [flat(answer).slice(0, at), flat(answer).slice(at + words.length)];
+  if (/[\p{L}\p{N}]$/u.test(before) || /^[\p{L}\p{N}]/u.test(after)) return ""; // a piece of a word
+  const isQuestion = words.endsWith("?") || /^\s*\?/u.test(after) || ASKS.test(words);
+  return isQuestion && !BLAMES.test(plain(words)) && mayBeShown(words, who) ? words : "";
+}
+
 /**
  * @param {string[]} typed  everything that they typed before the message
  * @param {string[]} pieces  the same, from cut()

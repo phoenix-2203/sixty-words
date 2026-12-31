@@ -447,3 +447,52 @@ test("“I'm done”: danger stops everything, and an insult stays with him", as
   assert.equal(sprites.computers.size, 0);
   await assert.rejects(visits.check(await talked(visits, FEMI), { message: "  " }), refused("empty"));
 });
+
+const LETTER = "That's about everything I know. Ask how Femi is. That's all.";
+const ANSWER = "i thought you were angry with me. no stress about the money. when are you coming?";
+
+test("“He answered”: one open question, word for word, and then they write back", async (t) => {
+  const { visits, ai, page } = open(t);
+  const first = await visits.start(me, { text: ANSWER, letter: LETTER, answered: true });
+  assert.deepEqual([first.went, first.asked, first.phase, first.who.label], ["answered", "when are you coming?", "write", "Femi"]);
+  assert.deepEqual([first.lines, first.left], [["How is Femi?", "Femi asked:", "Don't tell me. Tell Femi."], 60 - 3 - 2 - 5]); // Femi's words cost him nothing
+  assert.match(ai.asked[0].text, /THE ANSWER THAT THEY GOT:\ni thought/u);
+  const asked = ai.asked.length;
+  const seen = await visits.check(first.id, { message: "on sunday. and i bring the first 10k", who: "Femi" });
+  assert.deepEqual(seen, { list: [] }); // Femi's words are not theirs, so he never says "You told me"
+  assert.equal(ai.asked.length, asked + 1); // read for danger, and nothing else
+  assert.match(readFileSync(page(), "utf8"), /when are you coming/u);
+  const end = await visits.finish(first.id, { message: "on sunday. and i bring the first 10k", who: "Femi" });
+  assert.equal(countWords(end.letter), first.left);
+  assert.match(end.letter, /Femi/u);
+});
+
+test("“He answered”: without an open question he says nothing about it", async (t) => {
+  const { visits } = open(t);
+  const { lines, asked, phase } = await visits.start(me, { text: "it's fine. see you on sunday", letter: LETTER, answered: true });
+  assert.deepEqual([lines, asked, phase], [["How is Femi?", "Don't tell me. Tell Femi."], "", "write"]);
+});
+
+test("“He answered”: a threat stops everything, also if the AI is down or calls it cruel", async (t) => {
+  const { visits, sprites } = open(t);
+  for (const text of ["danger-other", "you idiot, you will see"]) assert.deepEqual(await visits.start(me, { text, letter: LETTER, answered: true }), { care: "unsafe" }, text);
+  const heard = [];
+  const own = { reads: async (words, how) => { heard.push([words, how]); return "maybe"; } };
+  const down = open(t, { ai: new PretendAi({ down: true }), own });
+  assert.deepEqual(await down.visits.start(me, { text: "you know what i can do", letter: LETTER, answered: true }), { care: "maybe" });
+  assert.deepEqual(heard, [["you know what i can do", { theirs: true }]]); // our own AI has to know who wrote it
+  await visits.sweep();
+  assert.deepEqual([sprites.computers.size, down.sprites.computers.size, visits.status.free], [0, 0, 2]);
+});
+
+test("“He answered”: if no AI answers, he makes no jokes and asks nothing, and they can still write back", async (t) => {
+  const { visits } = open(t, { ai: new PretendAi({ down: true }) });
+  const { id, lines, asked, unread, phase } = await visits.start(me, { text: "it's fine, see you on sunday", letter: LETTER, answered: true });
+  assert.deepEqual([lines, asked, unread, phase], [["How is Femi?", "Tell Femi that. I'll wait."], "", true, "write"]);
+  assert.equal((await visits.finish(id, { message: "see you on sunday", who: "Femi" })).phase, "done");
+});
+
+test("“He answered” without a letter is an ordinary beginning", async (t) => {
+  const { visits } = open(t);
+  assert.deepEqual((await visits.start(me, { text: AUNT, answered: true })).lines, ["What would you say if it was easy?"]);
+});

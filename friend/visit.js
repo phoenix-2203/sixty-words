@@ -21,7 +21,7 @@ export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALL_THERE, ALONE, CANT_THINK, DO_THEY_KNOW, EASY, KEEPS_THEM, KNOWS, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, THEN_TELL_ME, TOLD, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALL_THERE, ALONE, ASKED, CANT_THINK, DO_THEY_KNOW, EASY, KEEPS_THEM, KNOWS, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, THEN_TELL_ME, TOLD, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
@@ -99,9 +99,12 @@ export class Visit {
 
   // ---- what he learns ----
 
-  /** toHim: they try to make him write it. That is not for the person, so he doesn't look for it in the message. */
-  hears(text, { toHim = false } = {}) {
-    this.lines.push(toHim ? { you: text, toHim } : { you: text });
+  /**
+   * toHim: they try to make him write it. theirs: what the person has answered.
+   * Both are nothing that the visitor wanted to tell the person, so he doesn't look for it in the message.
+   */
+  hears(text, { toHim = false, theirs = false } = {}) {
+    this.lines.push({ you: text, ...(toHim && { toHim }), ...(theirs && { theirs }) });
   }
 
   /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
@@ -128,7 +131,7 @@ export class Visit {
 
   /** The talk as the small models read it. The last friend's letter is not in it: one of them took it for a goodbye. */
   get talk() {
-    return this.lines.slice(this.from).map(({ he, you }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`)).join("\n\n");
+    return this.lines.slice(this.from).map(({ he, you, theirs }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${theirs ? "THE ANSWER THAT THEY GOT" : i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`)).join("\n\n");
   }
 
   // ---- what he says ----
@@ -148,6 +151,13 @@ export class Visit {
     if (went !== "waiting" && went !== "unsent") this.who = null; // that story is over
     this.say(MORE);
     this.from = this.lines.length;
+  }
+
+  /** The person has answered. question: one that is open in it, word for word, or "". Then they write back. */
+  hearsTheAnswer({ question = "", serious = false, unread = false }, random = Math.random) {
+    this.learn({ serious, unsure: unread, unread });
+    if (question) this.say(ASKED);
+    this.turn(random);
   }
 
   /** The next thing that they type begins something new. */
@@ -243,7 +253,7 @@ export class Visit {
 
   /** Everything that they typed about the message of today. */
   get typed() {
-    return this.lines.slice(this.from).filter(({ you, toHim }) => you && !toHim).map(({ you }) => you);
+    return this.lines.slice(this.from).filter(({ you, toHim, theirs }) => you && !toHim && !theirs).map(({ you }) => you);
   }
 
   /** He says nothing about their message: on a serious day, if no AI has understood it, and the second time. */

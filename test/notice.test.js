@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { addTo } from "../shared/add.js";
-import { cut, notice } from "../server/notice.js";
+import { cut, notice, openQuestion } from "../server/notice.js";
 import { person } from "../server/person.js";
 
 const FEMI = person("Femi");
@@ -83,4 +83,25 @@ test("at most five lines, and only one of them is a question", () => {
 test("“I'll add it” puts exactly their words at the end", () => {
   assert.equal(addTo("can i pay you 10k a month?", "i was ashamed"), "can i pay you 10k a month? i was ashamed");
   assert.equal(addTo("sorry i disappeared \n", "i was ashamed"), "sorry i disappeared. i was ashamed");
+});
+
+test("“He answered”: the open question, word for word", () => {
+  const answer = "bro i thought you were angry with me.\nno stress about the money. when are you  coming? mum asks too";
+  assert.equal(openQuestion(answer, "when are you coming?", FEMI), "when are you coming?");
+  assert.equal(openQuestion(answer, "“when are you coming”", FEMI), "when are you coming"); // the question mark stands right after it
+  assert.equal(openQuestion("he asked when i am coming", "when i am coming", FEMI), "when i am coming"); // told in their own words
+  assert.equal(openQuestion("wetin you go bring?", "wetin you go bring?", FEMI), "wetin you go bring?");
+});
+
+test("“He answered”: he says nothing if the question isn't there, isn't one, or could hurt", () => {
+  for (const [answer, suggested] of [
+    ["when are you coming?", "When will you come?"], // the AI has changed it
+    ["when are you coming?", "en are you coming?"], // a piece of a word
+    ["it's fine. see you on sunday", "see you on sunday"], // no question
+    ["when are you coming?", ""], ["", "when?"], ["when?", "when?"], // too short to help
+    ["who do you think you are?", "who do you think you are?"], ["are you mad?", "are you mad?"], ["how could you do this?", "how could you do this?"],
+    ["do you want me to report you?", "do you want me to report you?"], ["where is my money, you thief?", "where is my money, you thief?"],
+    ["does ngozi know that you lied?", "does ngozi know that you lied?"], ["how is your sister in hospital?", "how is your sister in hospital?"],
+    ["can you keep a secret?", "can you keep a secret?"],
+  ]) assert.equal(openQuestion(answer, suggested, FEMI), "", `${answer} / ${suggested}`);
 });

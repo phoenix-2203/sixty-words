@@ -8,7 +8,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
-import { cut, notice } from "./notice.js";
+import { cut, notice, openQuestion } from "./notice.js";
 import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
 import { addTo } from "../shared/add.js";
 import { isExample } from "../shared/stories.js";
@@ -68,9 +68,10 @@ export class Visits {
    * @param {object} first
    * @param {string} first.text
    * @param {string} [first.letter]  from the last friend. It is all that he gets, and it says who to ask about
+   * @param {boolean} [first.answered]  the text is what that person has answered
    * @param {boolean} [first.test]  one of our own tests. It never counts for "I sent it"
    */
-  async start(visitor, { text, letter, test = false }) {
+  async start(visitor, { text, letter, answered = false, test = false }) {
     const words = clean(text);
     if (!words) throw new Refusal("empty");
     if (this.now() - this.#closedAt < CLOSED_MS) throw new Refusal("closed");
@@ -86,20 +87,28 @@ export class Visits {
     this.#computers.add(seat.computer);
     this.#seats.set(seat.id, seat);
     try {
-      return await this.#begin(seat, visitor, { words, letter });
+      return await this.#begin(seat, visitor, { words, letter, answered });
     } finally {
       Object.assign(seat, { busy: false, touched: this.now() });
       if (!seat.home) this.#forget(seat); // danger, or something broke: his computer was never made
     }
   }
 
-  async #begin(seat, visitor, { words, letter }) {
+  async #begin(seat, visitor, { words, letter, answered }) {
     const visit = new Visit();
     if (letter) visit.arrivesWith(letter, person(whoIn(letter)));
-    visit.hears(words);
+    const theirs = answered && Boolean(visit.who);
+    visit.hears(words, { theirs });
     const { talk } = visit;
 
     const until = this.now() + this.thoughtMs;
+    if (theirs) {
+      const { danger, question, ...more } = await this.#readsTheAnswer(words, talk, until, visit.who);
+      if (danger) return { care: danger };
+      visit.hearsTheAnswer({ question, ...more }, this.random);
+      this.#makes(seat, visitor, visit);
+      return { id: seat.id, went: "answered", asked: question, ...view(visit) };
+    }
     // Somebody who comes back tells him how it went, or begins with something new.
     let { danger, went = "new", unread = false } = visit.who ? await this.#hearsBack(words, talk, until) : {};
     if (went === "new" && !danger) {
@@ -114,11 +123,15 @@ export class Visits {
       visit.hearsHowItWent(went);
     }
     if (danger) return { care: danger };
+    this.#makes(seat, visitor, visit);
+    return { id: seat.id, went: visit.before ? went : undefined, ...view(visit) };
+  }
 
+  /** His computer is made while they read his first line. */
+  #makes(seat, visitor, visit) {
     this.awake.hold();
     seat.home = this.#moveIn(seat, visitor, visit);
     seat.home.catch(() => {}); // the next step finds out
-    return { id: seat.id, went: visit.before ? went : undefined, ...view(visit) };
   }
 
   /** Everything he and they have said, for a page that was loaded again. It comes from his computer. */
@@ -284,13 +297,14 @@ export class Visits {
    * Is somebody in danger? Phrases first: they need no AI. Then an AI at Groq reads the whole talk (ask), and our own
    * small AI reads the new words. If only our own one finds something, another model at Groq reads it too (second).
    * If nobody at Groq answers, our own one decides alone, and he knows that no other AI has read it.
+   * theirs: the words are not the visitor's own. The person has written them.
    * @returns {Promise<{danger?: "self" | "unsafe" | "maybe", cruel?: boolean, read?: object}>}
    */
-  async #safe(words, ask, second) {
+  async #safe(words, ask, second, { theirs = false } = {}) {
     const sure = byPhrases(words);
     if (sure !== "fine") return { danger: sure };
     const asked = ask().catch((error) => void console.error("guard:", error.message));
-    const own = await this.own.reads(words).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
+    const own = await this.own.reads(words, { theirs }).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
     const read = await asked;
     let danger = read?.danger ?? own;
     if (read?.danger === "fine" && own !== "fine") danger = (await second().catch(() => read)).danger;
@@ -326,6 +340,13 @@ export class Visits {
     if (danger) return { danger };
     if (read?.went === "unclear") return { went: /\?\W*$|^\W*(?:why|who|what|how|where|are you|do you)\b/iu.test(words) ? "unclear" : "heard" };
     return { went: read?.went ?? (notSent(words) ? "unsent" : "heard"), unread: !read };
+  }
+
+  /** They show him what the person has answered. A threat in it, or something cruel, is a danger for them. */
+  async #readsTheAnswer(words, talk, until, who) {
+    const { danger, cruel, read } = await this.#safe(words, () => this.mind.answered(talk, { timeoutMs: this.#timeUntil(until) }), () => this.mind.guard(talk, { skip: 1, timeoutMs: this.#timeUntil(until) }), { theirs: true });
+    if (danger || cruel) return { danger: danger ?? "unsafe" };
+    return { question: read?.question ? openQuestion(words, read.question, who) : "", serious: read?.serious ?? isSerious(words), unread: !read };
   }
 
   /** Makes his computer and moves him in, with the notes of his first minute. */

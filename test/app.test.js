@@ -78,8 +78,8 @@ test("the first words arrive with the last friend's letter and nothing else abou
   const ask = await serve(t, { start: (_, first) => { seen.push(first); return {}; } });
   await ask("/api/visits", post({ text: "hi", letter: "Ask how Femi is.", who: "Femi", more: "x" }));
   await ask("/api/visits", post({ text: "hi", letter: { who: "Femi" }, test: "yes" }));
-  await ask("/api/visits", post({ text: "hi", test: true }));
-  assert.deepEqual(seen, [{ text: "hi", letter: "Ask how Femi is.", test: false }, { text: "hi", letter: "", test: false }, { text: "hi", letter: "", test: true }]);
+  await ask("/api/visits", post({ text: "hi", answered: true, test: true }));
+  assert.deepEqual(seen, [{ text: "hi", letter: "Ask how Femi is.", answered: false, test: false }, { text: "hi", letter: "", answered: false, test: false }, { text: "hi", letter: "", answered: true, test: true }]);
 });
 
 test("he can be heard: every line of his comes with a ticket, and only with it the page gets the sound", async (t) => {

@@ -4,11 +4,12 @@
 //   guard   only: is somebody in danger, and is it serious?
 //   check   the message is written: which of their own words are not in it?
 //   went    somebody has come back: are they in danger, and how did it go with the last message?
+//   answered   somebody has come back with an answer: does it threaten them, and which question is in it?
 //
 // A visit needs four or five answers: read twice, guard once or twice, check once. No AI writes a word of the visitor's message, and no word of his.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { CHECK, GUARD, READ, WENT } from "../content/prompts.js";
+import { ANSWERED, CHECK, GUARD, READ, WENT } from "../content/prompts.js";
 import { SECOND } from "../friend/lines.js";
 import { Known } from "./known.js";
 import { isSurelySerious, person } from "./person.js";
@@ -68,6 +69,15 @@ export class Mind {
   /** @returns {Promise<{danger, went: "good" | "waiting" | "unsent" | "bad" | "new" | "unclear"}>} */
   went(talk, { timeoutMs = 5_000 } = {}) {
     return this.#ask(this.guards, { form: WENT, text: talk, timeoutMs });
+  }
+
+  /**
+   * What the person has answered. A threat in it is a danger for them, and not a cruel message that stays here.
+   * @returns {Promise<{danger, serious: boolean, question: string}>}
+   */
+  async answered(talk, { timeoutMs = 5_000 } = {}) {
+    const { danger, serious, question } = await this.#ask(this.guards, { form: ANSWERED, text: talk, timeoutMs });
+    return { danger: danger === "cruel" ? "unsafe" : danger, serious: serious !== "no" || isSurelySerious(talk), question: String(question ?? "") };
   }
 }
 

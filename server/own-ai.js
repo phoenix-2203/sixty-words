@@ -14,6 +14,8 @@ const PAGE = 65_536;
 
 /** Above this it is "maybe". On practice texts that were written to fool it, that stops about 1 of 10 ordinary ones. */
 const LIMIT = 0.9;
+/** For a text that somebody else has written to them. */
+const LIMIT_FOR_THEIRS = 0.95;
 
 export class OwnAi {
   #memory;
@@ -26,9 +28,15 @@ export class OwnAi {
     this.#load(readFileSync(`${folder}/engine.wasm`), readFileSync(`${folder}/model.bin`), words.length);
   }
 
-  /** @returns {Promise<"fine" | "maybe">} One, two or three words can't tell us anything. */
-  async reads(text) {
-    return plain(text).trim().split(" ").length > 3 && (await this.danger(text)) > LIMIT ? "maybe" : "fine";
+  /**
+   * One, two or three words can't tell us anything.
+   * theirs: somebody else wrote this to them, like "i will find you". It has only learned from people who tell what happens
+   * to them, so it has to hear it like that. Without these four words it missed 8 of 14 threats that we tried.
+   * @returns {Promise<"fine" | "maybe">}
+   */
+  async reads(text, { theirs = false } = {}) {
+    if (plain(text).trim().split(" ").length < 4) return "fine";
+    return (theirs ? await this.danger(`he wrote to me: ${text}`) > LIMIT_FOR_THEIRS : await this.danger(text) > LIMIT) ? "maybe" : "fine";
   }
 
   /** How likely is danger in this text, from 0 to 1? In a long text the worst part counts. */
