@@ -124,7 +124,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .for { display: flex; align-items: baseline; gap: 0.36em; font-size: 17px; font-weight: 640; }
 .for input { flex: 1; font-weight: 640; text-decoration: underline 1.5px var(--ink-line); text-underline-offset: 0.26em; }
 #message { min-height: 5.44em; margin: 9px 0 10px; }
-.rule { font-size: var(--size-small); line-height: 1.35; color: var(--ink-soft); }
+.rule { font-size: 15.5px; font-weight: 520; line-height: 1.35; }
 
 /* ---- the end ---- */
 

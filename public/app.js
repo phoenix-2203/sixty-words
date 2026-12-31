@@ -57,7 +57,12 @@ function ask(part, words = say.value) {
   say.placeholder = { first: `for example: ${EXAMPLES[0]}`, hello: "how it went", talk: now.easy ? "just as it comes" : "", listen: "take your time" }[part];
   $("#mine .pill").textContent = part === "first" ? "Tell the AI friend" : "Tell him";
   fits(say);
-  if (!watching && !matchMedia("(hover: none)").matches) say.focus({ preventScroll: true });
+  focusOn(say);
+}
+
+/** On a phone this would open the keyboard over his words, so there you tap the box yourself. */
+function focusOn(box) {
+  if (!watching && !matchMedia("(hover: none)").matches) box.focus({ preventScroll: true });
 }
 
 // ---- telling him ----
@@ -136,6 +141,7 @@ function paper(person) {
   $("[data-does=cant]").textContent = `I can't tell ${PRONOUNS[person?.word ?? "they"]}`;
   desk.show("write");
   fits(message);
+  focusOn(message);
 }
 
 /** He isn't here. You write without him, and nothing that you typed is lost. */
@@ -282,6 +288,7 @@ say.addEventListener("keydown", (event) => {
   event.preventDefault();
   $("#mine").requestSubmit();
 });
+who.addEventListener("input", () => { if (who.value !== now.who?.label) $("[data-does=cant]").textContent = "I can't tell them"; });
 who.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); message.focus(); } });
 
 /** The box grows with the text. Near the end the page says how much room is left. */
