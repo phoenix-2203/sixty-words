@@ -16,6 +16,9 @@ const $ = (selector) => document.querySelector(selector);
 const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map($);
 const desk = new Desk();
 
+/** The free copy on GitHub Pages has no server (bin/copy.js). Nobody can come there, and nothing is sent. */
+const IS_COPY = "copy" in document.documentElement.dataset;
+
 const EXAMPLES = ["thanks to my aunt", "a no to my boss", "asking my cousin for my money"];
 
 /** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
@@ -27,6 +30,7 @@ const REASONS = {
   offline: "This page can't reach him. Your words are safe here: write it, and copy it.",
   trouble: "He can't answer right now, and that is not your fault. Your words are safe here: write it, and copy it.",
   safe: "Here are your words again. You write this one without him.",
+  copy: "The AI friend can't come to this copy of the page. You can still write it here, and copy it.",
 };
 
 /** Only needed if the server can't read your message. It is fetched while you talk, so the first page stays small. */
@@ -63,7 +67,7 @@ function ask(part, words = say.value) {
   const example = `for example: ${EXAMPLES[0]}`;
   say.placeholder = { first: example, hello: "how it went", talk: now.more ? example : now.easy ? "just as it comes" : "", listen: "take your time" }[part];
   // Never "Tell him": the person that you are talking about is often a "him" too.
-  $("#mine .pill").textContent = ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer";
+  $("#mine .pill").textContent = IS_COPY ? "Write my message" : ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer";
   if (now.more) $("[data-does=now]").hidden = true; // there is nothing to write yet
   helpAbove();
   fits(say);
@@ -92,8 +96,19 @@ $("#mine").addEventListener("submit", (event) => {
     Object.assign(now, { first: words, slips: [], own: "", more: false });
     desk.clearSlips();
   }
+  if (IS_COPY) return writesAlone(words);
   step(() => (visit ? visit.tell(words) : meet(words)), words);
 });
+
+/** Without a server there is only the paper, and the page looks for danger itself. */
+async function writesAlone(words) {
+  Object.assign(now, { first: words, slips: [words] });
+  const care = await phrases().then(({ byPhrases }) => byPhrases(words, { alone: true }), () => "fine");
+  if (care !== "fine") return help(care);
+  desk.slip(words);
+  alone("copy");
+  remember();
+}
 
 async function meet(words) {
   now.first = words;
@@ -192,6 +207,7 @@ function alone(reason) {
   notice.textContent = REASONS[reason] ?? REASONS.trouble;
   startWriting();
   desk.show("alone");
+  if (IS_COPY) $("[data-does=again]").hidden = true;
   now.unread = true;
   helpAbove();
   notice.hidden = false;
@@ -414,7 +430,7 @@ async function comeBack() {
   message.value = before.message ?? "";
   if (before.part === "last") return showTheEnd(now);
   now.slips.slice(-2).forEach((words) => desk.slip(words));
-  if (!before.id) return before.part === "alone" ? alone("trouble") : begin({ words: before.first });
+  if (!before.id) return before.part === "alone" ? alone(IS_COPY ? "copy" : "trouble") : begin({ words: before.first });
   say.value = before.say ?? "";
   try {
     visit = api.visit(before.id);

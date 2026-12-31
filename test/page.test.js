@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { test } from "node:test";
 
 const file = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url), "utf8");
@@ -60,4 +62,22 @@ test("nothing is loaded from another place, and there are no scripts or styles i
 
 test("colours live in one file", () => {
   assert.doesNotMatch(file("style.css"), /#[0-9a-f]{3,8}\b(?![\w-]*\s*[{,.:> ])/iu);
+});
+
+test("the free copy for GitHub Pages has every file that it asks for, and says that he can't come", async (t) => {
+  const { ADDRESS, makeCopy } = await import("../bin/copy.js");
+  const folder = mkdtempSync(join(tmpdir(), "copy-"));
+  t.after(() => rmSync(folder, { recursive: true, force: true }));
+  makeCopy(folder);
+  const inCopy = (name) => readFileSync(join(folder, name), "utf8");
+  const copy = inCopy("index.html");
+  assert.match(copy, /<html lang="en" data-copy>/u);
+  assert.match(copy, /The AI friend can't come here, and nothing that you type is sent/u);
+  assert.doesNotMatch(copy, /sprites\.app|An AI at Groq reads this\./u);
+  const asked = [...copy.matchAll(/(?:src|href)="([^"#:]+)"/gu)].map(([, name]) => name);
+  for (const css of ["tokens.css", "style.css"]) asked.push(...[...inCopy(css).matchAll(/url\(["']?([^)"']+)["']?\)/gu)].map(([, name]) => name).filter((name) => !name.startsWith("data:")));
+  for (const script of [...scripts, ...readdirSync(join(folder, "shared")).map((name) => `shared/${name}`)]) asked.push(...[...inCopy(script).matchAll(/(?:from |import\()"(\.[^"]+)"/gu)].map(([, name]) => join(script, "..", name)));
+  assert.ok(asked.length > 30);
+  for (const name of asked) assert.ok(existsSync(join(folder, name)), name); // nothing begins with "/": the copy lives in a folder
+  assert.ok(copy.includes(`${ADDRESS}cover.jpg`));
 });
