@@ -11,9 +11,9 @@ import { createApp } from "../server/app.js";
 import { Awake } from "../server/awake.js";
 import { Care } from "../server/care.js";
 import * as config from "../server/config.js";
+import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
-import { Notes } from "../server/notes.js";
 import { Visits } from "../server/visits.js";
 import { LocalSprites } from "./local-sprites.js";
 import { PretendAi } from "./pretend-ai.js";
@@ -26,7 +26,7 @@ const models = ["pretend"];
 
 const visits = new Visits({
   sprites,
-  notes: new Notes({ sprites }),
+  friends: new Friends({ sprites }),
   care: new Care({ gemini, models }),
   mind: new Mind({ gemini, models }),
   limits: new Limits({ file: join(mkdtempSync(join(tmpdir(), "sixty-")), "today.json"), perDay: 1000, perBrowser: 1000, perAddress: 1000 }),

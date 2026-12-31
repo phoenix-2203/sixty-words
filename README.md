@@ -20,7 +20,7 @@ He has sixty words. Every word he says to you is one less in the letter that he 
 ## He never writes your message
 
 - The server has no call that sends a text for your message box. The page fills that box with one thing only: your own words from a moment ago. A [test](test/page.test.js) reads the code and fails if that changes.
-- "He wrote none of this" stands on the last page only if it is true. If five of his words in a row are in your message, the line is not there ([visit.js](server/visit.js)).
+- "He wrote none of this" stands on the last page only if it is true. If four of his words in a row are in your message, the line is not there ([his-words.js](shared/his-words.js)).
 - His jokes are about himself and his few words, never about you. If it is about death, danger or illness, he makes none.
 - If you may be in danger, he stops and shows you where to find real people. Fixed phrases work without any AI, and a small model reads the rest ([care.js](server/care.js)).
 
@@ -28,7 +28,7 @@ He has sixty words. Every word he says to you is one less in the letter that he 
 
 Every friend gets a computer of his own, a [Fly Sprite](https://sprites.dev), and it does one job: **it is the only place where your visit is kept.**
 
-- What you tell him, what he says and the questions that he has ready are files on that computer. For each step our server reads them, changes them and forgets them ([notes.js](server/notes.js)). A [test](test/visits.test.js) deletes the file in the middle of a visit, and then nobody knows what you said.
+- He is a small program ([friend/](friend/main.js)) that is copied onto that computer for your visit. There he writes down what you say, counts his words, decides what he answers and writes his letter. Our server only brings him your words and remembers which computer is his ([friends.js](server/friends.js)). A [test](test/visits.test.js) deletes his notes in the middle of a visit, and then our server doesn't know what you said.
 - In a normal chat, your words usually lie in one big store with everybody else's. "Delete" is a promise that you can't check. Here there is one small computer with only your words on it. When you copy your message, the whole computer is deleted. We ask Fly.io for it until the answer is 404, not found, and the last page says how long that took.
 - So he can't remember you. The next friend gets a new computer and the letter, which stays in your browser until you delete it.
 

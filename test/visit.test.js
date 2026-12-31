@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as LINES from "../content/lines.js";
-import { LETTERS } from "../content/letters.js";
+import * as LINES from "../friend/lines.js";
+import { LETTERS } from "../friend/letters.js";
 import { person } from "../server/person.js";
-import { KEPT, LONGEST_TEXT, Visit, clean } from "../server/visit.js";
+import { KEPT, LONGEST_TEXT, Visit, clean } from "../friend/visit.js";
 import { countWords } from "../shared/words.js";
 
 const first = () => 0; // always takes the first line of a list
@@ -277,7 +277,7 @@ test("a visit survives being written down and read again", () => {
   const visit = talking();
   visit.answer();
   const again = Visit.from(JSON.parse(JSON.stringify(visit)));
-  assert.deepEqual([again.left, again.phase, again.first, again.talk], [visit.left, visit.phase, visit.first, visit.talk]);
+  assert.deepEqual([again.left, again.phase, again.talk], [visit.left, visit.phase, visit.talk]);
   again.hears("ok");
   again.answer({}, first);
   assert.equal(again.phase, "write");

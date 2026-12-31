@@ -2,15 +2,15 @@
 // No network and no clock in here.
 //
 // A visit can be written down as JSON and read again, because the only place where it is kept is a file
-// on the friend's own computer (notes.js). Deleting that computer deletes the visit.
+// on the friend's own computer (main.js). Deleting that computer deletes the visit.
 //
 //   talk    he asks one or two short questions
 //   write   they write to the real person. He only refuses to do it for them
 //   listen  they can't tell the person, so they tell him
 //   done    he has written his letter
 
-import * as LINES from "../content/lines.js";
-import { LETTERS } from "../content/letters.js";
+import * as LINES from "./lines.js";
+import { LETTERS } from "./letters.js";
 import { areMany, hello } from "../shared/hello.js";
 import { hasHisWords } from "../shared/his-words.js";
 import { SHEET, countWords } from "../shared/words.js";
@@ -103,9 +103,9 @@ export class Visit {
     return !this.serious && !this.unsure;
   }
 
-  /** The first rough words. The last page shows them beside the finished message. */
-  get first() {
-    return this.lines.find(({ you }) => you)?.you ?? "";
+  /** They corrected the name on the paper. */
+  rename(who) {
+    this.who = who ?? this.who;
   }
 
   /** The talk as the small models read it. */

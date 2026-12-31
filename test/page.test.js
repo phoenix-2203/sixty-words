@@ -30,9 +30,9 @@ test("a link to real people is on every step where somebody writes", () => {
 
 test("the example is true: his words are counted, and the message is not his", async () => {
   const { countWords } = await import("../shared/words.js");
-  const { Visit } = await import("../server/visit.js");
+  const { Visit } = await import("../friend/visit.js");
   const line = (name) => example.match(new RegExp(`${name}: "([^"]+)"`, "u"))[1];
-  const { EASY, REFUSALS, TURNS } = await import("../content/lines.js");
+  const { EASY, REFUSALS, TURNS } = await import("../friend/lines.js");
   const femi = Object.assign(new Visit(), { who: { label: "Femi", word: "he" } });
   assert.equal(line("question"), EASY);
   assert.ok(TURNS.light.map((text) => femi.fill(text)).includes(line("turn")));

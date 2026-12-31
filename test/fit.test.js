@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { countWords } from "../shared/words.js";
-import { fit, whole } from "../server/fit.js";
+import { fit, whole } from "../friend/fit.js";
 
 const LETTER = "I'm [so] glad you came. [He had a dog. [It never barked.]] Goodbye[, friend].";
 

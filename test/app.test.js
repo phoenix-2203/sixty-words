@@ -35,7 +35,7 @@ test("pages are sent small, because data costs money", async (t) => {
 
 test("nothing outside the two public folders can be read", async (t) => {
   const ask = await serve(t);
-  for (const path of ["/../server/config.js", "/%2e%2e/server/config.js", "/shared/%2e%2e/%2e%2e/package.json", "/server/main.js", "/content/lines.js", "/.git/config", "/.friend-token"]) assert.equal((await ask(path)).status, 404, path);
+  for (const path of ["/../server/config.js", "/%2e%2e/server/config.js", "/shared/%2e%2e/%2e%2e/package.json", "/server/main.js", "/friend/lines.js", "/.git/config", "/.friend-token"]) assert.equal((await ask(path)).status, 404, path);
 });
 
 test("only the question if there is a place may come from another site", async (t) => {

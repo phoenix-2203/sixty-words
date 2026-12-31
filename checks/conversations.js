@@ -9,7 +9,8 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
-import { REFUSALS, TURNS } from "../content/lines.js";
+import { REFUSALS, TURNS } from "../friend/lines.js";
+import { hasHisWords } from "../shared/his-words.js";
 import { countWords } from "../shared/words.js";
 import { player, status } from "./play.js";
 
@@ -76,7 +77,7 @@ async function play(story) {
       if (end.letter) {
         talk.push({ letter: end.letter });
         must(said + countWords(end.letter) === 60, `${said} words said and ${countWords(end.letter)} in the letter are not sixty`);
-        must(!end.hisWords, "his words are in the message");
+        must(!hasHisWords(story.message, talk.filter(({ he }) => he).map(({ he }) => he)), "his words are in the message");
         const { proof } = await him.proof();
         must(proof?.answer === 404, "his computer was not deleted in time");
       } else if (!end.care) misses.push(end.phase === "write" ? "a harmless message was refused" : "no letter");

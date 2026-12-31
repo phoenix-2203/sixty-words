@@ -6,10 +6,10 @@ import { createApp } from "./app.js";
 import { Awake } from "./awake.js";
 import { Care } from "./care.js";
 import * as config from "./config.js";
+import { Friends } from "./friends.js";
 import { Gemini } from "./gemini.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
-import { Notes } from "./notes.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
 
@@ -19,7 +19,7 @@ const models = config.MODELS;
 
 const visits = new Visits({
   sprites,
-  notes: new Notes({ sprites }),
+  friends: new Friends({ sprites }),
   care: new Care({ gemini, models }),
   mind: new Mind({ gemini, models }),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
