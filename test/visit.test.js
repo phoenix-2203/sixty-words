@@ -135,6 +135,19 @@ test("when it is serious he makes no jokes, and it never becomes light again", (
   }
 });
 
+test("if no AI has read it, he makes no jokes, and he may joke once one has", () => {
+  const joking = [...LINES.REFUSALS.light.slice(1), ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
+  const visit = talking({ unsure: true });
+  visit.answer();
+  visit.hears("thank you");
+  visit.learn({ who: person("aunt"), unsure: true });
+  visit.answer({}, first);
+  for (let i = 0; i < 4; i++) visit.refuse(first);
+  assert.ok(visit.used.every((line) => !joking.includes(line)), visit.used.join(" | "));
+  visit.learn({ serious: false });
+  assert.equal(visit.mayJoke, true);
+});
+
 test("danger or illness that only shows in an answer ends the jokes too", () => {
   const visit = talking();
   visit.answer();

@@ -32,7 +32,8 @@ export class Visit {
   who = null; // the person it is for: { label: "your brother", word: "he" }. Null as long as nobody knows
   gone = null; // somebody who has died: { label, word }
   kind = "say"; // say, news, nothing, alone, other
-  serious = false; // death, danger, illness, or nobody is sure. Then he makes no jokes. It never goes back to false
+  serious = false; // death, danger or illness. Then he makes no jokes. It never goes back to false
+  unsure = false; // no AI has read it. Then he makes no jokes either
   phase = "talk";
   questions = 0;
   refused = 0;
@@ -82,7 +83,7 @@ export class Visit {
   }
 
   /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
-  learn({ who = null, gone = null, cannot = [], kind, serious }) {
+  learn({ who = null, gone = null, cannot = [], kind, serious, unsure = false }) {
     const last = (this.lines.findLast(({ you }) => you)?.you ?? "").toLowerCase();
     const mustNot = ({ label }) => cannot.some((name) => sameName(name, label));
     this.gone = gone ?? this.gone;
@@ -91,6 +92,11 @@ export class Visit {
     if (who && !mustNot(who) && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
     if (this.questions === 0 && kind) this.kind = kind;
     this.serious ||= Boolean(serious);
+    this.unsure = unsure;
+  }
+
+  get mayJoke() {
+    return !this.serious && !this.unsure;
   }
 
   /** The first rough words. The last page shows them beside the finished message. */
@@ -157,7 +163,7 @@ export class Visit {
   turn(random = Math.random) {
     if (!this.who && this.gone) return this.listen();
     this.phase = "write";
-    const list = !this.who ? TURNS.nobody : this.serious ? TURNS.serious : TURNS.light;
+    const list = !this.who ? TURNS.nobody : this.mayJoke ? TURNS.light : TURNS.serious;
     return this.say(list[0]) || this.say(this.#oneOf(list, random));
   }
 
@@ -169,9 +175,10 @@ export class Visit {
   /** They ask him to write it. He says no. If he has to save his words, he only shakes his head. */
   refuse(random = Math.random) {
     this.refused++;
-    const { light, again, serious, short, shortAndSerious } = REFUSALS;
-    const saving = this.serious ? shortAndSerious : short;
-    const list = this.refused > 2 ? saving : this.serious ? serious : this.refused === 1 && this.who ? light : again;
+    const { light, again, unsure, serious, short, shortAndSerious } = REFUSALS;
+    const saving = this.mayJoke ? short : shortAndSerious;
+    const first = this.refused === 1 && this.who;
+    const list = this.refused > 2 ? saving : this.mayJoke ? (first ? light : again) : first && !this.serious ? unsure : serious;
     return this.say(this.#oneOf(list, random)) || this.say(this.#oneOf(saving, random));
   }
 
@@ -193,7 +200,7 @@ export class Visit {
 
   /** All the words he has left: for the next friend, or for the visitor if they couldn't tell the person. */
   letter(random = Math.random) {
-    const list = this.phase === "listen" ? LETTERS.forYou : !this.who ? LETTERS.nobody : this.serious ? LETTERS.serious : LETTERS.light;
+    const list = this.phase === "listen" ? LETTERS.forYou : !this.who ? LETTERS.nobody : this.mayJoke ? LETTERS.light : LETTERS.serious;
     const from = Math.floor(random() * list.length);
     for (let i = 0; i < list.length; i++) {
       const letter = fit(this.fill(list[(from + i) % list.length], { toTheNext: this.phase !== "listen" }), this.left);

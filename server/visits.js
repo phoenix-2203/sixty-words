@@ -203,7 +203,7 @@ export class Visits {
     ]);
     if (found === "self" || found === "unsafe") return { danger: found };
     // Without an AI nobody can be sure what a text is about, so he makes no jokes.
-    visit.learn(about ?? { who: asked && !visit.who ? nameIn(words) : personIn(words), serious: true });
+    visit.learn(about ?? { who: asked && !visit.who ? nameIn(words) : personIn(words), serious: isSerious(words), unsure: true });
     return { wantsHimTo: about?.asksHim || asksHim(words) };
   }
 

@@ -163,6 +163,7 @@ test("the AI is down: he says so, makes no jokes, and everything else still work
   assert.deepEqual(lines, ["What would you say if it was easy?"]);
   const stuck = await visits.tell(id, "thank you");
   assert.deepEqual([stuck.lines, stuck.phase], [["I can't think right now. Write it anyway."], "write"]);
+  assert.deepEqual((await visits.refuse(id)).lines, ["I have 32 words left. Your aunt would know they were mine."]);
   assert.deepEqual((await visits.refuse(id)).lines, ["I'd only get it wrong. Take your time."]);
   assert.equal((await visits.finish(id, { message: "Thank you, Aunty." })).phase, "done");
 });

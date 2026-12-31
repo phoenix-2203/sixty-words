@@ -45,6 +45,8 @@ export const REFUSALS = {
     "No. I only have {n} words, and they all sound like me.",
     "I'm the wrong person. I'm not even a person.",
   ],
+  /** No AI has read it, so nobody can be sure if it is serious: true, warm, and no joke. */
+  unsure: ["I have {n} words left. {Who} would know they were mine."],
   serious: ["I'd only get it wrong. Take your time.", "I shouldn't be the one to write this.", "I can't know this the way you do."],
   /** From the third time on he saves his words. */
   short: ["Still not me.", "Still you."],
