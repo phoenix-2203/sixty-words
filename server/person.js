@@ -12,6 +12,9 @@ const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
 const SOMEBODY_THERE = new RegExp(`^(?:(?:new|old|nice|young|bus|taxi|school)[ -])?(?:${SOMEBODY})(?: |$)`, "iu");
 const NOBODY = /^(?:nobody .*|no.?one .*|he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
 
+/** "sorry i disappeared" is what they would say, and not a name, even if an AI thinks so. */
+const NOT_A_NAME = /(?:^|\s)(?:i|i'm|im|i've|ive|you|sorry|thanks?|please|pls|because|am|was|were|did|didn'?t|don'?t|can'?t|won'?t)(?:\s|$)/iu;
+
 /** How people type these words when they are in a hurry, or in Lagos. */
 const TYPED = { ant: "aunt", anty: "aunty", aunti: "auntie", bos: "boss", broda: "brother", brotha: "brother", brothr: "brother", cosin: "cousin", cusin: "cousin", cuzin: "cousin", freind: "friend", frend: "friend", frnd: "friend", granma: "grandma", nieghbor: "neighbour", nieghbour: "neighbour", sista: "sister", sistr: "sister", collegue: "colleague" };
 const MISTAKES = new RegExp(`\\b(my (?:\\p{L}+ )??)(${Object.keys(TYPED).join("|")})\\b`, "giu");
@@ -28,7 +31,7 @@ export function person(name, word, text = name) {
     .replace(/^(?:(?:to|tell|for|maybe|probably|i think|i guess|just|only|um+|its|it's|it is|thats|that's)\s+)+/iu, "")
     .replace(/[.,!?;:]+$/u, "")
     .replace(/^(?:my|your|our|the|a|an)\s+/iu, "");
-  if (!/^\p{L}[\p{L}\p{M}'.\- ]{0,39}$/u.test(who) || who.split(" ").length > 5 || NOBODY.test(who)) return null;
+  if (!/^\p{L}[\p{L}\p{M}'.\- ]{0,39}$/u.test(who) || who.split(" ").length > 5 || NOBODY.test(who) || NOT_A_NAME.test(who)) return null;
   if (/^\p{Ll}/u.test(who) && Object.hasOwn(TYPED, who.split(" ").at(-1))) return person(who.replace(/\S+$/u, (last) => TYPED[last]), word, text);
   const sure = endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b/iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$/iu.test(who) ? "he" : null;
   const said = sure ?? (["she", "he"].includes(word) ? word : "they");
