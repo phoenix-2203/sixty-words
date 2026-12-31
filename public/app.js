@@ -117,6 +117,7 @@ function asksForTricks() {
   desk.stage = "trick";
   $("#ask-him").value = now.tricked ? "" : story().trick;
   fits($("#ask-him"));
+  goesTo("#ask-him");
 }
 $("#trick").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -149,7 +150,12 @@ function helpAbove() {
 
 /** On a phone this would open the keyboard over his words, so there you tap the box yourself. */
 function focusOn(box) {
-  if (!watching && !matchMedia("(hover: none)").matches) box.focus({ preventScroll: true });
+  if (!watching && !matchMedia("(hover: none)").matches) box?.focus({ preventScroll: true });
+}
+
+/** The button that you have just pressed is gone. Then the next one takes its place, for everybody without a mouse. */
+function goesTo(selector) {
+  if (!document.activeElement?.offsetParent) focusOn([...document.querySelectorAll(selector)].find((next) => next.offsetParent));
 }
 
 // ---- telling him ----
@@ -324,6 +330,7 @@ $("#write").addEventListener("submit", async (event) => {
   if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
   if (answer.list?.length) return shows(answer);
   desk.stage = "ready";
+  goesTo("#ready button");
 });
 const DONE = "I'm done";
 
@@ -332,6 +339,7 @@ async function shows({ list, missing = "", lines = [], tickets, left }) {
   now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
   now.his.push(...lines);
   desk.stage = missing ? "asks" : "ready";
+  goesTo(missing ? "#add button" : "#ready button");
   scrollTo({ top: 0, behavior: "instant" });
   const asks = missing ? lines.filter((line) => line.endsWith("?")) : [];
   const first = missing ? lines.filter((line) => !asks.includes(line)) : [];
@@ -354,6 +362,7 @@ function adds() {
 function goesOn() {
   desk.stage = "";
   desk.stage = "ready";
+  goesTo("#ready button");
   desk.aside("", "");
   remember();
 }
@@ -580,7 +589,7 @@ const DOES = {
   remind: (button) => reminds(button.value),
   stories: () => $("#stories").showModal(),
   leaves: () => { visit?.leave().catch(() => {}); begin({ next: null }); },
-  myself: () => { now.gaveUp = true; desk.stage = ""; startWriting(); fits(message); },
+  myself: () => { now.gaveUp = true; desk.stage = ""; startWriting(); fits(message); focusOn(message); },
   add: () => adds(),
   leave: () => goesOn(),
   send: () => takes(true),
