@@ -16,7 +16,7 @@ Everything here was run on 31 December 2026, the day this app was built. Times a
 
 ## From Google's AI to Groq
 
-At 12:57 we changed the AI, because Google's free plan may use what people type for training. Before that we played 16 of the same stories with Groq, with the same check and the same pass marks. We chose 21 before the first run (every story that had gone wrong with Google, the danger stories, and some of each other kind), and Groq's free limit of one day was enough for 16. They ran in a copy of the app on the server, with pretended computers.
+At 12:57 we changed the AI, because Google's free plan may use what people type for training. Before that we played 16 of the same stories with Groq, with the same check and the same pass marks. We chose 21 before the first run (every story that had gone wrong with Google, the danger stories, and some of each other kind), and Groq's free limit of one day was enough for 16. They ran in a copy of the app on the server, with pretended computers. [Every line of them](docs/16-with-groq.md).
 
 | | Google, 08:30 to 09:50 | Groq, 12:38 to 12:48 |
 | - | - | - |
@@ -59,7 +59,7 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 24.2 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 101 KB in 20 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 126 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 127 tests pass |
 | 1,300 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first two and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.

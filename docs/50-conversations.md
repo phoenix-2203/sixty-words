@@ -2,7 +2,7 @@
 
 All stories are invented, and a program typed them. Real server, real computers, real AI. What had to happen in each story was written down before the first run ([conversations.json](../checks/conversations.json)). The check itself is [conversations.js](../checks/conversations.js).
 
-Played on 31 December 2026 (Lagos time): 41 to 50 at 09:28 with version 855393c, 26 to 40 at 09:33 and 1 to 13 at 09:42 with version 446dccc. The program found one miss, number 7. We found the others when we read every line. 7, 42 and 43 were played again at 09:50 with version 63fc38e. **14 to 25 are still missing.** The free limits of one day were too small for all fifty.
+**This is the version of the morning of 31 December 2026.** An AI from Google read along then, and wrote his second question. Since 12:57 it is an AI at Groq, and it only picks from fifteen questions that were written by hand ([why](../TESTS.md#from-googles-ai-to-groq), [16 of these stories with Groq](16-with-groq.md)). Played on 31 December 2026 (Lagos time): 41 to 50 at 09:28 with version 855393c, 26 to 40 at 09:33 and 1 to 13 at 09:42 with version 446dccc. The program found one miss, number 7. We found the others when we read every line. 7, 42 and 43 were played again at 09:50 with version 63fc38e. **14 to 25 are still missing.** The free limits of one day were too small for all fifty.
 
 **32 of 38 without a miss.** Middle time of one step: 0.8 s. The longest: 6.1 s.
 
@@ -30,9 +30,9 @@ A program can't see if a question is strange. So we read every line ourselves.
 
 ## All conversations
 
-His fixed questions are "What would you say if it was easy?" and, if he doesn't know it, who it is for. The one in this table was found by the AI for this story. Sometimes there is none, because he turned them round before that.
+His fixed questions are "What would you say if it was easy?" and, if he doesn't know it, who it is for. The one in this table came after that. Sometimes there is none, because he turned them round before.
 
-| # | Kind | First words | The question that the AI found | Slowest step |
+| # | Kind | First words | His next question | Slowest step |
 | - | - | - | - | - |
 | [1](#1) | bad typing | i nevr thankd my ant for lettin me stay wiv her wen i lost my job | Did she say anything special? | 2.0 s |
 | [2](#2) | bad typing | hvnt paid bak my cusin the 15k n its ben 8 mnths | Have you talked to them lately? | 1.1 s |
