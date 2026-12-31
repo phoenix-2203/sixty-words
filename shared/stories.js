@@ -10,6 +10,7 @@ export const STORIES = {
     first: "i owe femi 40k and i keep avoiding him",
     answers: ["sorry i disappeared", "i was ashamed"],
     message: "sorry i disappeared. i still owe you the 40k. can i pay you 10k a month?",
+    later: { answer: "i thought you were angry with me. no stress about the money. when are you coming?", message: "on sunday. and i bring the first 10k" }, // "Three days later: Femi answered"
   },
   thanks: {
     name: "Thanks I never said",
@@ -27,4 +28,4 @@ export const STORIES = {
 };
 
 /** Is this visit one of the examples? They never count for "I sent it", and not for the four visits a day. */
-export const isExample = (first) => Object.values(STORIES).some((story) => story.first === first);
+export const isExample = (first) => Object.values(STORIES).some((story) => [story.first, story.later?.answer].includes(first));

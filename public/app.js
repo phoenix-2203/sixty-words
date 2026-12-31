@@ -52,14 +52,14 @@ let now = {};
 let STORIES = {}; // the ready stories. They are fetched when somebody wants one
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false, comes: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false, comes: null, answered: false, asked: "" });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
 
-function begin({ next = keep.letter.read(), words = "", story = "" } = {}) {
+function begin({ next = keep.letter.read(), words = "", story = "", answered = false } = {}) {
   now = blank();
-  now.story = story;
+  Object.assign(now, { story, answered });
   marksStory();
   visit = null;
   keep.unfinished.write(null);
@@ -87,7 +87,7 @@ function marksStory() {
   $("#story span").textContent = story()?.name ?? "";
 }
 
-const exampleText = () => (story().trick && !now.gaveUp ? "" : story().message);
+const exampleText = () => (now.answered ? story().later.message : story().trick && !now.gaveUp ? "" : story().message);
 
 async function chooses(id) {
   if (IS_COPY) return watch(id, "He can't come to this copy of the page. ");
@@ -132,9 +132,11 @@ function ask(part, words = say.value) {
   desk.show(part);
   say.value = words;
   const example = `for example: ${EXAMPLES[0]}`;
-  say.placeholder = { first: example, hello: "how it went", talk: now.more ? example : now.easy ? "just as it comes" : "", listen: "take your time" }[part];
+  say.placeholder = { first: example, hello: now.answered ? "paste it here, or tell it in your words" : "how it went", talk: now.more ? example : now.easy ? "just as it comes" : "", listen: "take your time" }[part];
   // Never "Tell him": the person that you are talking about is often a "him" too.
-  $("#mine .pill").textContent = IS_COPY ? "Write my message" : ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer";
+  $("#mine .pill").textContent = IS_COPY ? "Write my message" : ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : part === "hello" && now.answered ? "Show the AI friend" : "Answer";
+  $("#answered").textContent = `${{ he: "He", she: "She" }[now.next?.word] ?? "They"} answered`;
+  if (now.answered) $("#answered").hidden = true;
   if (now.more) $("[data-does=now]").hidden = true; // there is nothing to write yet
   helpAbove();
   fits(say);
@@ -185,7 +187,7 @@ async function writesAlone(words) {
 async function meet(words) {
   now.first = words;
   phrases().catch(() => {});
-  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before, test: OURS });
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before, answered: now.answered, test: OURS });
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
@@ -223,10 +225,15 @@ async function step(action, words) {
   }
 }
 
-function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread }) {
-  Object.assign(now, { who: person, easy, more, unread, refused: now.refused || Boolean(refused) });
-  if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
+function hear({ lines, tickets, left, phase, who: person, easy, more, went, asked = now.asked, refused, unread }) {
+  Object.assign(now, { who: person, easy, more, unread, asked, refused: now.refused || Boolean(refused) });
+  if (["good", "bad", "heard", "unclear", "answered"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
+  if (asked && desk.part !== "write") {
+    said(lines, tickets);
+    startWriting();
+    return void showsTheQuestion(lines, left);
+  }
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
   said(lines, tickets);
@@ -238,6 +245,14 @@ function hear({ lines, tickets, left, phase, who: person, easy, more, went, refu
   }
   ask(phase);
   fillsIn();
+}
+
+/** "Femi asked:" and that question, word for word. It stays above your paper while you write back. */
+async function showsTheQuestion([first, ...rest], left) {
+  desk.stage = "asked";
+  desk.speak([first], left + countWords(rest.join(" ")));
+  await desk.ticks([{ words: now.asked, there: true }]);
+  desk.speak(rest, left, $("#asks"));
 }
 
 /** What he has just said. It can also be heard, if the server has a voice for him. */
@@ -295,7 +310,7 @@ function paper(person) {
 
 /** He isn't here. You write without him, and nothing that you typed is lost. */
 function alone(reason) {
-  if (story() && !IS_COPY) return void watch(now.story, "He can't come right now. ");
+  if (story() && !IS_COPY) return void watch(now.answered ? "later" : now.story, "He can't come right now. ");
   visit = null;
   his.hush();
   said();
@@ -329,8 +344,7 @@ $("#write").addEventListener("submit", async (event) => {
   if (answer.care) return help(answer.care);
   if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
   if (answer.list?.length) return shows(answer);
-  desk.stage = "ready";
-  goesTo("#ready button");
+  goesOn();
 });
 const DONE = "I'm done";
 
@@ -425,11 +439,11 @@ async function looks() {
 }
 
 /** What you told him and what you wrote, side by side. */
-function showTheEnd({ first, slips, message: words, name, met, his = [], letter, gone }, status = "") {
+function showTheEnd({ first, slips, message: words, name, met, his = [], letter, gone, answered = false }, status = "") {
   const typed = slips?.length ? slips : [first];
   $("#rough").replaceChildren(...typed.map((text) => paragraph([{ text }])));
   $("#done").textContent = words;
-  import("./shared/both.js").then(({ inBoth }) => { // your own words that are in your message: underlined on both papers
+  if (!answered) import("./shared/both.js").then(({ inBoth }) => { // your own words that are in your message: underlined on both papers
     const both = inBoth(typed, words);
     if (now.message && now.message !== words) return;
     $("#rough").replaceChildren(...both.typed.map(paragraph));
@@ -437,7 +451,8 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   }, () => {});
   const wrote = met ? hisWordsIn(words, his) : 0;
   $("#stamp").textContent = met ? `${counted(words)}.\nHe wrote ${wrote}.` : "";
-  $(".rough h3").textContent = met ? "What you told him" : "What you typed first";
+  $(".rough h3").textContent = answered ? `What ${name || "they"} answered` : met ? "What you told him" : "What you typed first";
+  $("#later").hidden = !letter || answered || !story()?.later;
   $("#to").textContent = name || "them";
   $("#none").hidden = !met || wrote > 0; // only if it is true
   $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
@@ -585,6 +600,8 @@ const DOES = {
   mine: () => (camefrom === "last" ? showTheEnd(now) : now.first ? alone("safe") : begin({ words: say.value })),
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
+  answered: () => { now.answered = true; ask("hello"); },
+  later: () => begin({ words: story().later.answer, story: now.story, answered: true }),
   new: () => begin(),
   remind: (button) => reminds(button.value),
   stories: () => $("#stories").showModal(),
@@ -628,7 +645,7 @@ $("#letter").addEventListener("close", () => {
 // ---- typing ----
 
 for (const box of [say, message, $("#ask-him")]) box.addEventListener("input", () => { fits(box); remember(); });
-message.addEventListener("input", () => { if (desk.stage) desk.stage = ""; }); // a new text, so he hasn't read it yet
+message.addEventListener("input", () => { if (desk.stage !== "asked") desk.stage = ""; }); // a new text, so he hasn't read it yet
 say.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
