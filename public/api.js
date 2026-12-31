@@ -1,10 +1,5 @@
-// Talks to the server. A refusal comes back as an error with a reason the page has a sentence for.
-
-// A plain copy of these pages can live on GitHub, so that the replay is still there when the server is not.
-// The copy has no server of its own. It asks the real one if a desk is free, and Start opens the real one.
-export const LIVE = "https://sixty-front-catao.sprites.app";
-export const isCopy = location.hostname.endsWith(".github.io");
-const server = isCopy ? LIVE : "";
+// Talks to the server. If something can't happen now, the error has a reason that the page has a sentence for.
+// The server never sends a single word for your message: there is no such call.
 
 export class Refused extends Error {
   constructor(reason) {
@@ -13,10 +8,10 @@ export class Refused extends Error {
   }
 }
 
-async function call(method, path, body, seconds = 30) {
+async function call(method, path, body, seconds = 12) {
   let response;
   try {
-    response = await fetch(`${server}/api${path}`, {
+    response = await fetch(`/api${path}`, {
       method,
       headers: body ? { "Content-Type": "application/json" } : {},
       body: body && JSON.stringify(body),
@@ -25,24 +20,24 @@ async function call(method, path, body, seconds = 30) {
   } catch {
     throw new Refused("offline");
   }
-  const answer = await response.json().catch(() => ({ reason: "offline" }));
+  const answer = await response.json().catch(() => null);
+  if (!answer) throw new Refused("offline");
   if (!response.ok) throw new Refused(answer.reason ?? "trouble");
   return answer;
 }
 
-export const status = () => call("GET", "/status", undefined, 8);
-export const start = (browser) => call("POST", "/plays", { browser }, 60);
+/** The first words. A friend answers, and his computer starts. */
+export const start = (first) => call("POST", "/visits", first);
 
-export const play = (id) => ({
+/** Everything that can happen in one visit. */
+export const visit = (id) => ({
   id,
-  look: () => call("GET", `/plays/${id}`),
-  stay: () => call("POST", `/plays/${id}/stay`, {}),
-  run: (line) => call("POST", `/plays/${id}/run`, { line }, 60),
-  ask: () => call("POST", `/plays/${id}/ask`, {}),
-  reply: (answer) => call("POST", `/plays/${id}/reply`, { answer }),
-  letter: () => call("GET", `/plays/${id}/letter`, undefined, 45),
-  goodbye: () => call("POST", `/plays/${id}/goodbye`, {}, 60),
-  envelope: () => call("GET", `/plays/${id}/envelope`),
-  leave: (text) => call("POST", `/plays/${id}/envelope`, { text }),
-  away: () => navigator.sendBeacon(`/api/plays/${id}/away`),
+  look: () => call("GET", `/visits/${id}`),
+  tell: (text) => call("POST", `/visits/${id}/tell`, { text }, 15),
+  write: () => call("POST", `/visits/${id}/write`, {}),
+  refuse: (who) => call("POST", `/visits/${id}/refuse`, { who }),
+  cant: (who) => call("POST", `/visits/${id}/cant`, { who }),
+  finish: (message, who) => call("POST", `/visits/${id}/finish`, { message, who }, 8),
+  proof: () => call("GET", `/visits/${id}/proof`, undefined, 30),
+  away: () => navigator.sendBeacon(`/api/visits/${id}/away`),
 });

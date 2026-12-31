@@ -1,421 +1,292 @@
-// The visitor's way through the game: the first page, the desk, the letter, the goodbye, the envelope.
+// One visit in the browser: from the first words to the copied message.
+//
+// Only one thing may ever be put into the message box by this page: your own words from a moment ago.
+// He never writes there. See startWriting(), the only place where the box gets a text.
 
-import { countWords, SHEET, splitWords } from "../shared/words.js";
 import * as api from "./api.js";
-import { COMMANDS } from "./computer.js";
-import { Light } from "./light.js";
-import { calm, move, wait } from "./motion.js";
-import { Replay } from "./replay.js";
-import { Scene } from "./scene.js";
+import { copy } from "./copy.js";
+import { Desk } from "./desk.js";
+import * as keep from "./keep.js";
+import { hello } from "./shared/hello.js";
+import { countWords } from "./shared/words.js";
+import { mayUseAi } from "./where.js";
 
-const $ = (id) => document.getElementById(id);
-const touch = matchMedia("(hover: none)").matches;
+const $ = (selector) => document.querySelector(selector);
+const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map($);
+const desk = new Desk();
 
-const READING_MS = 3_200; // long enough to read the line before the desk
-const QUIET_MS = 3_500; // after "He's gone." there is nothing else for a moment
-const WARNING_MS = 9 * 60_000; // the server frees the desk after ten quiet minutes
-const STUCK_MS = 25_000;
+const EXAMPLES = ["thanks to my aunt", "a no to my boss", "asking my cousin for my money"];
+const PRONOUNS = { he: "him", she: "her", they: "them" };
 
-const MIDNIGHT = "The desk opens again at midnight UTC.";
-const CLOSED = "The desk is closed now, so nobody can sit down. The replay shows one whole play.";
-const SENTENCES = {
-  busy: "Both desks are taken right now. Watch the replay for a moment. You can start as soon as one is free.",
-  day: `All of today's plays are used up. ${MIDNIGHT} The replay shows one whole play.`,
-  visitor: `That was your last play for today. ${MIDNIGHT}`,
-  closed: CLOSED,
-  offline: CLOSED,
-  trouble: "His computer did not start. Please try again in a minute.",
-  cleared: "Your desk was given to the next person, and his computer is deleted.",
-  "one-moment": "One moment, please.",
-  "no-answer": "His computer did not answer. Please try that again.",
-  "still-here": "His computer is not deleted yet. Please press Goodbye once more.",
+/** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
+const REASONS = {
+  busy: "Two people are talking to him right now, and there are only two places. Your words are safe here: write it now, or try him again in a few minutes.",
+  day: "All the friends for today are gone. New ones come tomorrow. Your words are safe here: you can still write it and copy it.",
+  visitor: "You have met four friends today. The next one comes tomorrow. Your words are safe here: you can still write it and copy it.",
+  cleared: "He had to go, because it was quiet here for so long. Your words are safe here: write it, and copy it.",
+  offline: "This page can't reach him. Your words are safe here: write it, and copy it.",
+  trouble: "He can't answer right now, and that is not your fault. Your words are safe here: write it, and copy it.",
+  safe: "Here are your words again. You write this one without him.",
 };
 
-const REFUSED = {
-  "too-long": () => "That is too long for this small computer.",
-  sign: () => "This computer only reads letters, numbers, dots, dashes and spaces.",
-  ls: () => "ls works alone, or as ls -a.",
-  "one-name": (line) => `${line.split(" ")[0]} needs one name after it.`,
-  "no-file": () => "There is nothing here with that name.",
-  tar: (line) => (/^tar( [^\s-]\S*)?$/.test(line) ? "tar needs one more word, so that it knows what to do." : "tar does not know that. It needs what to do, and then a name."),
-  program: () => "This computer knows five commands: ls, ls -a, file, cat and tar.",
-};
+let now = {};
+let visit = null; // the friend who is here. Null if there is none
 
-const PROBLEMS = {
-  empty: "There are no words in it yet.",
-  "too-long": "Sixty words is all there is. Please take some out.",
-  link: "Please leave out links and addresses.",
-  full: "There are too many envelopes waiting. Please try again tomorrow.",
-};
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", hisWords: false, met: false });
+const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
-const PROGRAMS = new Set(["ls", "file", "cat", "tar"]);
-const DELETES = "This deletes his computer. He can't come back.";
+// ---- the first page, or the next friend ----
 
-const light = new Light($("light"), { still: calm() });
-const scene = new Scene($("scene"), { light, tap });
-const { computer } = scene;
-
-let play = null;
-let replay = null;
-let quietTimer, stuckTimer, waitTimer;
-
-// ---- small helpers ----
-
-const parts = [...document.querySelectorAll("main > [data-part]")];
-function show(name) {
-  for (const part of parts) part.hidden = part.dataset.part !== name;
-  document.body.dataset.part = name;
-  scrollTo(0, 0);
-  if (name !== "first") $(name).querySelector("h2").focus({ preventScroll: true });
+function begin({ next = keep.letter.read(), words = "" } = {}) {
+  now = blank();
+  visit = null;
+  keep.unfinished.write(null);
+  notice.hidden = true;
+  message.value = "";
+  desk.fresh();
+  now.next = next?.who ?? null;
+  if (now.next) desk.speak([hello(now.next)], 60 - countWords(hello(now.next)));
+  ask(now.next ? "hello" : "first", words);
 }
 
-function say(id, text) {
-  $(id).textContent = text ?? "";
-  $(id).hidden = !text;
+/** Shows the box for what you tell him. What you have begun to type stays in it. */
+function ask(part, words = say.value) {
+  desk.show(part);
+  say.value = words;
+  say.placeholder = { first: `for example: ${EXAMPLES[0]}`, hello: "how it went", talk: now.easy ? "just as it comes" : "", listen: "take your time" }[part];
+  $("#mine .pill").textContent = part === "first" ? "Tell the AI friend" : "Tell him";
+  fits(say);
+  if (!matchMedia("(hover: none)").matches) say.focus({ preventScroll: true });
 }
 
-const keep = {
-  get(key) { try { return sessionStorage.getItem(key); } catch { return null; } },
-  set(key, value) { try { value === null ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, value); } catch { /* a private window: a reload just starts again */ } },
-};
+// ---- telling him ----
 
-/** A random number that this browser keeps, only to count plays per day. */
-function browserNumber() {
-  try {
-    const number = localStorage.getItem("browser") ?? crypto.randomUUID();
-    localStorage.setItem("browser", number);
-    return number;
-  } catch {
-    return "";
+$("#mine").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const words = say.value.trim();
+  if (!words) return say.focus();
+  step(() => (visit ? visit.tell(words) : meet(words)), words);
+});
+
+async function meet(words) {
+  now.first = words;
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), ai: mayUseAi(), next: now.next && { who: now.next.label, word: now.next.word } });
+  if (answer.id) {
+    now.id = answer.id;
+    now.met = true;
+    visit = api.visit(answer.id);
+    if (now.next && answer.lines[0] === hello(now.next)) answer.lines.shift(); // he has said that already
   }
+  return answer;
 }
 
-const buttonsOf = (element) => [...element.querySelectorAll("button")];
-const focusLine = () => { if (!touch) computer.line.focus({ preventScroll: true }); };
-
-/** Does one thing with the server. Buttons wait meanwhile, and a problem gets a plain sentence. */
-async function doing(buttons, action) {
-  say("trouble");
-  for (const button of buttons) button.disabled = true;
+/** One step: you say or press something, he answers. If he can't, your words stay and you go on without him. */
+async function step(action, words) {
+  if (busy()) return;
+  if (words) {
+    if (now.easy && countWords(words) > 2) now.own = words; // what you would say if it was easy is nearly the message
+    now.slips.push(words);
+    ask(desk.part === "listen" ? "listen" : "talk", "");
+    desk.slip(words);
+    desk.aside("He's reading", "reads");
+  }
+  busy(true);
   try {
     const answer = await action();
-    if (answer?.care) stopKindly();
-    return answer?.care ? null : answer;
+    if (answer.care) return help(answer.care);
+    if (answer.phase === "done") return keepsLetter(answer.letter);
+    if (words && answer.refused && now.own === words) now.own = ""; // "just write it for me" is not a message
+    hear(answer);
   } catch (error) {
-    if (!error.reason) throw error;
-    if (error.reason === "cleared") leave();
-    say(play ? "trouble" : "notice", SENTENCES[error.reason] ?? SENTENCES.trouble);
-    if (!play) first({ keepNotice: true });
-    return null;
+    if (!(error instanceof api.Refused)) throw error;
+    alone(error.reason);
   } finally {
-    for (const button of buttons) button.disabled = false;
+    busy(false);
+    if (now.first) remember();
   }
 }
 
-function leave() {
-  play = null;
-  keep.set("play", null);
-  clearTimeout(quietTimer);
-  clearTimeout(stuckTimer);
-  $("quiet").hidden = true;
+function hear({ lines, left, phase, who: person, easy }) {
+  Object.assign(now, { who: person, easy });
+  if (lines.length) desk.speak(lines, left);
+  else desk.aside("He shakes his head and saves his words.", "shakes");
+  if (phase === "write") return startWriting();
+  ask(phase);
 }
 
-function stopKindly() {
-  leave();
-  light.morning();
-  show("care");
+function busy(is) {
+  if (is !== undefined) {
+    desk.main.ariaBusy = String(is);
+    for (const button of document.querySelectorAll("form .pill")) button.disabled = is;
+  }
+  return desk.main.ariaBusy === "true";
 }
 
-// ---- the first page ----
+// ---- writing to the real person ----
 
-async function first({ keepNotice = false } = {}) {
-  show("first");
-  scene.returns();
-  if (replay) replay.open();
-  else light.day(SHEET);
-  const state = await api.status().catch(() => ({ open: false, reason: "offline" }));
-  if (!play) ready(state, keepNotice);
+function startWriting() {
+  if (desk.part !== "write") who.value = now.who?.label ?? "";
+  $("[data-does=cant]").textContent = `I can't tell ${PRONOUNS[now.who?.word ?? "they"]}`;
+  if (!message.value) message.value = now.own; // your own words, or nothing
+  desk.show("write");
+  fits(message);
 }
 
-function ready({ open, reason }, keepNotice = false) {
-  $("start").disabled = !open;
-  if (!open || !keepNotice) say("notice", open ? "" : SENTENCES[reason]);
-  clearTimeout(waitTimer);
-  if (reason === "busy") lookAgain(40);
+/** He isn't here. You write without him, and nothing that you typed is lost. */
+function alone(reason) {
+  visit = null;
+  now.id = null;
+  notice.textContent = REASONS[reason] ?? REASONS.trouble;
+  startWriting();
+  desk.show("alone");
+  notice.hidden = false;
 }
 
-/** Looks every 15 seconds if a desk is free, but not for ever: that would keep the server awake. */
-function lookAgain(times) {
-  waitTimer = setTimeout(async () => {
-    if (play || document.hidden) return lookAgain(times);
-    const state = await api.status().catch(() => null);
-    if (state && state.reason !== "busy") ready(state);
-    else if (times > 1) lookAgain(times - 1);
-  }, 15_000);
-}
-
-$("start").addEventListener("click", start);
-
-async function start() {
-  if (api.isCopy) return void location.assign(`${api.LIVE}/?start`);
-  replay?.stop();
-  light.day(SHEET);
-  show("before"); // who he is, while his computer is being made
-  move($("before").querySelector("h2"), [{ opacity: 0, translate: "0 0.3em" }, { opacity: 1, translate: "0 0" }], { lasts: 900, after: 150 });
-  const [answer] = await Promise.all([doing([$("start")], () => api.start(browserNumber())), wait(READING_MS)]);
-  if (!answer) return;
-  play = api.play(answer.id);
-  keep.set("play", answer.id);
-  sitDown(answer);
-  scene.arrives();
-}
-
-// ---- the desk ----
-
-function sitDown({ left, question, mostAnAskCanCost }) {
-  scene.returns();
-  scene.reset(left);
-  scene.price(mostAnAskCanCost);
-  if (question === "waiting") scene.remember("Who helped you once?");
-  computer.answers("This was his computer. It only does what you type.");
-  document.querySelector(".task").textContent = "He left you a parcel. Open it.";
-  show("desk");
-  focusLine();
-  awake();
-}
-
-/** Every time the visitor does something, the quiet clocks start again. */
-function awake() {
-  clearTimeout(quietTimer);
-  clearTimeout(stuckTimer);
-  $("quiet").hidden = true;
-  if (!play) return;
-  quietTimer = setTimeout(() => { $("quiet").hidden = false; $("still-here").focus(); }, WARNING_MS);
-  stuckTimer = setTimeout(almostSpeaks, STUCK_MS);
-}
-
-let lastAlmost = -Infinity;
-async function almostSpeaks() {
-  if (!play || scene.ask.hidden || scene.askButton.disabled || document.body.dataset.part !== "desk" || Date.now() - lastAlmost < 40_000) return;
-  lastAlmost = Date.now();
-  await scene.almostSpeaks();
-}
-
-/** Tapping builds the line: a command first, then a name. */
-function tap(text) {
-  const words = computer.line.value.trim().split(/\s+/).filter(Boolean);
-  if (COMMANDS.includes(text)) computer.line.value = text.startsWith("ls") ? text : `${text} `;
-  else computer.line.value = [...(computer.names.has(words.at(-1)) ? words.slice(0, -1) : words), text].join(" ");
-  focusLine();
-}
-
-// Tapping a command that he wrote puts it into the line.
-$("scene").addEventListener("click", ({ target }) => {
-  if (target.matches(".slip code")) computer.line.value = target.textContent;
-});
-
-const deskButtons = () => [...buttonsOf(computer.case), scene.askButton];
-
-computer.case.addEventListener("submit", async (event) => {
+$("#write").addEventListener("submit", async (event) => {
   event.preventDefault();
-  // Phones like to start a line with a capital letter. The computer does not.
-  const line = computer.line.value.trim().replace(/\s+/g, " ").replace(/^\S+/, (program) => (PROGRAMS.has(program.toLowerCase()) ? program.toLowerCase() : program));
-  if (!line) return focusLine();
-  awake();
-  computer.line.value = "";
-  computer.typed(line);
-  const answer = await doing(deskButtons(), () => play.run(line));
-  if (!answer) return;
-  if (answer.refused) {
-    computer.refuses((REFUSED[answer.refused] ?? REFUSED.program)(line));
-    almostSpeaks();
-  } else if (/^ls( -a)?$/.test(line)) {
-    computer.shows(answer.output.split("\n").filter((name) => !/^\.+$/.test(name)));
-  } else {
-    computer.answers(answer.output);
-  }
-  if (answer.phase === "opened") return readLetter(answer);
-  focusLine();
+  const words = message.value.trim();
+  if (!words) return message.focus();
+  if (busy()) return;
+  busy(true);
+  // The message is read once more for danger. If that can't happen, it is still yours to copy.
+  const read = visit ? visit.finish(words, who.value).catch(() => null) : Promise.resolve(null);
+  const allowed = read.then((answer) => {
+    if (answer?.care || answer?.phase === "write") throw answer;
+    return words;
+  });
+  allowed.catch(() => {});
+  const copied = await copy(allowed).catch(() => false);
+  const answer = await read;
+  busy(false);
+  if (answer?.care) return help(answer.care);
+  if (answer?.phase === "write") return hear(answer); // a threat or an insult stays with him
+  finish({ words, copied, answer });
 });
 
-scene.askButton.addEventListener("click", async () => {
-  awake();
-  const buttons = deskButtons();
-  const answer = await doing(buttons, () => play.ask());
-  if (!answer) return;
-  if (answer.points) return scene.does(`He points at the screen: ${answer.points}`);
-  for (const button of buttons) button.disabled = true; // until his words have left the sheet
-  await scene.say(answer.said);
-  for (const button of buttons) button.disabled = false;
-  scene.price(answer.mostAnAskCanCost);
-  if (answer.question === "waiting" && !touch) answerField.focus({ preventScroll: true });
-});
+// ---- the end ----
 
-const answerField = scene.answer.querySelector("input");
-
-async function answerHim(text) {
-  awake();
-  const answer = await doing(buttonsOf(scene.answer), () => play.reply(text));
-  if (!answer) return;
-  scene.listening(false);
-  answerField.value = "";
-  scene.does(text ? "He nods. He is saving his words." : "He nods. That is fine.");
-  focusLine();
-}
-scene.answer.addEventListener("submit", (event) => { event.preventDefault(); answerHim(answerField.value.trim()); });
-scene.skip.addEventListener("click", () => answerHim(""));
-
-$("still-here").addEventListener("click", async () => {
-  awake();
-  await doing([], () => play.stay());
-});
-
-// ---- the letter and the goodbye ----
-
-async function readLetter({ letter }, pace) {
-  scene.answer.hidden = scene.ask.hidden = true;
-  document.querySelector(".task").textContent = "The parcel is open. This is for you.";
-  computer.line.disabled = true;
-  for (const button of buttonsOf(computer.case)) button.disabled = true;
-  if (!letter) {
-    scene.does("He is writing.");
-    const rest = scene.sheet.think();
-    const answer = await doing([], () => play.letter());
-    rest();
-    if (!answer) return;
-    letter = answer.letter;
-  }
-  await scene.write(letter, pace);
-  scene.bye.hidden = false;
-  scene.byeButton.focus({ preventScroll: true });
-  awake();
+function finish({ words, copied, answer }) {
+  now.message = words;
+  now.hisWords = answer?.hisWords ?? false;
+  now.name = answer?.who?.label ?? who.value.trim();
+  now.letter = answer?.letter ?? null;
+  if (answer?.letter) keep.letter.write({ text: answer.letter, who: answer.who });
+  showTheEnd(copied ? "Copied." : "");
+  $("#copy").hidden = copied; // some browsers want a second tap
+  $("#copy-again").hidden = !copied;
+  const friend = visit;
+  visit = null;
+  now.id = null;
+  remember();
+  if (answer?.letter) friend.proof().then(({ proof }) => { if (proof) $("#proof").textContent = `His computer is deleted. After ${proof.seconds} seconds Fly.io answered: not found.`; }, () => {});
 }
 
-scene.byeButton.addEventListener("click", async () => {
-  awake();
-  const note = scene.bye.querySelector("p");
-  note.textContent = "Deleting his computer…";
-  const answer = await doing([scene.byeButton], () => play.goodbye());
-  note.textContent = DELETES;
-  if (!answer) return;
-  scene.byeButton.disabled = true;
-  await scene.leaves();
-  scene.byeButton.disabled = false;
-  ending(answer.proof);
-});
-
-/** "He's gone." and nothing else. Then the empty desk, with the envelope. */
-async function ending(proof) {
-  computer.line.disabled = false;
-  for (const button of buttonsOf(computer.case)) button.disabled = false;
-  const text = proof
-    ? `Proof: his computer was ${proof.name}. We deleted it and asked Fly for it again. Fly answered ${proof.answer}, not found.`
-    : "Proof: we deleted his computer and asked Fly for it again. Fly answered 404, not found.";
-  for (const place of document.querySelectorAll(".proof")) place.textContent = text;
-  $("empty-desk").hidden = true;
-  light.dusk();
-  show("gone");
-  move($("gone").querySelector("h2"), [{ opacity: 0 }, { opacity: 1 }], { lasts: 1200 });
-  awake();
-  await wait(QUIET_MS);
-  $("empty-desk").hidden = false;
-  move($("open-envelope"), [{ opacity: 0, translate: "-3em 1.5em" }, { opacity: 1, translate: "0 0" }], { lasts: 1200 });
+function showTheEnd(status) {
+  $("#rough").textContent = now.first;
+  $(".rough h3").textContent = now.met ? "What you told him" : "What you typed first";
+  $("#to").textContent = now.name || "them";
+  $("#done").textContent = now.message;
+  $("#none").hidden = !now.met || now.hisWords;
+  $("#next").hidden = !now.letter;
+  $("#last [data-does=letter]").hidden = !now.letter;
+  $("#copied").textContent = status;
+  $("#proof").textContent = "";
+  notice.hidden = true;
+  desk.show("last");
+  desk.light.morning(2600);
+  $("#last h2").focus({ preventScroll: true });
 }
 
-// ---- the envelope ----
-
-$("open-envelope").addEventListener("click", async () => {
-  awake();
-  const answer = await doing([$("open-envelope")], () => play.envelope());
-  if (!answer) return;
-  $("envelope-text").textContent = answer.text;
-  $("by-person").hidden = !answer.byPerson;
-  light.morning(3600);
-  show("envelope");
-  move($("envelope").querySelector(".paper"), [{ opacity: 0, translate: "0 2em", rotate: "-2deg" }, { opacity: 1, translate: "0 0", rotate: "0.5deg" }], { lasts: 1000 });
-});
-
-const meter = document.querySelector(".meter");
-meter.replaceChildren(...Array.from({ length: SHEET }, () => document.createElement("i")));
-
-function countMine() {
-  const used = splitWords($("mine").value).length;
-  [...meter.children].forEach((mark, i) => mark.classList.toggle("used", i < used));
-  meter.classList.toggle("over", used > SHEET);
-  $("mine-left").textContent = used > SHEET ? `${used - SHEET} too many` : `${SHEET - used} words left`;
+/** You couldn't tell the person, so you told him. His letter is for you, and the next friend won't ask about it. */
+function keepsLetter(letter) {
+  $("#letter-for-you").textContent = letter;
+  now = blank();
+  visit = null;
+  keep.unfinished.write(null);
+  desk.show("yours");
+  desk.light.morning(2600);
+  $("#yours h2").focus({ preventScroll: true });
 }
 
-$("my-turn").addEventListener("click", () => {
-  awake();
-  $("mine").value = "";
-  countMine();
-  say("mine-problem");
-  light.morning(0);
-  show("write");
-  if (!touch) $("mine").focus({ preventScroll: true });
+function help(danger) {
+  visit = null;
+  now.id = null;
+  notice.hidden = true;
+  $("#keep-mine").hidden = danger === "self";
+  desk.show("help");
+  $("#help h2").focus({ preventScroll: true });
+}
+
+// ---- everything else that can be pressed ----
+
+const DOES = {
+  now: () => step(() => visit.write()),
+  refuse: () => step(() => visit.refuse(who.value)),
+  cant: () => step(() => visit.cant(who.value)),
+  all: () => step(() => visit.finish("", "")),
+  help: () => help("asked"),
+  mine: () => alone("safe"),
+  again: () => begin({ words: now.first }),
+  other: () => begin({ next: null }),
+  new: () => begin(),
+  copy: async () => { $("#copied").textContent = (await copy(Promise.resolve(now.message))) ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
+  how: () => $("#how").showModal(),
+  letter: () => { $("#letter-text").textContent = keep.letter.read()?.text ?? now.letter ?? ""; $("#letter").showModal(); },
+};
+document.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-does]");
+  if (button) DOES[button.dataset.does]();
 });
 
-$("mine").addEventListener("input", () => {
-  countMine();
-  say("mine-problem");
+$("#letter").addEventListener("close", () => {
+  if ($("#letter").returnValue !== "forget") return;
+  keep.letter.write(null);
+  now.letter = null;
+  if (desk.part === "hello") begin();
+  else showTheEnd("");
 });
 
-$("leave").addEventListener("submit", async (event) => {
+// ---- typing ----
+
+for (const box of [say, message]) box.addEventListener("input", () => { fits(box); remember(); });
+say.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
-  awake();
-  const text = $("mine").value;
-  if (countWords(text) > SHEET) return say("mine-problem", PROBLEMS["too-long"]);
-  const buttons = buttonsOf($("leave"));
-  for (const button of buttons) button.disabled = true;
+  $("#mine").requestSubmit();
+});
+who.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); message.focus(); } });
+
+/** The box grows with the text. Near the end the page says how much room is left. */
+function fits(box) {
+  box.style.height = "auto";
+  box.style.height = `${box.scrollHeight}px`;
+}
+
+// ---- a page that was loaded again, or closed ----
+
+async function comeBack() {
+  const before = keep.unfinished.read();
+  if (!before?.first) return begin({ words: before?.say ?? "" });
+  desk.fresh();
+  now = { ...blank(), ...before };
+  message.value = before.message ?? "";
+  if (before.part === "last") return showTheEnd("");
+  now.slips.slice(-2).forEach((words) => desk.slip(words));
+  if (!before.id) return before.part === "alone" ? alone("trouble") : begin({ words: before.first });
+  say.value = before.say ?? "";
   try {
-    const answer = await play.leave(text);
-    if (answer.care) return stopKindly();
-    finish("A person will read it first. If it is chosen, someone who sits here later will find it.");
+    visit = api.visit(before.id);
+    const { talk, left, phase, who: person, easy } = await visit.look();
+    desk.set(left);
+    const last = talk.findLastIndex(({ you }) => you);
+    const lines = talk.slice(last + 1).map(({ he }) => he);
+    hear({ lines, left, phase, who: person, easy });
   } catch (error) {
-    say("mine-problem", PROBLEMS[error.reason] ?? SENTENCES[error.reason] ?? SENTENCES.trouble);
-  } finally {
-    for (const button of buttons) button.disabled = false;
-  }
-});
-
-$("no-thanks").addEventListener("click", () => finish("The desk is ready for the next person."));
-
-function finish(text) {
-  leave();
-  $("end-text").textContent = text;
-  show("end");
-}
-
-$("again").addEventListener("click", () => first());
-
-// ---- beginning ----
-
-addEventListener("pagehide", () => play?.away());
-document.addEventListener("keydown", (event) => { if (play && !event.repeat) awake(); });
-
-async function begin() {
-  // After a reload the visitor comes back to the same desk.
-  const id = keep.get("play");
-  const seat = id && (await api.play(id).look().catch(() => null));
-  if (seat && ["playing", "opened", "leaving", "gone"].includes(seat.phase)) {
-    play = api.play(id);
-    if (seat.phase === "gone") ending();
-    else {
-      sitDown(seat);
-      if (seat.phase !== "playing") readLetter(seat, seat.letter ? () => {} : undefined);
-    }
-  } else {
-    keep.set("play", null);
-  }
-
-  const recording = await fetch("replay.json").then((response) => response.json()).catch(() => null);
-  if (recording) replay = new Replay({ place: $("replay-desk"), button: $("replay-button"), story: $("replay-story"), light, recording });
-  if (play) return;
-  await first();
-  if (new URLSearchParams(location.search).has("start")) {
-    history.replaceState(null, "", location.pathname);
-    if (!$("start").disabled) start();
+    alone(error.reason);
   }
 }
 
-begin();
+addEventListener("pagehide", () => visit?.away());
+let example = 0;
+setInterval(() => { if (desk.part === "first") say.placeholder = `for example: ${EXAMPLES[++example % EXAMPLES.length]}`; }, 3400);
+comeBack();
