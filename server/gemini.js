@@ -51,8 +51,11 @@ export class Gemini {
 
   #rest(model, status, problem) {
     const usedUp = status === 429 && /PerDay/i.test(problem);
+    // When only the limit of this minute is used up, Google says when to come back: "retryDelay": "12s".
+    const seconds = Number(problem.match(/"retryDelay":\s*"([\d.]+)s"/)?.[1] ?? 60);
     if (usedUp) this.#restUntil.set(model, nextFreeDay(this.#now()));
-    else if (status === 429 || status >= 500) this.#restUntil.set(model, this.#now() + MINUTE);
+    else if (status === 429) this.#restUntil.set(model, this.#now() + Math.min(MINUTE, Math.max(1, seconds) * 1000));
+    else if (status >= 500) this.#restUntil.set(model, this.#now() + MINUTE);
   }
 
   /**

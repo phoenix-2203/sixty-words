@@ -25,6 +25,15 @@ test("only the answer comes back, not the thoughts", async () => {
   assert.equal((await google(reply(" Does she know? ")).gemini.ask(question)).text, "Does she know?");
 });
 
+test("when only the minute is used up, a model rests as long as Google says", async () => {
+  const { gemini, pass } = google(new Response('{"error":{"details":[{"violations":[{"quotaId":"GenerateRequestsPerMinute-FreeTier"}]},{"retryDelay":"12.5s"}]}}', { status: 429 }));
+  await assert.rejects(gemini.ask(question), /PerMinute/u);
+  pass(12_000);
+  assert.equal(gemini.canAsk("small"), false);
+  pass(1_000);
+  assert.equal(gemini.canAsk("small"), true);
+});
+
 test("a model whose free day is used up rests until Google's next day, a busy one for a minute", async () => {
   const usedUp = google(new Response('{"error":{"details":[{"violations":[{"quotaId":"GenerateRequestsPerDay-FreeTier"}]}]}}', { status: 429 }));
   await assert.rejects(usedUp.gemini.ask(question), /429, GenerateRequestsPerDay-FreeTier/u);
