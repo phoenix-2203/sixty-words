@@ -31,7 +31,7 @@
 
     <div id="front" data-in="first">
       <h1 tabindex="-1">Which message do you keep putting off?</h1>
-      <p>An AI friend that helps you finally send it, in your own words.</p>
+      <p>An AI friend that helps you finally send it, in your own words. He won't write it for you.</p>
     </div>
 
     <!-- his side -->
@@ -64,6 +64,7 @@
     </form>
 
     <div id="ways" class="quiets">
+      <button type="button" class="quiet" data-does="watch" data-in="first">Watch one first (30 seconds)</button>
       <button type="button" class="quiet" data-does="now" data-in="talk">I'll write it now</button>
       <button type="button" class="quiet" data-does="refuse" data-in="write">Write it for me</button>
       <button type="button" class="quiet" data-does="cant" data-in="write">I can't tell them</button>
@@ -110,6 +111,11 @@
       <button type="button" class="quiet" data-does="mine" id="keep-mine" hidden>I'm safe. Show me my words again</button>
     </section>
   </main>
+
+  <div id="example" hidden>
+    <p role="status"></p>
+    <button type="button" class="quiet" data-does="stop">Stop</button>
+  </div>
 
   <dialog id="how" aria-labelledby="how-title">
     <h2 id="how-title" tabindex="-1">How it works</h2>

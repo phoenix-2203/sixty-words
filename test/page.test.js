@@ -7,6 +7,7 @@ const file = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url
 const page = file("index.html");
 const app = file("app.js");
 const scripts = readdirSync(new URL("../public/", import.meta.url)).filter((name) => name.endsWith(".js"));
+const example = file("example.js");
 
 test("his words can never get into your message box: the page only puts your own words there", () => {
   const puts = scripts.flatMap((name) => [...file(name).matchAll(/message\.value\s*(?<![=!])=(?!=)\s*([^;]+);/gu)].map(([, value]) => value.trim()));
@@ -14,6 +15,24 @@ test("his words can never get into your message box: the page only puts your own
   const own = [...app.matchAll(/now\.own\s*=(?!=)\s*([^;]+);/gu)].map(([, value]) => value.trim());
   assert.deepEqual([...new Set(own)].sort(), ['""', "words"]);
   assert.doesNotMatch(app, /#message[^;]*\.(?:textContent|innerHTML|setRangeText|append)/u);
+  // The example types by itself. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.
+  for (const name of scripts) if (name !== "example.js") assert.doesNotMatch(file(name), /box\.value\s*\+?=/u, name);
+  assert.match(app, /desk\.main\.inert = true;[\s\S]*await play\(/u);
+  assert.doesNotMatch(example, /fetch|api\.js|copy\.js|clipboard|keep\.js/u);
+});
+
+test("the example is true: his words are counted, and the message is not his", async () => {
+  const { countWords } = await import("../shared/words.js");
+  const { Visit } = await import("../server/visit.js");
+  const line = (name) => example.match(new RegExp(`${name}: "([^"]+)"`, "u"))[1];
+  const { EASY, REFUSALS, TURNS } = await import("../content/lines.js");
+  const femi = Object.assign(new Visit(), { who: { label: "Femi", word: "he" } });
+  assert.equal(line("question"), EASY);
+  assert.ok(TURNS.light.map((text) => femi.fill(text)).includes(line("turn")));
+  assert.ok(REFUSALS.light.map((text) => femi.fill(text)).includes(line("no")));
+  for (const name of ["question", "turn", "no"]) femi.lines.push({ he: line(name) });
+  assert.equal(femi.left, 60 - countWords(`${line("question")} ${line("turn")} ${line("no")}`));
+  assert.equal(femi.hasHisWords(line("message")), false);
 });
 
 test("the three sentences are on the page, word for word", () => {

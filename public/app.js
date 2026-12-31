@@ -6,6 +6,7 @@
 import * as api from "./api.js";
 import { copy } from "./copy.js";
 import { Desk } from "./desk.js";
+import { play } from "./example.js";
 import * as keep from "./keep.js";
 import { hello } from "./shared/hello.js";
 import { countWords } from "./shared/words.js";
@@ -56,7 +57,7 @@ function ask(part, words = say.value) {
   say.placeholder = { first: `for example: ${EXAMPLES[0]}`, hello: "how it went", talk: now.easy ? "just as it comes" : "", listen: "take your time" }[part];
   $("#mine .pill").textContent = part === "first" ? "Tell the AI friend" : "Tell him";
   fits(say);
-  if (!matchMedia("(hover: none)").matches) say.focus({ preventScroll: true });
+  if (!watching && !matchMedia("(hover: none)").matches) say.focus({ preventScroll: true });
 }
 
 // ---- telling him ----
@@ -125,9 +126,14 @@ function busy(is) {
 // ---- writing to the real person ----
 
 function startWriting() {
-  if (desk.part !== "write") who.value = now.who?.label ?? "";
-  $("[data-does=cant]").textContent = `I can't tell ${PRONOUNS[now.who?.word ?? "they"]}`;
   if (!message.value) message.value = now.own; // your own words, or nothing
+  if (desk.part !== "write") paper(now.who);
+}
+
+/** The paper for the real person. */
+function paper(person) {
+  who.value = person?.label ?? "";
+  $("[data-does=cant]").textContent = `I can't tell ${PRONOUNS[person?.word ?? "they"]}`;
   desk.show("write");
   fits(message);
 }
@@ -166,29 +172,27 @@ $("#write").addEventListener("submit", async (event) => {
 // ---- the end ----
 
 function finish({ words, copied, answer }) {
-  now.message = words;
-  now.hisWords = answer?.hisWords ?? false;
-  now.name = answer?.who?.label ?? who.value.trim();
-  now.letter = answer?.letter ?? null;
-  if (answer?.letter) keep.letter.write({ text: answer.letter, who: answer.who });
-  showTheEnd(copied ? "Copied." : "");
+  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), hisWords: answer?.hisWords ?? false, letter: answer?.letter ?? null });
+  if (now.letter) keep.letter.write({ text: now.letter, who: answer.who });
+  showTheEnd(now, copied ? "Copied." : "");
   $("#copy").hidden = copied; // some browsers want a second tap
   $("#copy-again").hidden = !copied;
   const friend = visit;
   visit = null;
   now.id = null;
   remember();
-  if (answer?.letter) friend.proof().then(({ proof }) => { if (proof) $("#proof").textContent = `His computer is deleted. After ${proof.seconds} seconds Fly.io answered: not found.`; }, () => {});
+  if (now.letter) friend.proof().then(({ proof }) => { if (proof) $("#proof").textContent = `His computer is deleted. After ${proof.seconds} seconds Fly.io answered: not found.`; }, () => {});
 }
 
-function showTheEnd(status) {
-  $("#rough").textContent = now.first;
-  $(".rough h3").textContent = now.met ? "What you told him" : "What you typed first";
-  $("#to").textContent = now.name || "them";
-  $("#done").textContent = now.message;
-  $("#none").hidden = !now.met || now.hisWords;
-  $("#next").hidden = !now.letter;
-  $("#last [data-does=letter]").hidden = !now.letter;
+/** What you told him and what you wrote, side by side. */
+function showTheEnd({ first, message: words, name, met, hisWords = false, letter }, status = "") {
+  $("#rough").textContent = first;
+  $(".rough h3").textContent = met ? "What you told him" : "What you typed first";
+  $("#to").textContent = name || "them";
+  $("#done").textContent = words;
+  $("#none").hidden = !met || hisWords; // only if it is true
+  $("#next").hidden = !letter;
+  $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status;
   $("#proof").textContent = "";
   notice.hidden = true;
@@ -217,9 +221,33 @@ function help(danger) {
   $("#help h2").focus({ preventScroll: true });
 }
 
+// ---- "Watch one first (30 seconds)" ----
+
+let watching = null;
+
+async function watch() {
+  const words = say.value; // what you had begun to type comes back
+  const bar = $("#example");
+  watching = new AbortController();
+  desk.main.inert = true;
+  bar.hidden = false;
+  $("#example .quiet").textContent = "Stop";
+  await play({ desk, ask, paper, end: (example) => showTheEnd(example, "Copied.") }, watching.signal, (text) => { $("#example p").textContent = text; }).catch(() => {});
+  if (!watching.signal.aborted) {
+    $("#example .quiet").textContent = "Now you";
+    await new Promise((resolve) => watching.signal.addEventListener("abort", resolve));
+  }
+  watching = null;
+  desk.main.inert = false;
+  bar.hidden = true;
+  begin({ words });
+}
+
 // ---- everything else that can be pressed ----
 
 const DOES = {
+  watch: () => watch(),
+  stop: () => watching?.abort(),
   now: () => step(() => visit.write()),
   refuse: () => step(() => visit.refuse(who.value)),
   cant: () => step(() => visit.cant(who.value)),
@@ -243,7 +271,7 @@ $("#letter").addEventListener("close", () => {
   keep.letter.write(null);
   now.letter = null;
   if (desk.part === "hello") begin();
-  else showTheEnd("");
+  else showTheEnd(now);
 });
 
 // ---- typing ----
@@ -270,7 +298,7 @@ async function comeBack() {
   desk.fresh();
   now = { ...blank(), ...before };
   message.value = before.message ?? "";
-  if (before.part === "last") return showTheEnd("");
+  if (before.part === "last") return showTheEnd(now);
   now.slips.slice(-2).forEach((words) => desk.slip(words));
   if (!before.id) return before.part === "alone" ? alone("trouble") : begin({ words: before.first });
   say.value = before.say ?? "";
@@ -288,5 +316,5 @@ async function comeBack() {
 
 addEventListener("pagehide", () => visit?.away());
 let example = 0;
-setInterval(() => { if (desk.part === "first") say.placeholder = `for example: ${EXAMPLES[++example % EXAMPLES.length]}`; }, 3400);
+setInterval(() => { if (desk.part === "first" && !watching) say.placeholder = `for example: ${EXAMPLES[++example % EXAMPLES.length]}`; }, 3400);
 comeBack();

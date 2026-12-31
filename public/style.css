@@ -80,12 +80,13 @@ form { display: flex; flex-direction: column; gap: 14px; }
   box-shadow: 0 10px 22px -4px var(--shadow-near);
   transition: translate 0.18s var(--ease), opacity 0.2s;
 }
-.pill:active { translate: 0 1px; }
+.pill:active, .pill.pressed { translate: 0 2px; box-shadow: 0 3px 8px -2px var(--shadow-near); }
 .pill:disabled { opacity: 0.42; cursor: default; }
 @media (hover: hover) and (pointer: fine) { .pill:hover:not(:disabled) { translate: 0 -2px; } }
 
 .quiets { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
 .quiet { min-height: 46px; padding: 2px 17px 4px; border: 0; border-radius: 99px; background: var(--veil); font-size: 16.5px; font-weight: 560; line-height: 1.15; transition: background-color 0.18s; }
+.quiet:active, .quiet.pressed { background: var(--paper); }
 @media (hover: hover) and (pointer: fine) { .quiet:hover { background: var(--paper); } }
 
 /* ---- his sixty words: a dot of ink for each one that is left ---- */
@@ -147,6 +148,11 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #help h2 { font-size: 27px; }
 #help p { margin-top: 11px; }
 #help .quiet { margin-top: 8px; }
+
+/* ---- "Watch one first": the bar that says that it is an example ---- */
+
+#example { position: fixed; z-index: 30; inset: auto 0 max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(calc(100vw - 28px), 400px); margin: 0 auto; padding: 7px 7px 7px 20px; border-radius: 99px; background: var(--ink-deep); color: var(--paper); font-weight: 560; box-shadow: 0 12px 30px -6px var(--night); }
+#example .quiet { background: var(--paper); color: var(--ink); }
 
 /* ---- behind a tap ---- */
 
