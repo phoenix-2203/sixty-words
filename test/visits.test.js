@@ -93,6 +93,17 @@ test("every language and sign comes back from his notes unchanged", async (t) =>
   assert.equal((await visits.look(id)).talk[0].you, text);
 });
 
+test("very long texts, also in Arabic or with many emojis, fit into his notes", async (t) => {
+  const { visits } = open(t);
+  const long = "شكرا 🙏🏾 ".repeat(200).slice(0, 1000).trim();
+  const { id } = await visits.start(me, { text: long });
+  await visits.tell(id, long);
+  await visits.cant(id);
+  for (let i = 0; i < 6; i++) await visits.tell(id, long);
+  const { talk } = await visits.look(id);
+  assert.deepEqual(new Set(talk.filter(({ you }) => you).map(({ you }) => you)), new Set([long]));
+});
+
 test("danger in the first text: no computer is made at all, and nobody asks a question", async (t) => {
   const { visits, sprites } = open(t);
   assert.deepEqual(await visits.start(me, { text: "danger-self" }), { care: "self" });

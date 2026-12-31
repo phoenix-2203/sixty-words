@@ -34,8 +34,8 @@ export class Sprites {
   }
 
   /** Runs one program without a shell. */
-  async run(name, argv, { folder, timeoutMs = 10_000 } = {}) {
-    const events = await this.#call("POST", `/sprites/${name}/exec`, { argv, dir: folder, stream: false, timeout_ms: timeoutMs, max_output_bytes: 20_000 });
+  async run(name, argv, { folder, timeoutMs = 10_000, mostBytes = 20_000 } = {}) {
+    const events = await this.#call("POST", `/sprites/${name}/exec`, { argv, dir: folder, stream: false, timeout_ms: timeoutMs, max_output_bytes: mostBytes });
     const end = events.map((event) => (event.data && typeof event.data === "object" ? event.data : event)).findLast((event) => "exit_status" in event);
     if (!end) throw new SpritesError(502, "the command did not finish");
     const output = (end.stdout ?? "") + (end.stderr ?? "");

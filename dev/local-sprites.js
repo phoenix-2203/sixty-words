@@ -29,9 +29,10 @@ export class LocalSprites {
     await this.#wait("run", 0.2);
     const root = this.computers.get(name);
     if (!root) throw new SpritesError(404, "not found");
+    if (argv.some((part) => part.length > 8_100)) throw new SpritesError(502, "Invalid argv."); // like the real one
     const [program, ...args] = argv.map((part) => (part.startsWith(HOME) ? root + part.slice(HOME.length) : part));
     return new Promise((resolve) => {
-      execFile(program, args, { cwd: root, timeout: 5000 }, (error, stdout, stderr) => resolve({ exit: error ? (error.code ?? 1) : 0, output: stdout + stderr }));
+      execFile(program, args, { cwd: root, timeout: 5000, maxBuffer: 10_000_000 }, (error, stdout, stderr) => resolve({ exit: error ? (error.code ?? 1) : 0, output: stdout + stderr }));
     });
   }
 
