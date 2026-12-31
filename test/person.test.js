@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { areMany, asksHim, isSerious, person, personIn } from "../server/person.js";
+
+test("he names a person the way a friend would", () => {
+  const names = {
+    aunt: "your aunt", "my aunt": "your aunt", femi: "Femi", Tunde: "Tunde", "Old Boss": "your old boss", "mr bello": "Mr Bello", "best friend": "your best friend",
+    "friend's mum": "your friend's mum", "Ada's mum": "Ada's mum", "ada from work": "Ada from work", "girl from Spanish class": "the girl from Spanish class",
+    "the new guy": "the new guy", "bus driver": "the bus driver", "her friend": "her friend", "to my mum": "your mum", "i think my boss.": "your boss", "your brother": "your brother",
+    "the girl from Spanish class": "the girl from Spanish class", "Amy Stone": "Amy Stone", "ọlá": "Ọlá",
+  };
+  for (const [name, label] of Object.entries(names)) assert.equal(person(name)?.label, label, name);
+});
+
+test("a name that was made once stays the same when it is read again", () => {
+  for (const name of ["aunt", "femi", "girl from Spanish class", "Ada's mum", "best friend", "mr bello", "her friend"]) {
+    const { label, word } = person(name);
+    assert.deepEqual(person(label, word), { label, word });
+  }
+});
+
+test("she, he or they: only if somebody can know it", () => {
+  const word = (name, said) => person(name, said).word;
+  assert.deepEqual([word("aunt"), word("brother", "she"), word("mr bello"), word("Mrs Ade"), word("femi"), word("femi", "he"), word("boss", "she"), word("boss", "nonsense")], ["she", "he", "he", "she", "they", "he", "she", "they"]);
+  assert.deepEqual([areMany("your parents"), areMany("your aunt")], [true, false]);
+});
+
+test("what can't be a person is nobody", () => {
+  for (const name of ["", "  ", undefined, null, 7, "him", "her", "nobody", "idk", "no one", "i don't know", "not sure", "me", "test", "<b>", "0803 123 4567", "ada(at)work", "a very long sentence about somebody who is not named here", "x".repeat(60)]) assert.equal(person(name), null, String(name));
+});
+
+test("without an AI he finds one clear person, or asks", () => {
+  const found = (text) => personIn(text)?.label ?? null;
+  assert.equal(found("i never thanked my aunt. she fed me for months"), "your aunt");
+  assert.equal(found("my old boss was right and i never said it"), "your old boss");
+  for (const text of ["my mum died", "i lost my dad in may", "my brother and my sister fight", "my ex blocked me", "sorry i forgot", "", "my phone is dead"]) assert.equal(found(text), null, text);
+});
+
+test("he notices that they want him to write it", () => {
+  for (const text of ["write it for me", "can you write it", "Just write it", "abeg write am for me", "help me write it", "draft a message to my boss", "pls write something nice for my mum", "write me a text for femi", "idk you write it", "can u draft smth", "make it sound nice", "you do it"]) assert.equal(asksHim(text), true, text);
+  for (const text of ["i need to write it but i cant", "she wrote it for me last year", "i should write a letter to her", "i never write back", "thank you for the letter", "i made it", "he wrote me something horrible", ""]) assert.equal(asksHim(text), false, text);
+});
+
+test("death, danger and illness are serious even if an AI says they are not", () => {
+  for (const text of ["my dad died", "she has cancer", "hes in hospital", "he hits me", "im so alone", "she had a stroke", "the funeral is friday"]) assert.equal(isSerious(text), true, text);
+  for (const text of ["i owe femi 40k", "i missed her birthday", "my boss wants me on saturday", "the diet is killing the mood", ""]) assert.equal(isSerious(text), text.includes("killing"), text);
+});

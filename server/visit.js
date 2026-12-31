@@ -1,0 +1,220 @@
+// The rules of one visit: what he says, what every word costs him, and what comes next.
+// No network and no clock in here.
+//
+// A visit can be written down as JSON and read again, because the only place where it is kept is a file
+// on the friend's own computer (notes.js). Deleting that computer deletes the visit.
+//
+//   talk    he asks one or two short questions
+//   write   they write to the real person. He only refuses to do it for them
+//   listen  they can't tell the person, so they tell him
+//   done    he has written his letter
+
+import * as LINES from "../content/lines.js";
+import { LETTERS } from "../content/letters.js";
+import { SHEET, countWords, splitWords } from "../shared/words.js";
+import { fit } from "./fit.js";
+import { areMany } from "./person.js";
+
+export const KEPT = 10; // words that he keeps for his letter, whatever happens
+export const MOST_QUESTIONS = 2;
+export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
+const RUN = 5; // so many of his words in a row in a message, and nobody may claim that he wrote none of it
+
+const { ABOUT_THEM, ALONE, CANT_THINK, EASY, HELLO, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WHO, WHO_ELSE } = LINES;
+const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
+const PRONOUNS = { he: "him", she: "her", they: "them" };
+
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+export class Visit {
+  lines = []; // the talk in order: { he: "..." } or { you: "..." }
+  used = []; // which of his handwritten lines he has said
+  who = null; // the person it is for: { label: "your brother", word: "he" }. Null as long as nobody knows
+  gone = null; // somebody who has died: { label, word }
+  kind = "say"; // say, news, nothing, alone, other
+  serious = false; // death, danger, illness, or nobody is sure. Then he makes no jokes. It never goes back to false
+  phase = "talk";
+  questions = 0;
+  refused = 0;
+
+  static from(json) {
+    return Object.assign(new Visit(), json);
+  }
+
+  // ---- his words ----
+
+  /** How many of his sixty words are left. */
+  get left() {
+    return SHEET - this.lines.reduce((sum, { he }) => sum + (he ? countWords(he) : 0), 0);
+  }
+
+  /** Puts the person and the numbers into a line. For the next friend, "your brother" becomes "the brother". */
+  fill(line, { toTheNext = false } = {}) {
+    const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
+    const who = toTheNext ? label.replace(/^your /u, "the ") : label;
+    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
+    const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
+    return text.replace("{n}", String(this.left - countWords(text)));
+  }
+
+  canSay(line) {
+    return countWords(this.fill(line)) <= this.left - KEPT;
+  }
+
+  /** He says a line, and its words are gone. False if he has to save them. */
+  say(line) {
+    if (!line || !this.canSay(line)) return false;
+    this.used.push(line);
+    this.lines.push({ he: this.fill(line) });
+    return true;
+  }
+
+  /** One of these lines that he hasn't said yet. */
+  #oneOf(list, random) {
+    const free = list.filter((line) => !this.used.includes(line) && this.canSay(line) && (this.who || !/\{who\}/iu.test(line)));
+    return free[Math.floor(random() * free.length)];
+  }
+
+  // ---- what he learns ----
+
+  hears(text) {
+    this.lines.push({ you: text });
+  }
+
+  /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
+  learn({ who = null, gone = null, cannot = [], kind, serious }) {
+    const last = (this.lines.findLast(({ you }) => you)?.you ?? "").toLowerCase();
+    const mustNot = ({ label }) => cannot.some((name) => sameName(name, label));
+    this.gone = gone ?? this.gone;
+    if (this.who && (mustNot(this.who) || (gone && sameName(gone.label, this.who.label)))) this.who = null;
+    // Somebody new only counts if they were named just now. A sister who was also there doesn't take the brother's place.
+    if (who && !mustNot(who) && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
+    if (this.questions === 0 && kind) this.kind = kind;
+    this.serious ||= Boolean(serious);
+  }
+
+  /** The first rough words. The last page shows them beside the finished message. */
+  get first() {
+    return this.lines.find(({ you }) => you)?.you ?? "";
+  }
+
+  /** The talk as the small models read it. */
+  get talk() {
+    return this.lines.map(({ he, you }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`)).join("\n\n");
+  }
+
+  // ---- what he says ----
+
+  hello() {
+    this.say(HELLO);
+  }
+
+  /** The next question that needs no AI. Null if there is none, or if he has asked enough. */
+  get plainQuestion() {
+    if (this.questions >= MOST_QUESTIONS) return null;
+    if (this.who) return this.used.includes(EASY) || this.used.includes(NEWS) ? null : this.kind === "news" ? NEWS : EASY;
+    if (this.gone) return this.used.includes(ABOUT_THEM) ? WHO_ELSE : ABOUT_THEM;
+    return this.askedForAName ? null : ({ nothing: NOTHING, alone: ALONE, other: OTHER }[this.kind] ?? WHO);
+  }
+
+  get askedForAName() {
+    return FOR_A_NAME.some((line) => this.used.includes(line));
+  }
+
+  /** Is there room for a question that an AI finds for exactly this talk? */
+  get wantsAnother() {
+    return Boolean(this.who) && !this.plainQuestion && this.questions < MOST_QUESTIONS;
+  }
+
+  ask(question) {
+    if (!this.say(question)) return false;
+    this.questions++;
+    return true;
+  }
+
+  /**
+   * What he says after he has heard something.
+   * wantsHimTo: they asked him to write it. question: one that an AI found for exactly this talk.
+   * thinks: false if the AI is down or too slow
+   */
+  answer({ wantsHimTo = false, question = null, thinks = true } = {}, random = Math.random) {
+    if (wantsHimTo) {
+      this.refuse(random);
+      if (this.who && this.questions > 0) return void (this.phase = "write"); // he has said no, and the paper is theirs
+    }
+    if (this.plainQuestion && this.ask(this.plainQuestion)) return;
+    if (this.wantsAnother && question && this.ask(question)) return;
+    if (this.wantsAnother && !thinks) return void this.cantThink();
+    this.turn(random);
+  }
+
+  /** He turns them round to the real person. From here on they write, and he doesn't. */
+  turn(random = Math.random) {
+    if (!this.who && this.gone) return this.listen();
+    this.phase = "write";
+    const list = !this.who ? TURNS.nobody : this.serious ? TURNS.serious : TURNS.light;
+    return this.say(list[0]) || this.say(this.#oneOf(list, random));
+  }
+
+  cantThink() {
+    this.phase = "write";
+    return this.say(CANT_THINK[0]);
+  }
+
+  /** They ask him to write it. He says no. If he has to save his words, he only shakes his head. */
+  refuse(random = Math.random) {
+    this.refused++;
+    const { light, again, serious, short, shortAndSerious } = REFUSALS;
+    const saving = this.serious ? shortAndSerious : short;
+    const list = this.refused > 2 ? saving : this.serious ? serious : this.refused === 1 && this.who ? light : again;
+    return this.say(this.#oneOf(list, random)) || this.say(this.#oneOf(saving, random));
+  }
+
+  /** The person has died, is dangerous, or it just can't be said. Nobody asks why. */
+  listen() {
+    this.phase = "listen";
+    return this.say(this.questions >= MOST_QUESTIONS && this.gone ? TOLD_ME[0] : THEN_TELL_ME);
+  }
+
+  thanks(random = Math.random) {
+    return this.say(this.#oneOf(TOLD_ME, random));
+  }
+
+  keepsItHere() {
+    return this.used.includes(STAYS) ? false : this.say(STAYS);
+  }
+
+  // ---- his letter ----
+
+  /** All the words he has left: for the next friend, or for the visitor if they couldn't tell the person. */
+  letter(random = Math.random) {
+    const list = this.phase === "listen" ? LETTERS.forYou : !this.who ? LETTERS.nobody : this.serious ? LETTERS.serious : LETTERS.light;
+    const from = Math.floor(random() * list.length);
+    for (let i = 0; i < list.length; i++) {
+      const letter = fit(this.fill(list[(from + i) % list.length], { toTheNext: this.phase !== "listen" }), this.left);
+      if (letter) return letter;
+    }
+    throw new Error(`no letter has ${this.left} words`);
+  }
+
+  // ---- "He wrote none of this." ----
+
+  /** True if the message holds a run of his own words. Then the page must not say that he wrote none of it. */
+  hasHisWords(message) {
+    const theirs = ` ${plain(message).join(" ")} `;
+    return this.lines.some(({ he }) => {
+      const his = plain(he ?? "");
+      return his.some((_, i) => i + RUN <= his.length && theirs.includes(` ${his.slice(i, i + RUN).join(" ")} `));
+    });
+  }
+}
+
+const plain = (text) => splitWords(text.toLowerCase()).map((word) => word.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
+const nameOf = (label) => label.toLowerCase().replace(/^(your|the) /u, "").split(" ").filter((part) => part.length > 2 || label.length < 4);
+const sameName = (a, b) => {
+  const [one, two] = [a, b].map((name) => name.toLowerCase().replace(/^(my|your|the) /u, "").trim());
+  return Boolean(one && two) && (one === two || ` ${one} `.includes(` ${two} `) || ` ${two} `.includes(` ${one} `));
+};
+
+/** Something that a visitor typed, ready to be used: nothing invisible in it, and never longer than the page allows. */
+export const clean = (text) => (typeof text === "string" ? text : "").replace(/\t/gu, " ").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/gu, "").trim().slice(0, LONGEST_TEXT);
