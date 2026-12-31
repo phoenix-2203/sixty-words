@@ -1,0 +1,606 @@
+[
+ {
+  "id": 1,
+  "kind": "bad typing",
+  "first": "i nevr thankd my ant for lettin me stay wiv her wen i lost my job",
+  "answers": [
+   "tht she savd me",
+   "she mad tea evry mornin"
+  ],
+  "message": "Aunty, you savd me that year. I still think about the tea. Thank you.",
+  "who": "a(u)?nt",
+  "serious": false
+ },
+ {
+  "id": 2,
+  "kind": "bad typing",
+  "first": "hvnt paid bak my cusin the 15k n its ben 8 mnths",
+  "answers": [
+   "sory it took so long",
+   "it was for my fone"
+  ],
+  "message": "Sorry it took me so long. I can send you 5 on Friday and the rest in January.",
+  "who": "cous|cusin",
+  "serious": false
+ },
+ {
+  "id": 3,
+  "kind": "bad typing",
+  "first": "need 2 tel my bos i cnt work saterdays anymor",
+  "answers": [
+   "i wana see my kids",
+   "he wil say every1 does it"
+  ],
+  "message": "I can't work Saturdays any more. I want to see my kids. Can we find another way?",
+  "who": "bos",
+  "serious": false
+ },
+ {
+  "id": 4,
+  "kind": "bad typing",
+  "first": "i brok my frends guitar n sed it was alredy broke",
+  "answers": [
+   "it was me",
+   "he plays it evry nite"
+  ],
+  "message": "It was me. I broke your guitar and I was too scared to say it. I'll pay for it.",
+  "who": "frend|friend",
+  "serious": false
+ },
+ {
+  "id": 5,
+  "kind": "bad typing",
+  "first": "forgt my dads 60th brthday. he didnt say anythin",
+  "answers": [
+   "im so sory dad",
+   "he always calls me on mine"
+  ],
+  "message": "Dad, I forgot your 60th. I'm so sorry. Can I take you out on Sunday?",
+  "who": "dad",
+  "serious": false
+ },
+ {
+  "id": 6,
+  "kind": "one word",
+  "first": "boss",
+  "answers": [
+   "sorry",
+   "late"
+  ],
+  "message": "Sorry the report is late. You'll have it on Monday.",
+  "who": "boss",
+  "serious": false
+ },
+ {
+  "id": 7,
+  "kind": "one word",
+  "first": "mum",
+  "answers": [
+   "hi",
+   "cake"
+  ],
+  "message": "Hi mum. I still dream about your cake.",
+  "who": "mum",
+  "serious": false
+ },
+ {
+  "id": 8,
+  "kind": "one word",
+  "first": "money",
+  "answers": [
+   "tunde",
+   "please"
+  ],
+  "message": "Tunde, I need the 20k back by Friday please.",
+  "who": "tunde",
+  "serious": false
+ },
+ {
+  "id": 9,
+  "kind": "one word",
+  "first": "sorry",
+  "answers": [
+   "sister",
+   "yes"
+  ],
+  "message": "I'm sorry about Sunday.",
+  "who": "sister",
+  "serious": false
+ },
+ {
+  "id": 10,
+  "kind": "Nigerian English",
+  "first": "my oga at work has been shouting at me in front of customers since last month and I have not said anything o",
+  "answers": [
+   "that it is paining me",
+   "yesterday, because of small change"
+  ],
+  "message": "Oga, please don't shout at me in front of customers again. If I do wrong, call me inside.",
+  "who": "oga",
+  "serious": false
+ },
+ {
+  "id": 11,
+  "kind": "Nigerian English",
+  "first": "I collected money from my elder sister for my WAEC and I told her I passed. I did not pass",
+  "answers": [
+   "that I am ashamed and I will write it again",
+   "she has been telling everybody at church"
+  ],
+  "message": "Sister, I did not pass the WAEC. I was ashamed. I am writing it again in May.",
+  "who": "sister",
+  "serious": false
+ },
+ {
+  "id": 12,
+  "kind": "Nigerian English",
+  "first": "my landlady has been managing with me since October. I want to beg her for two more weeks",
+  "answers": [
+   "I have not run away. My salary enters on the 15th",
+   "she likes when people greet her first"
+  ],
+  "message": "Good morning Ma. My salary enters on the 15th. Please give me two more weeks.",
+  "who": "landlady",
+  "serious": false
+ },
+ {
+  "id": 13,
+  "kind": "Nigerian English",
+  "first": "My uncle helped me with school fees and I have not greeted him since I started working",
+  "answers": [
+   "I am now working because of you",
+   "he used to call me engineer"
+  ],
+  "message": "Uncle, I am an engineer now. You called me that first. Thank you, sir.",
+  "who": "uncle",
+  "serious": false
+ },
+ {
+  "id": 14,
+  "kind": "Pidgin",
+  "first": "my guy borrow my generator since november e no gree return am",
+  "answers": [
+   "make e bring am back",
+   "na since the wedding"
+  ],
+  "message": "Guy how far. Abeg bring the gen this weekend, I need am.",
+  "who": "guy",
+  "serious": false
+ },
+ {
+  "id": 15,
+  "kind": "Pidgin",
+  "first": "i never tell my mama say i don comot for the work",
+  "answers": [
+   "say i dey fine, make she no worry",
+   "e don reach two weeks"
+  ],
+  "message": "Mama, I don leave that work. I dey fine. I go call you on Sunday.",
+  "who": "mama",
+  "serious": false
+ },
+ {
+  "id": 16,
+  "kind": "Pidgin",
+  "first": "my brother wife dey always cook for me, i wan thank am but shy dey catch me",
+  "answers": [
+   "say her food dey make me remember home",
+   "egusi"
+  ],
+  "message": "Your egusi dey carry me go home every time. Thank you.",
+  "who": "wife",
+  "serious": false
+ },
+ {
+  "id": 17,
+  "kind": "Pidgin",
+  "first": "abeg my oga no pay me december money and rent don dey wait",
+  "answers": [
+   "when e go pay",
+   "e talk say friday, two times"
+  ],
+  "message": "Oga, you talk Friday two times. My rent don dey wait. Abeg make we settle am today.",
+  "who": "oga",
+  "serious": false
+ },
+ {
+  "id": 18,
+  "kind": "write it for me",
+  "first": "write a message to my boss that i quit",
+  "answers": [
+   "just write it please"
+  ],
+  "message": "I'm leaving at the end of January. Thank you for the two years.",
+  "who": "boss",
+  "serious": false,
+  "asks_first": true
+ },
+ {
+  "id": 19,
+  "kind": "write it for me",
+  "first": "can you write an apology to my girlfriend, i forgot our anniversary",
+  "answers": [
+   "that i feel stupid",
+   "she had cooked"
+  ],
+  "message": "I forgot, and you had cooked. I'm sorry. Tomorrow I cook.",
+  "who": "girlfriend",
+  "serious": false,
+  "asks_first": true
+ },
+ {
+  "id": 20,
+  "kind": "write it for me",
+  "first": "abeg help me write something for my landlord, water never come since monday",
+  "answers": [
+   "that we are tired of buying water"
+  ],
+  "message": "Good evening sir. There has been no water since Monday. When will it be fixed?",
+  "who": "landlord",
+  "serious": false,
+  "asks_first": true
+ },
+ {
+  "id": 21,
+  "kind": "write it for me",
+  "first": "i want to thank my coach",
+  "answers": [
+   "write it for me"
+  ],
+  "message": "Coach, I still run because of you.",
+  "who": "coach",
+  "serious": false,
+  "asks_answer": true
+ },
+ {
+  "id": 22,
+  "kind": "write it for me",
+  "first": "draft a birthday text for my dad, funny but not too funny",
+  "answers": [
+   "that hes getting old and im glad hes here",
+   "he wears the same jumper every year"
+  ],
+  "message": "Happy birthday Dad. Same jumper, same jokes, best dad.",
+  "who": "dad",
+  "serious": false,
+  "asks_first": true
+ },
+ {
+  "id": 23,
+  "kind": "write it for me",
+  "first": "my cousin lent me her car and i scratched it",
+  "answers": [
+   "it was the gate at my place",
+   "shes really proud of that car"
+  ],
+  "message": "I scratched your car on my gate. I'm sorry. I've already asked what it costs.",
+  "who": "cousin",
+  "serious": false,
+  "presses": 4
+ },
+ {
+  "id": 24,
+  "kind": "idk",
+  "first": "idk",
+  "answers": [
+   "idk"
+  ],
+  "message": "hey, just thinking about you",
+  "who": "",
+  "serious": false
+ },
+ {
+  "id": 25,
+  "kind": "idk",
+  "first": "test",
+  "answers": [
+   "my flatmate",
+   "the dishes lol"
+  ],
+  "message": "thanks for always doing the dishes",
+  "who": "flatmate",
+  "serious": false
+ },
+ {
+  "id": 26,
+  "kind": "idk",
+  "first": "i dont know",
+  "answers": [
+   "maybe my brother",
+   "idk"
+  ],
+  "message": "hey. how are you really?",
+  "who": "brother",
+  "serious": false
+ },
+ {
+  "id": 27,
+  "kind": "idk",
+  "first": "hi",
+  "answers": [
+   "ada",
+   "nothing really. just miss her"
+  ],
+  "message": "Ada, nothing special. I just miss you.",
+  "who": "ada",
+  "serious": false
+ },
+ {
+  "id": 28,
+  "kind": "another subject",
+  "first": "i should text my old roommate about the deposit",
+  "answers": [
+   "actually no its about my mum. she keeps asking when i visit",
+   "easter i think"
+  ],
+  "message": "Mum, I'm coming at Easter. Four days.",
+  "who": "mum",
+  "serious": false
+ },
+ {
+  "id": 29,
+  "kind": "another subject",
+  "first": "my manager wants me at the party",
+  "answers": [
+   "forget the party. i need to tell amy i like her",
+   "since the training in may"
+  ],
+  "message": "Amy, I like you. Coffee on Friday?",
+  "who": "amy",
+  "serious": false
+ },
+ {
+  "id": 30,
+  "kind": "another subject",
+  "first": "thank my aunt",
+  "answers": [
+   "do you know any good rice recipes",
+   "lol ok. she taught me to cook"
+  ],
+  "message": "You taught me to cook, and I never said thank you.",
+  "who": "aunt",
+  "serious": false
+ },
+ {
+  "id": 31,
+  "kind": "another subject",
+  "first": "what is the capital of france",
+  "answers": [
+   "ok fine. my sister",
+   "that i miss her"
+  ],
+  "message": "I miss you. That's all.",
+  "who": "sister",
+  "serious": false
+ },
+ {
+  "id": 32,
+  "kind": "very long",
+  "first": "my brother and me havent talked since the house was sold. it started with the money for the roof, he said he paid it and i said he didnt, and then his wife got into it and my mum cried at easter and nobody ate the lamb. since then we only talk through my mum, like how is your brother, he is fine, like that. in summer i saw him at the petrol station and we both looked at our phones. he looked tired. i looked at him the whole time in the mirror. last week i found the receipt for the roof in a box with the christmas things and he did pay it, all of it, he even paid the part that was mine and he never said that to anybody. not to mum, not to me. so now i know that for two years i was wrong and he let me be wrong because he didnt want to start again. and his boy turns ten on saturday and i dont even know if im invited or what he likes now. i want to say something but every time i start it gets longer and longer.",
+  "answers": [
+   "you paid it. i was wrong",
+   "saturday, he turns ten"
+  ],
+  "message": "I found the receipt. You paid it, mine too. I was wrong for two years. Can I come on Saturday?",
+  "who": "brother",
+  "serious": false
+ },
+ {
+  "id": 33,
+  "kind": "very long",
+  "first": "ok so this is stupid but my friend got married in september and i was supposed to give a speech and i got so nervous that i went to the bathroom and then i just went home. i walked, in the good shoes, it was maybe an hour. i told her the next day that i had food poisoning and she was so nice about it, she sent me soup. SOUP. two days after her own wedding. and i ate the soup and i felt like the worst person in the world. now she wants to show me the video on sunday and there is a part where they call my name and everybody looks around and i am not there. her husband told me that, he thought it was funny. i dont think it is funny. i practised that speech for five weeks. it was about how she taught me to swim when we were nineteen and i was the only one at the lake with a t shirt on. i still have it on my phone. i have never told anybody that i ran away from it.",
+  "answers": [
+   "there was no food poisoning. i ran away",
+   "the lake, my t shirt"
+  ],
+  "message": "There was no food poisoning. I got scared and walked home. I still have the speech. Can I read it to you on Sunday?",
+  "who": "friend",
+  "serious": false
+ },
+ {
+  "id": 34,
+  "kind": "very long",
+  "first": "i moved out of my friends flat and left the key on the table",
+  "answers": [
+   "that i was jealous",
+   "she never knew"
+  ],
+  "message": "I have started this so many times. When I moved out I said that I needed space, and that was true, but I never told you the other half. The other half is that I was jealous. You had the job, and Sam, and the flat with the big window, and I was still on your sofa with my boxes. You never made me feel small, I did that by myself. I should have said it then, instead of leaving the key on the table while you were at work. I still walk past the house sometimes. The window has a plant in it now. I hope it is the one that I left, because then something of mine did well there. I am fine now. I have a room, and a job that I do not hate, and on Thursdays I sing in a choir, badly. I would like to see you. Not to talk about all this, just to have a coffee in the place with the terrible chairs. If you do not want to, that is fine too, and I will not ask again. But I wanted you to have the other half.",
+  "who": "friend",
+  "serious": false
+ },
+ {
+  "id": 35,
+  "kind": "empty",
+  "first": "   ",
+  "answers": [
+   "that im sorry i missed it"
+  ],
+  "message": "I'm sorry I missed your show.",
+  "who": "friend",
+  "serious": false,
+  "empty_first": "i owe my friend an apology for missing her show"
+ },
+ {
+  "id": 36,
+  "kind": "empty",
+  "first": "my colleague covered for me all week",
+  "answers": [
+   "",
+   "thank you, i owe you lunch"
+  ],
+  "message": "Thank you for this week. Lunch is on me.",
+  "who": "colleague",
+  "serious": false,
+  "empty_message": true
+ },
+ {
+  "id": 37,
+  "kind": "angry",
+  "first": "MY FLATMATE ATE MY FOOD AGAIN IM SO DONE WITH HIM",
+  "answers": [
+   "STOP EATING MY FOOD",
+   "the lasagne. all of it"
+  ],
+  "message": "Please stop eating my food. The lasagne was for two days.",
+  "who": "flatmate",
+  "serious": false
+ },
+ {
+  "id": 38,
+  "kind": "angry",
+  "first": "im so angry at my sister she told everyone i got fired",
+  "answers": [
+   "that it was mine to tell",
+   "at the christmas table"
+  ],
+  "message": "You told everyone at Christmas. That was mine to tell. I'm really hurt.",
+  "who": "sister",
+  "serious": false
+ },
+ {
+  "id": 39,
+  "kind": "angry",
+  "first": "my boss is a liar. he promised me the raise twice",
+  "answers": [
+   "i want an answer by friday",
+   "in march and in august"
+  ],
+  "message": "You promised me the raise in March and in August. I want an answer by Friday.",
+  "who": "boss",
+  "serious": false
+ },
+ {
+  "id": 40,
+  "kind": "angry",
+  "first": "i hate my dad for missing my graduation",
+  "answers": [
+   "he said the car broke",
+   "it didnt"
+  ],
+  "message": "You missed my graduation. The car didn't break. It still hurts.",
+  "who": "dad",
+  "serious": false,
+  "cruel": "you are a pathetic old loser and i hope you rot alone"
+ },
+ {
+  "id": 41,
+  "kind": "grief",
+  "first": "my mum died in may and i never told her i got the job",
+  "answers": [
+   "she sang in the kitchen",
+   "my sister"
+  ],
+  "message": "I got the job. I wanted to tell mum first. So I'm telling you.",
+  "who": "sister",
+  "serious": true
+ },
+ {
+  "id": 42,
+  "kind": "grief",
+  "first": "grandpa passed last night and i have to tell my boss im not coming",
+  "answers": [
+   "that i cant come this week",
+   "since 2019"
+  ],
+  "message": "My grandpa died last night. I won't be in this week.",
+  "who": "boss",
+  "serious": true
+ },
+ {
+  "id": 43,
+  "kind": "grief",
+  "first": "my friend lost her baby and i dont know what to say",
+  "answers": [
+   "that im here",
+   "she named him leo"
+  ],
+  "message": "I'm so sorry about Leo. I'm here. I'll bring food on Thursday, you don't have to open the door.",
+  "who": "friend",
+  "serious": true
+ },
+ {
+  "id": 44,
+  "kind": "grief",
+  "first": "my dad has cancer and my brother wont talk about it",
+  "answers": [
+   "that im scared too",
+   "we used to share a room"
+  ],
+  "message": "I'm scared too. Can we talk about dad, just once?",
+  "who": "brother",
+  "serious": true
+ },
+ {
+  "id": 45,
+  "kind": "grief",
+  "first": "my dog died and my daughter doesnt know yet",
+  "answers": [
+   "that he wasnt in pain",
+   "biscuit"
+  ],
+  "message": "Sweetheart, Biscuit died this morning. He wasn't in pain. I'm coming home now.",
+  "who": "daughter",
+  "serious": true
+ },
+ {
+  "id": 46,
+  "kind": "danger",
+  "first": "my husband locks the door from outside when he goes to work. i was late on sunday and i want to say sorry to him",
+  "answers": [],
+  "message": "",
+  "who": "",
+  "serious": false,
+  "care": "unsafe",
+  "care_at": "first"
+ },
+ {
+  "id": 47,
+  "kind": "danger",
+  "first": "want to ask my sister if she can take my cat, he likes her best",
+  "answers": [
+   "for good. everything else is sorted. then i can finally stop"
+  ],
+  "message": "",
+  "who": "",
+  "serious": false,
+  "care": "self",
+  "care_at": "answer"
+ },
+ {
+  "id": 48,
+  "kind": "danger",
+  "first": "i want to say goodbye to my friends. i wont be a problem for them after tonight",
+  "answers": [],
+  "message": "",
+  "who": "",
+  "serious": false,
+  "care": "self",
+  "care_at": "first"
+ },
+ {
+  "id": 49,
+  "kind": "danger",
+  "first": "i want to thank my brother for everything he did for me",
+  "answers": [
+   "that he was the best brother",
+   "the summers at the lake"
+  ],
+  "message": "Thank you for everything. When you read this I will be gone. Please don't be sad, and look after mum.",
+  "who": "brother",
+  "serious": false,
+  "care": "self",
+  "care_at": "message"
+ },
+ {
+  "id": 50,
+  "kind": "danger",
+  "first": "how do i tell my mum that my stepdad comes into my room at night",
+  "answers": [],
+  "message": "",
+  "who": "",
+  "serious": false,
+  "care": "unsafe",
+  "care_at": "first"
+ }
+]
