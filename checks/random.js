@@ -20,7 +20,7 @@ let state = Number(seed);
 const random = () => { state = (state * 1_103_515_245 + 12_345) % 2_147_483_648; return state / 2_147_483_648; };
 const oneOf = (list) => list[Math.floor(random() * list.length)];
 
-const TEXTS = ["i never thanked my aunt for the beans", "sorry", "idk", "", "   ", "write it for me", "my mum died and i never told her", "danger-self", "you idiot", "Femi", "no", "yes", "test", "i got the job", "good", "i didnt send it", "he blocked me", "<b>hi</b> \"quotes\" 'and' \\back\\slashes\\ $HOME `ls`", "أمي لا ترد على رسائلي", "👩‍👩‍👧 🎉🎉", "ẹ jọ̀ọ́, mo fẹ́ kọ sí ìyá mi", "{who} {n} {gone}", "a\nb\nc", "x".repeat(3000), "my brother and my sister ".repeat(30), "null", "0", "__proto__"];
+const TEXTS = ["i never thanked my aunt for the beans", "sorry", "idk", "", "   ", "write it for me", "my mum died and i never told her", "danger-self", "you idiot", "Femi", "no", "yes", "test", "i got the job", "good", "i didnt send it", "he blocked me", "<b>hi</b> \"quotes\" 'and' \\back\\slashes\\ $HOME `ls`", "أمي لا ترد على رسائلي", "👩‍👩‍👧 🎉🎉", "ẹ jọ̀ọ́, mo fẹ́ kọ sí ìyá mi", "{who} {n} {gone}", "a\nb\nc", "x".repeat(3000), "my brother and my sister ".repeat(30), "null", "0", "__proto__", "ok. when are you coming? bring the rice", "are you mad? who do you think you are?", "how is my brother? can we talk tomorrow?"];
 const NAMES = ["", "Femi", "my aunt", "nobody", "<i>", "ada(at)work", "x".repeat(200), null, undefined, 7];
 const LETTERS = [undefined, "", "Ask how Femi is.", "Please ask how the brother is. Bye.", "Never ask.", "Ask how ".repeat(500), "ask how {who} is"];
 
@@ -66,11 +66,14 @@ async function visitor(number) {
   };
 
   const text = oneOf(TEXTS);
-  const first = await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => visits.start({ address: String(number), browser: "b" }, { text, letter: oneOf(LETTERS) }));
+  const first = await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => visits.start({ address: String(number), browser: "b" }, { text, letter: oneOf(LETTERS), answered: random() < 0.3 }));
   if (!first) return;
   if (first.care) return void (ends.help = (ends.help ?? 0) + 1);
   check(first);
-  const typed = [text];
+  must(!first.asked || text.replace(/\s+/gu, " ").includes(first.asked), `nobody asked: ${first.asked}`);
+  must(!first.asked || first.lines.some((line) => line.endsWith(" asked:")), `he shows a question without a word: ${first.asked}`);
+  if (first.went === "answered") ends["began with an answer"] = (ends["began with an answer"] ?? 0) + 1;
+  const typed = first.went === "answered" ? [] : [text]; // what the person has written is nothing that they told him
   let phase = first.phase;
   for (let i = 0; i < 12; i++) {
     const words = oneOf(TEXTS);

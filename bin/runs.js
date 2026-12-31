@@ -15,6 +15,19 @@ const call = async (path, body) => {
 };
 
 const runs = {};
+/** From the message to the last page. */
+async function ends(id, steps, visit, message, who) {
+  steps.push({ message });
+  const { list, lines = [], left = steps.findLast((step) => step.he).left, missing = "" } = await call(`${visit}/check`, { message, who });
+  steps.push({ done: { list, lines, left, missing } });
+  const end = await call(`${visit}/finish`, { message: missing ? addTo(message, missing) : message, who });
+  const { proof } = await call(`${visit}/proof`);
+  if (!proof) throw new Error(`${id}: nobody has confirmed that his computer is gone`);
+  steps.push({ end: { name: end.who?.label ?? who, letter: end.letter, seconds: proof.seconds } }, { next: end.who ?? whoIn(end.letter) });
+  runs[id] = steps;
+  console.log(id, "seen:", list.length, "missing:", missing || "-", "gone after", proof.seconds, "s");
+}
+
 for (const [id, story] of Object.entries(STORIES)) {
   const steps = [];
   const he = ({ lines, left, phase, who }) => steps.push({ he: lines, left, ...(phase === "write" && { who }) });
@@ -34,17 +47,15 @@ for (const [id, story] of Object.entries(STORIES)) {
     steps.push({ press: "refuse" });
     he(await call(`${visit}/refuse`, { who, text: "" }));
   }
-  steps.push({ message: story.message });
-  const seen = await call(`${visit}/check`, { message: story.message, who });
-  const { list, lines = [], left = steps.findLast((step) => step.he).left, missing = "" } = seen;
-  steps.push({ done: { list, lines, left, missing } });
-  const end = await call(`${visit}/finish`, { message: missing ? addTo(story.message, missing) : story.message, who });
-  const { proof } = await call(`${visit}/proof`);
-  if (!proof) throw new Error(`${id}: nobody has confirmed that his computer is gone`);
-  steps.push({ end: { name: end.who?.label ?? who, letter: end.letter, seconds: proof.seconds } }, { next: end.who ?? whoIn(end.letter) });
-  runs[id] = steps;
-  console.log(id, "seen:", list.length, "missing:", missing || "-", "gone after", proof.seconds, "s");
+  await ends(id, steps, visit, story.message, who);
 }
+
+// Three days later: Femi has answered, and the next friend has the letter from the first visit.
+const { later } = STORIES.owe;
+const { letter } = runs.owe.find((step) => step.end).end;
+const back = await call("/visits", { text: later.answer, letter, answered: true, browser: "runs", test: true });
+if (!back.asked) throw new Error("later: he has not noticed the question");
+await ends("later", [{ hello: back.who }, { you: later.answer }, { he: back.lines.slice(1), left: back.left, who: back.who, asked: back.asked }], `/visits/${back.id}`, later.message, back.who.label);
 
 const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });
 writeFileSync(file, `// Real visits, written down word for word by bin/runs.js: what the example's visitor typed, what he said, how many

@@ -8,10 +8,10 @@ import { calm, wait } from "./motion.js";
 
 /**
  * @param {object[]} steps  one visit from runs.js
- * @param {object} page  what app.js lends: desk, ask(part), paper(person), shows(what he noticed, what they typed), adds(), end(visit), next(who)
+ * @param {object} page  what app.js lends: desk, ask(part), paper(person), shows(what he noticed, what they typed), adds(), asks(lines, left, question), end(visit), next(who)
  * @param {AbortSignal} signal  "Stop" was pressed
  */
-export async function play(steps, { desk, ask, paper, shows, adds, end, next }, signal) {
+export async function play(steps, { desk, ask, paper, shows, adds, asks, end, next }, signal) {
   const [say, message] = ["say", "message"].map((id) => document.getElementById(id));
   const pause = async (seconds) => { await wait(seconds * 1000); signal.throwIfAborted(); };
   const talked = { first: "", slips: [], his: [] };
@@ -48,11 +48,17 @@ export async function play(steps, { desk, ask, paper, shows, adds, end, next }, 
       desk.aside("He's reading", "reads");
       await pause(0.6);
     },
-    async he(lines, { left, who }) {
+    /** Three days later: the next friend begins. */
+    async hello(who) {
+      next(who);
+      await pause(1.6);
+    },
+    async he(lines, { left, who, asked }) {
       if (who && part !== "write") paper(who);
       part = who ? "write" : part;
       talked.his.push(...lines);
-      desk.speak(lines, left);
+      if (asked) asks(lines, left, asked);
+      else desk.speak(lines, left);
       await read(lines.join(" "));
     },
     press: () => press("[data-does=refuse]"),

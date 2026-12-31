@@ -565,7 +565,7 @@ async function watch(id = "owe", why = "") {
   const bar = $("#example");
   const [{ RUNS, DAY }, { play }] = await Promise.all([import("./runs.js"), import("./example.js")]);
   watching = new AbortController();
-  now.story = "";
+  Object.assign(now, { story: "", answered: id === "later" });
   marksStory();
   desk.main.inert = true;
   bar.hidden = false;
@@ -573,8 +573,9 @@ async function watch(id = "owe", why = "") {
   $("#example .quiet").textContent = "Stop";
   await play(RUNS[id], {
     desk, ask, paper, adds,
+    asks: (lines, left, asked) => { now.asked = asked; return showsTheQuestion(lines, left); },
     shows: (seen, slips) => { now.slips = slips; return shows(seen); },
-    end: (visit) => showTheEnd(visit, "Copied."),
+    end: (visit) => showTheEnd({ ...visit, answered: now.answered }, "Copied."),
     next: (person) => { desk.fresh(); ask("hello", ""); desk.speak([hello(person)], SHEET - countWords(hello(person))); },
   }, watching.signal).catch(() => {});
   if (!watching.signal.aborted) {

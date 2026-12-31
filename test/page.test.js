@@ -41,12 +41,13 @@ test("the visits that can be watched are whole: his words are counted, the texts
   const { STORIES } = await import("../shared/stories.js");
   const { RUNS, DAY } = await import("../public/runs.js");
   assert.match(DAY, /^\d{1,2} \w+ 202\d$/u); // bin/runs.js writes them down on the real page
-  assert.deepEqual(Object.keys(RUNS), Object.keys(STORIES));
+  assert.deepEqual(Object.keys(RUNS), [...Object.keys(STORIES), "later"]);
+  const { answer, message } = STORIES.owe.later;
   for (const [id, steps] of Object.entries(RUNS)) {
-    const story = STORIES[id];
+    const story = STORIES[id] ?? { first: answer, answers: [], message };
     const all = (what) => steps.filter((step) => what in step).map((step) => step[what]);
     assert.deepEqual([all("you"), all("message")], [[story.first, ...story.answers].slice(0, all("you").length), [story.message]], id);
-    let left = 60;
+    let left = 60 - (id === "later" ? countWords("How is Femi?") : 0);
     for (const step of steps) {
       const { lines, left: now } = step.done ?? { lines: step.he, left: step.left };
       if (!lines) continue;
@@ -60,6 +61,7 @@ test("the visits that can be watched are whole: his words are counted, the texts
   }
   assert.deepEqual(RUNS.owe.find((step) => step.done).done.missing, "i was ashamed");
   assert.equal(RUNS.thanks.find((step) => step.done).done.lines[0], "It's all there.");
+  assert.equal(RUNS.later.find((step) => step.asked).asked, "when are you coming?");
 });
 
 test("the three sentences are on the page, word for word", () => {

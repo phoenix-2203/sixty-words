@@ -1,6 +1,6 @@
 // Writes down once what the AI finds in the three ready stories. Runs only on the Sprite called sixty-front:
 //   node bin/know.js content/known.json          all three, about 15 answers of the AI
-//   node bin/know.js content/known.json owe      only one, and the others stay as they are
+//   node bin/know.js content/known.json owe      only one, and the others stay as they are. "later": Femi has answered
 // It plays each story with the real code and the real AI, and with computers that are only folders.
 
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -47,6 +47,11 @@ for (const [id, story] of Object.entries(STORIES).filter(([name]) => !process.ar
   said.push(...step.lines ?? []);
   const seen = await visits.check(visit, { message: story.message, who: step.who?.label ?? "" });
   console.log(id, JSON.stringify({ said, phase: step.phase, who: step.who, care: step.care, seen: seen.list, lines: seen.lines }));
+}
+if (["later", undefined].includes(process.argv[3])) {
+  const { answer, message } = STORIES.owe.later;
+  const { id, asked, lines, care } = await visits.start({ address: "here", browser: "know" }, { text: answer, letter: "Ask how Femi is.", answered: true, test: true });
+  console.log("later", JSON.stringify({ asked, lines, care, seen: care ? null : await visits.check(id, { message, who: "Femi" }) }));
 }
 console.log(JSON.stringify(groq.limits));
 writeFileSync(process.argv[2], `${JSON.stringify(known, null, 1)}\n`);
