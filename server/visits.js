@@ -168,6 +168,19 @@ export class Visits {
     return { proof: await seat.deleted };
   }
 
+  /**
+   * For anybody who wants to see it for themselves: what is on his computer, read from there right now.
+   * After the end the same question goes to Fly.io, and the answer is that there is no such computer.
+   */
+  async computer(id) {
+    const seat = this.#seats.get(id);
+    if (!seat) throw new Refusal("cleared");
+    const { computer: name } = seat;
+    if (!seat.deleted) return this.#step(id, async () => ({ name, there: true, ...(await this.#does(seat, "show")) }));
+    await seat.deleted;
+    return { name, there: await this.sprites.exists(name), where: this.sprites.where };
+  }
+
   /** They want to stop here. His notes go at once. */
   leave(id) {
     const seat = this.#seats.get(id);

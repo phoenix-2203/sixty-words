@@ -5,6 +5,7 @@
 // Everything else happens here: he counts his words, he decides what to say, and he writes his letter.
 
 import { readFileSync, renameSync, writeFileSync } from "node:fs";
+import { uptime } from "node:os";
 import { fileURLToPath } from "node:url";
 import { MOST_QUESTIONS, Visit } from "./visit.js";
 
@@ -56,6 +57,8 @@ function write(file, value) {
 }
 
 function step(name, data) {
+  // Somebody wants to see for themselves what is written down here. They get the file as it is.
+  if (name === "show") return { notes: readFileSync(NOTES, "utf8"), seconds: Math.round(uptime()) };
   const visit = Visit.from(read(NOTES));
   const [parts, does] = DOES[name];
   if (!parts.includes(visit.phase)) return { no: "not-now", phase: visit.phase };
