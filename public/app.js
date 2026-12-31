@@ -196,11 +196,22 @@ function finish({ words, copied, answer }) {
   visit = null;
   now.id = null;
   remember();
-  if (now.letter) friend.proof().then(({ proof }) => { $("#proof").textContent = proof ? `The computer with his notes is deleted. Fly.io confirmed it after ${proof.seconds} seconds.` : "The computer with his notes is being deleted. Fly.io hasn't confirmed it yet."; }, () => {});
+  if (now.letter) proves(friend, now);
+}
+
+const IS_GONE = (seconds) => `His computer is deleted. Fly.io confirmed it after ${seconds} seconds.`;
+
+/** Is his computer really gone? Fly's answer comes after a few seconds. */
+async function proves(friend, mine) {
+  const { proof } = await friend.proof().catch(() => ({ proof: undefined }));
+  if (proof === undefined || now !== mine) return; // nobody knows, or you are at your next message
+  mine.gone = proof?.seconds;
+  $("#proof").textContent = proof ? IS_GONE(proof.seconds) : "His computer is being deleted. Fly.io hasn't confirmed it yet.";
+  remember();
 }
 
 /** What you told him and what you wrote, side by side. */
-function showTheEnd({ first, message: words, name, met, his = [], letter }, status = "") {
+function showTheEnd({ first, message: words, name, met, his = [], letter, gone }, status = "") {
   $("#rough").textContent = first;
   $(".rough h3").textContent = met ? "What you told him" : "What you typed first";
   $("#to").textContent = name || "them";
@@ -209,7 +220,7 @@ function showTheEnd({ first, message: words, name, met, his = [], letter }, stat
   $("#next").hidden = !letter;
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status;
-  $("#proof").textContent = "";
+  $("#proof").textContent = gone ? IS_GONE(gone) : "";
   notice.hidden = true;
   desk.show("last");
   desk.light.morning(2600);
