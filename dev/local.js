@@ -11,6 +11,7 @@ import { createApp } from "../server/app.js";
 import { Awake } from "../server/awake.js";
 import * as config from "../server/config.js";
 import { Friends } from "../server/friends.js";
+import { Known } from "../server/known.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
 import { OwnAi } from "../server/own-ai.js";
@@ -22,6 +23,7 @@ import { Voice, recordings } from "../server/voice.js";
 import { LocalSprites } from "./local-sprites.js";
 import { PretendAi } from "./pretend-ai.js";
 
+const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
 const slow = Number(process.env.SLOW ?? 1);
 const sprites = new LocalSprites({ slow });
 if (process.env.FLY === "down") sprites.fail.create = 503;
@@ -30,7 +32,7 @@ const ai = new PretendAi({ slow, down: process.env.AI === "down" });
 const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
-  mind: new Mind({ ai, readers: ["pretend"], guards: ["pretend"] }),
+  mind: new Mind({ ai, readers: ["pretend"], guards: ["pretend"], known: new Known(folder("../content/known.json")) }),
   own: new OwnAi(),
   limits: new Limits({ file: join(mkdtempSync(join(tmpdir(), "sixty-")), "today.json"), perDay: 1000, perBrowser: 1000, perAddress: 1000 }),
   sent: new Sent({ file: join(process.env.DATA ?? mkdtempSync(join(tmpdir(), "sixty-")), "sent.json") }),
@@ -39,7 +41,6 @@ const visits = new Visits({
   quietMinutes: Number(process.env.QUIET ?? config.QUIET_MINUTES),
 });
 
-const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
 const voice = new Voice({ recorded: recordings(folder("../voice")), find: () => Promise.reject(new Error("only on the Sprite")) });
 const data = process.env.DATA ?? mkdtempSync(join(tmpdir(), "sixty-"));
 const push = new Push({ file: join(data, "signal-key.pem"), fetch: async () => (console.log("a signal would be sent now"), { status: 201 }) });

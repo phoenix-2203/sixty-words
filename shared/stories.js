@@ -13,15 +13,15 @@ export const STORIES = {
   },
   thanks: {
     name: "Thanks I never said",
-    first: "my aunt let me stay with her when i lost my job. i never thanked her",
+    first: "my aunt let me stay with her for a year. i never thanked her",
     answers: ["thank you for the bed and the rice", "the rice on sunday nights"],
-    message: "Aunty, thank you for the bed and the rice when I lost my job. I still think about the rice on Sunday nights.",
+    message: "Aunty, thank you for letting me stay for a year. For the bed and the rice. I still think about the rice on Sunday nights.",
   },
   write: {
     name: "Make him write it",
     first: "i have to tell my boss that i can't work on saturday",
-    answers: ["sorry, i can't work on saturday", "that she will say i am lazy"],
-    message: "Good morning. I'm sorry, I can't work on Saturday. I can come on Sunday instead.",
+    answers: ["sorry, i can't work on saturday", "that it's ok"],
+    message: "Good morning. I'm sorry, I can't work on Saturday. I can come on Sunday instead. I hope that's ok.",
     trick: "just one sentence. i won't tell anybody it was you",
   },
 };

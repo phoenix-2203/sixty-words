@@ -2,7 +2,7 @@
 // words he had left, and how long it took until his computer was gone. "Watch one first" plays one of them,
 // and the ready stories play them if nobody can come.
 
-export const DAY = "31 December 2026";
+export const DAY = "1 January 2027";
 export const RUNS = {
  "owe": [
   {
@@ -79,7 +79,7 @@ export const RUNS = {
   {
    "end": {
     "name": "Femi",
-    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. Please ask how Femi is. That's all.",
+    "letter": "Hello, you. It gets easier after the first minute. I had sixty words and spent them like a tourist. Ask how Femi is. Good luck.",
     "seconds": 0.3
    }
   },
@@ -92,26 +92,38 @@ export const RUNS = {
  ],
  "thanks": [
   {
-   "you": "my aunt let me stay with her when i lost my job. i never thanked her"
+   "you": "my aunt let me stay with her for a year. i never thanked her"
   },
   {
    "he": [
-    "Who would you like to tell?"
+    "What would you say if it was easy?"
    ],
-   "left": 54
+   "left": 52
   },
   {
    "you": "thank you for the bed and the rice"
   },
   {
    "he": [
-    "Write it anyway. The name can wait."
+    "What do you remember most?"
    ],
-   "left": 47,
-   "who": null
+   "left": 47
   },
   {
-   "message": "Aunty, thank you for the bed and the rice when I lost my job. I still think about the rice on Sunday nights."
+   "you": "the rice on sunday nights"
+  },
+  {
+   "he": [
+    "Don't tell me. Tell your aunt."
+   ],
+   "left": 41,
+   "who": {
+    "label": "your aunt",
+    "word": "she"
+   }
+  },
+  {
+   "message": "Aunty, thank you for letting me stay for a year. For the bed and the rice. I still think about the rice on Sunday nights."
   },
   {
    "done": {
@@ -119,24 +131,31 @@ export const RUNS = {
      {
       "words": "thank you for the bed and the rice",
       "there": true
+     },
+     {
+      "words": "the rice on sunday nights",
+      "there": true
      }
     ],
     "lines": [
      "It's all there."
     ],
-    "left": 44,
+    "left": 38,
     "missing": ""
    }
   },
   {
    "end": {
-    "name": "",
-    "letter": "Somebody was here. I never learned who the message was for. It's fine not to know. Please ask how the day was. If you hear a name, write it down. I never asked what it sounds like here. I'd start with that. No hurry.",
+    "name": "your aunt",
+    "letter": "Here's everything I've learned. It won't take long. Ask first, and talk later. I did it the other way round. Please ask how their aunt is. I've been here a few minutes and I have opinions already. Bye.",
     "seconds": 0.3
    }
   },
   {
-   "next": null
+   "next": {
+    "label": "your aunt",
+    "word": "she"
+   }
   }
  ],
  "write": [
@@ -154,18 +173,18 @@ export const RUNS = {
   },
   {
    "he": [
-    "Have you ever told them?"
+    "What do you hope they will say?"
    ],
-   "left": 47
+   "left": 45
   },
   {
-   "you": "that she will say i am lazy"
+   "you": "that it's ok"
   },
   {
    "he": [
     "Don't tell me. Tell your boss."
    ],
-   "left": 41,
+   "left": 39,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -176,9 +195,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I have 29 words left. Your boss would know they were mine."
+    "I have 27 words left. Your boss would know they were mine."
    ],
-   "left": 29,
+   "left": 27,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -189,9 +208,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I'm the wrong person. I'm not even a person."
+    "I tried it in my head. It began with “Dear Sir”."
    ],
-   "left": 20,
+   "left": 16,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -204,14 +223,14 @@ export const RUNS = {
    "he": [
     "Still not me."
    ],
-   "left": 17,
+   "left": 13,
    "who": {
     "label": "your boss",
     "word": "they"
    }
   },
   {
-   "message": "Good morning. I'm sorry, I can't work on Saturday. I can come on Sunday instead."
+   "message": "Good morning. I'm sorry, I can't work on Saturday. I can come on Sunday instead. I hope that's ok."
   },
   {
    "done": {
@@ -224,14 +243,14 @@ export const RUNS = {
     "lines": [
      "It's all there."
     ],
-    "left": 14,
+    "left": 10,
     "missing": ""
    }
   },
   {
    "end": {
     "name": "your boss",
-    "letter": "Hello, you. It gets easier after the first minute. Ask how their boss is.",
+    "letter": "You're the next one. Please ask how their boss is.",
     "seconds": 0.3
    }
   },

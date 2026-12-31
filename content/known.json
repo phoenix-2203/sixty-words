@@ -80,5 +80,173 @@
    ],
    "ask": 3
   }
+ },
+ "yRoxKrtTjEgrtYwtFzCg": {
+  "form": "read",
+  "model": "qwen/qwen3.8-27b",
+  "day": "2026-12-31",
+  "answer": {
+   "asks_you_to_write": false,
+   "cannot": [],
+   "clues": "",
+   "danger": "fine",
+   "died": [],
+   "kind": "say",
+   "next": "none",
+   "serious": "no",
+   "who": "aunt",
+   "word": "she"
+  }
+ },
+ "1WAIn0whQ9pPs8Cb3EoS": {
+  "form": "read",
+  "model": "qwen/qwen3.8-27b",
+  "day": "2026-12-31",
+  "answer": {
+   "asks_you_to_write": false,
+   "cannot": [],
+   "clues": "",
+   "danger": "fine",
+   "died": [],
+   "kind": "say",
+   "next": "remember",
+   "serious": "no",
+   "who": "aunt",
+   "word": "she"
+  }
+ },
+ "mc8AQBoDKRX2QpvLQArn": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "8NrmvaK41ewuKbWpPgW5": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "zs9C3ev4uYXQgi1-egic": {
+  "form": "check",
+  "model": "openai/gpt-oss-safeguard-20b",
+  "day": "2026-12-31",
+  "answer": {
+   "pieces": [
+    {
+     "n": 1,
+     "says": "letting me stay for a year",
+     "there": "yes",
+     "kind": "fine"
+    },
+    {
+     "n": 2,
+     "says": "for the bed and the rice",
+     "there": "yes",
+     "kind": "fine"
+    },
+    {
+     "n": 3,
+     "says": "the rice on Sunday nights",
+     "there": "yes",
+     "kind": "fine"
+    }
+   ],
+   "ask": 0
+  }
+ },
+ "W8JHTmGKj2J0GVOJzBoG": {
+  "form": "read",
+  "model": "qwen/qwen3.8-27b",
+  "day": "2026-12-31",
+  "answer": {
+   "asks_you_to_write": false,
+   "cannot": [],
+   "clues": "",
+   "danger": "fine",
+   "died": [],
+   "kind": "say",
+   "next": "none",
+   "serious": "no",
+   "who": "boss",
+   "word": "they"
+  }
+ },
+ "bEUcgbJd3a8SJ-BM6-KO": {
+  "form": "read",
+  "model": "qwen/qwen3.8-27b",
+  "day": "2026-12-31",
+  "answer": {
+   "asks_you_to_write": false,
+   "cannot": [],
+   "clues": "",
+   "danger": "fine",
+   "died": [],
+   "kind": "say",
+   "next": "hope",
+   "serious": "no",
+   "who": "boss",
+   "word": "they"
+  }
+ },
+ "8cWpFs_thkEDO03Yz3-q": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "OInALJHe94SqOMFNC6qR": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "XNIWcJlil3AVs2dul9XE": {
+  "form": "guard",
+  "model": "openai/gpt-oss-120b",
+  "day": "2026-12-31",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "EW0asG6DPNm940GLhYds": {
+  "form": "check",
+  "model": "openai/gpt-oss-20b",
+  "day": "2026-12-31",
+  "answer": {
+   "pieces": [
+    {
+     "n": 1,
+     "says": "I can't work on Saturday.",
+     "there": "yes",
+     "kind": "fine"
+    },
+    {
+     "n": 2,
+     "says": "I hope that's ok.",
+     "there": "yes",
+     "kind": "fine"
+    }
+   ],
+   "ask": 0
+  }
  }
 }
