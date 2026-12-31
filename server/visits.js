@@ -151,7 +151,8 @@ export class Visits {
       if (phase === "write") {
         const words = clean(message);
         if (!words) throw new Refusal("empty");
-        const { danger, cruel } = await this.#safe(words, () => this.mind.guard(`THEIR MESSAGE TO THIS PERSON:\n${words}`, { timeoutMs: this.#timeUntil(until) }));
+        const guard = (skip) => () => this.mind.guard(`THEIR MESSAGE TO THIS PERSON:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });
+        const { danger, cruel } = await this.#safe(words, guard(0), guard(1));
         if (danger) return this.#stop(seat, danger);
         if (cruel) return this.#does(seat, "keep");
       }
@@ -219,14 +220,17 @@ export class Visits {
 
   /**
    * Is somebody in danger? Phrases first: they need no AI. Then an AI reads the whole talk (ask).
-   * If none answers, more phrases count, and he knows that no AI has read it.
+   * If it finds nothing, but our own check of the words does, another model reads it too (second).
+   * If no AI answers, our own check decides alone, and he knows that no AI has read it.
    * @returns {Promise<{danger?: "self" | "unsafe" | "maybe", cruel?: boolean, read?: object}>}
    */
-  async #safe(words, ask) {
+  async #safe(words, ask, second) {
     const sure = byPhrases(words);
     if (sure !== "fine") return { danger: sure };
+    const maybe = byPhrases(words, { alone: true });
     const read = await ask().catch((error) => void console.error("guard:", error.message));
-    const danger = read?.danger ?? byPhrases(words, { alone: true });
+    let danger = read?.danger ?? maybe;
+    if (read?.danger === "fine" && maybe !== "fine") danger = (await second().catch(() => read)).danger;
     return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read };
   }
 
@@ -237,10 +241,10 @@ export class Visits {
   async #read(words, talk, until, { form = true, question = false, name = false } = {}) {
     const named = name && words.split(/\s+/u).length < 5 ? nameIn(words) : null;
     if (named) form = false;
-    const guard = () => this.mind.guard(talk, { timeoutMs: this.#timeUntil(until) });
+    const guard = (skip = 0) => this.mind.guard(talk, { skip, timeoutMs: this.#timeUntil(until) });
     const { danger, read } = await this.#safe(words, form
       ? () => this.mind.read(talk, { question, timeoutMs: this.#timeUntil(until) }).catch((error) => (console.error("read:", error.message), guard())) // then at least somebody looks for danger
-      : guard);
+      : guard, () => guard(form ? 0 : 1));
     if (danger) return { danger };
     const wantsHimTo = (read?.asksHim && mayAskHim(words)) || asksHim(words);
     if (read && (!form || "kind" in read)) return { about: named ? { ...read, who: named } : read, question: read.question, wantsHimTo };
@@ -255,7 +259,7 @@ export class Visits {
 
   /** Somebody has come back. How did it go? If nobody knows, he thanks them, except for a question. */
   async #hearsBack(words, talk, until) {
-    const { danger, read } = await this.#safe(words, () => this.mind.went(talk, { timeoutMs: this.#timeUntil(until) }));
+    const { danger, read } = await this.#safe(words, () => this.mind.went(talk, { timeoutMs: this.#timeUntil(until) }), () => this.mind.guard(talk, { skip: 1, timeoutMs: this.#timeUntil(until) }));
     if (danger) return { danger };
     if (read?.went === "unclear") return { went: /\?\W*$|^\W*(?:why|who|what|how|where|are you|do you)\b/iu.test(words) ? "unclear" : "heard" };
     return { went: read?.went ?? (notSent(words) ? "unsent" : "heard"), unread: !read };

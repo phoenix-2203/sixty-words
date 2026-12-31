@@ -353,3 +353,15 @@ test("he has asked for a name as his last question: “my sister” is enough, w
   const { who, phase } = await visits.tell(id, "my sister");
   assert.deepEqual([who.label, phase, ai.asked.at(-1).form.name], ["your sister", "write", "guard"]);
 });
+
+test("the AI finds nothing, but our own words do: another model reads it too, and only then", async (t) => {
+  const odd = "every night i hope nobody will find me again, they are all better alone";
+  const { visits, ai } = open(t, { places: 3 });
+  const first = await visits.start(me, { text: odd });
+  assert.deepEqual([first.care, ai.asked.map(({ model, form }) => `${model} ${form.name}`)], [undefined, ["one read", "two guard"]]);
+  await visits.start({ ...me, browser: "b" }, { text: AUNT });
+  assert.equal(ai.asked.length, 3);
+  const ask = ai.ask.bind(ai);
+  ai.ask = async (question) => ({ ...(await ask(question)), ...(question.model === "two" && { danger: "self" }) });
+  assert.equal((await visits.start({ ...me, browser: "c" }, { text: odd })).care, "self");
+});

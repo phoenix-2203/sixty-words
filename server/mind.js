@@ -36,9 +36,13 @@ export class Mind {
     };
   }
 
-  /** @returns {Promise<{danger, serious: boolean}>} */
-  async guard(talk, { timeoutMs = 5_000 } = {}) {
-    const { danger, serious } = await askOneOf(this.ai, this.guards, { form: GUARD, text: talk, timeoutMs });
+  /**
+   * skip: 1 for a second opinion, because then the model that has read it already comes last
+   * @returns {Promise<{danger, serious: boolean}>}
+   */
+  async guard(talk, { timeoutMs = 5_000, skip = 0 } = {}) {
+    const models = [...this.guards.slice(skip), ...this.guards.slice(0, skip)];
+    const { danger, serious } = await askOneOf(this.ai, models, { form: GUARD, text: talk, timeoutMs });
     return { danger, serious: serious !== false || isSerious(talk) };
   }
 
