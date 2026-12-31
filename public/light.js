@@ -1,7 +1,8 @@
 // The light on the desk: the sun through one window, with a plant on the sill.
 //
 // It is drawn very small and stretched over the page, where it is multiplied with everything below it.
-// Its place, colour and softness follow how much of the day is left, and that follows his words.
+// Its place, colour and softness follow how much of the day is left, and that follows his words:
+// each word that he says makes the room a little darker.
 
 const mix = (a, b, t) => (Array.isArray(a) ? a.map((value, i) => mix(value, b[i], t)) : a + (b - a) * t);
 const css = ([r, g, b], alpha = 1) => `rgba(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)}, ${alpha})`;
@@ -13,7 +14,6 @@ const WIDE = {
   late: { x: 360, y: -130, turn: 27, lean: 0.55, w: 640, h: 520, soft: [24, 58] },
   morning: { x: 620, y: -190, turn: -15, lean: -0.3, w: 520, h: 430, soft: [12, 30] },
   plant: { early: [20, 790, 1.15], late: [70, 1010, 1.5], morning: [1590, 900, 1.05] },
-  moon: [0.4, 0.52, 0.42],
 };
 const TALL = {
   size: [900, 1800],
@@ -21,21 +21,21 @@ const TALL = {
   late: { x: 420, y: -160, turn: 24, lean: 0.5, w: 560, h: 470, soft: [22, 50] },
   morning: { x: 330, y: -150, turn: -15, lean: -0.3, w: 430, h: 410, soft: [11, 28] },
   plant: { early: [-10, 1010, 0.95], late: [20, 1190, 1.2], morning: [900, 900, 0.95] },
-  moon: [0.5, 0.27, 0.55],
 };
 
-const SUN = { early: [255, 246, 226], late: [255, 207, 153], morning: [255, 244, 237] };
-const SHADE = { early: [179, 195, 238], late: [176, 172, 230], morning: [196, 207, 237], dusk: [73, 88, 153] };
-const MOON = [143, 163, 242];
+const SUN = { early: [255, 246, 226], late: [240, 178, 128], morning: [255, 244, 237] };
+const SHADE = { early: [184, 200, 241], late: [143, 137, 204], morning: [196, 207, 237] };
+
+/** His first words already have to show, so the room darkens faster at the beginning. */
+const darkness = (late) => late ** 0.6;
 
 const PANES = { across: 2, down: 4, bar: 0.05 };
 const SMALL = 300; // the longer side of the drawing in dots
 const STEPS = 12; // copies that together make a soft edge
-const HALF_LIGHT = 0.45; // with less sun, pale text is easier to read on the desk than dark text
 
 export class Light {
   #from = null;
-  #now = { late: 0, sun: 1, side: "day", shade: SHADE.early, moon: 0 };
+  #now = { late: 0, sun: 1, side: "day", shade: SHADE.early };
   #to = this.#now;
   #start = 0;
   #lasts = 0;
@@ -54,18 +54,13 @@ export class Light {
   /** left: how many of the sixty words are still there. The fewer, the lower the sun. */
   day(left, lasts = 2600) {
     const late = Math.min(1, Math.max(0, 1 - left / 60));
-    this.#go({ late, sun: 1, side: "day", shade: mix(SHADE.early, SHADE.late, late), moon: 0 }, lasts);
-  }
-
-  /** He is gone, and so is the sun. moon: how bright it is around the envelope */
-  dusk(lasts = 2600, moon = 1) {
-    this.#go({ ...this.#to, sun: 0, shade: SHADE.dusk, moon }, lasts);
+    this.#go({ late, sun: 1, side: "day", shade: mix(SHADE.early, SHADE.late, darkness(late)) }, lasts);
   }
 
   /** The next day comes from the other side. */
   morning(lasts = 2600) {
     this.#now = { ...this.#now, side: "morning", sun: 0 };
-    this.#go({ late: 0, sun: 1, side: "morning", shade: SHADE.morning, moon: 0 }, lasts);
+    this.#go({ late: 0, sun: 1, side: "morning", shade: SHADE.morning }, lasts);
   }
 
   #go(to, lasts) {
@@ -94,9 +89,8 @@ export class Light {
         last = time;
         const soft = t * t * (3 - 2 * t);
         const { from, to } = { from: this.#from ?? this.#to, to: this.#to };
-        this.#now = { side: to.side, late: mix(from.late, to.late, soft), sun: mix(from.sun, to.sun, soft), shade: mix(from.shade, to.shade, soft), moon: mix(from.moon, to.moon, soft) };
+        this.#now = { side: to.side, late: mix(from.late, to.late, soft), sun: mix(from.sun, to.sun, soft), shade: mix(from.shade, to.shade, soft) };
         this.#draw(this.still ? 0 : time / 1000);
-        document.documentElement.dataset.light = this.#now.sun < HALF_LIGHT ? "dusk" : "day";
       }
       const moving = t < 1 || (!this.still && this.#to.sun > 0);
       if (moving && !document.hidden) this.#frame = requestAnimationFrame(tick);
@@ -109,7 +103,7 @@ export class Light {
     const [w, h] = [canvas.width, canvas.height];
     const k = Math.max(w / scene.size[0], h / scene.size[1]); // cover the page, as a photo would
     const page = canvas.getContext("2d");
-    const { late, sun, side, shade, moon } = this.#now;
+    const { late, sun, side, shade } = this.#now;
 
     page.globalCompositeOperation = "source-over";
     page.fillStyle = css(shade);
@@ -134,25 +128,17 @@ export class Light {
       light.globalAlpha = 1;
       light.setTransform(1, 0, 0, 1, 0, 0);
       light.globalCompositeOperation = "source-in";
-      light.fillStyle = css(day ? mix(SUN.early, SUN.late, late * late * 0.5 + late * 0.5) : SUN.morning);
+      light.fillStyle = css(day ? mix(SUN.early, SUN.late, darkness(late) * 0.92) : SUN.morning);
       light.fillRect(0, 0, w, h);
       page.globalAlpha = sun;
       page.drawImage(mask, 0, 0);
       page.globalAlpha = 1;
     }
 
-    if (moon > 0) {
-      const [mx, my, r] = scene.moon;
-      const glow = page.createRadialGradient(w * mx, h * my, 0, w * mx, h * my, Math.max(w, h) * r);
-      for (const at of [0, 0.25, 0.5, 0.75, 1]) glow.addColorStop(at, css(MOON, moon * Math.cos((at * Math.PI) / 2) ** 2));
-      page.fillStyle = glow;
-      page.fillRect(0, 0, w, h);
-    }
-
     page.globalCompositeOperation = "multiply";
     const edge = page.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.3, w / 2, h / 2, Math.hypot(w, h) * 0.55);
     edge.addColorStop(0, "#ffffff");
-    edge.addColorStop(1, css(mix([222, 222, 228], [170, 172, 190], moon)));
+    edge.addColorStop(1, "rgb(222, 222, 228)");
     page.fillStyle = edge;
     page.fillRect(0, 0, w, h);
   }
