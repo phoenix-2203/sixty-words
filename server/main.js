@@ -29,7 +29,7 @@ const visits = new Visits({
 });
 
 const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
-const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.LINES_PER_DAY });
+const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.SENTENCES_PER_DAY });
 createApp({ visits, voice, folders: config.folders(folder) }).listen(config.PORT, "0.0.0.0", () => console.log(`open on port ${config.PORT}`));
 
 visits.clearOrphans().catch((error) => console.error("orphans:", error.message));

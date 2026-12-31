@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { lines } from "../bin/record.js";
 import { Voice, recordings } from "../server/voice.js";
+import { sentences } from "../shared/sentences.js";
 
 const recorded = recordings(fileURLToPath(new URL("../voice", import.meta.url)));
 
@@ -14,20 +15,30 @@ function deepgram(t, { status = 200, ...more } = {}) {
   return { asked, voice: new Voice({ recorded, find: async () => "https://gateway", fetch, ...more }) };
 }
 
-test("every line that never changes was recorded once, so nobody has to pay or wait for it", async (t) => {
+test("everything that he says without a name in it was recorded once, so nobody has to pay or wait for it", async (t) => {
   assert.deepEqual([...recorded.keys()].sort(), [...lines].sort()); // a changed line? node bin/record.js voice
   const { voice, asked } = deepgram(t);
-  for (const line of lines) assert.ok((await voice.say(line, voice.ticket(line))).length > 3000, line);
+  for (const line of lines) assert.ok((await voice.say(line, voice.ticket(line))).length > 2000, line);
   assert.equal(asked.length, 0);
 });
 
-test("a line with a name is made once by Deepgram, which may not keep it or learn from it", async (t) => {
+test("a line with a name comes in sentences: he begins at once, and only the one with the name is made by Deepgram", async (t) => {
   const { voice, asked } = deepgram(t);
-  const line = "Don't tell me. Tell Femi.";
-  assert.equal(String(await voice.say(line, voice.ticket(line))), `sound of ${line}`);
-  await voice.say(line, voice.ticket(line));
-  assert.equal(asked.length, 1);
-  assert.match(asked[0].address, /^https:\/\/gateway\/v1\/speak\?.*mip_opt_out=true/u);
+  const line = "I have 31 words left. Femi would know they were mine.";
+  const ticket = voice.ticket(line);
+  assert.equal(Number.parseInt(ticket, 10), 2);
+  assert.equal(await voice.say(line, ticket, 0), recorded.get("I have 31 words left."));
+  assert.equal(String(await voice.say(line, ticket, 1)), "sound of Femi would know they were mine.");
+  await voice.say(line, ticket, 1);
+  assert.equal(await voice.say(line, ticket, 2), null);
+  assert.equal(asked.length, 1); // made once, although it was asked twice
+  assert.match(asked[0].address, /^https:\/\/gateway\/v1\/speak\?.*mip_opt_out=true/u); // and Deepgram may not keep it or learn from it
+});
+
+test("sentences end where people would stop", () => {
+  assert.deepEqual(sentences("No. Mine would start with “you don't know me”. Yours won't."), ["No.", "Mine would start with “you don't know me”.", "Yours won't."]);
+  assert.deepEqual(sentences("Tell Mr. Bello that. I'll wait."), ["Tell Mr. Bello that.", "I'll wait."]);
+  assert.deepEqual(sentences(""), []);
 });
 
 test("he says only what he has really said: without the right ticket there is no sound", async (t) => {

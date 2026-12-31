@@ -75,7 +75,7 @@ export function createApp({ visits, folders, voice = null }) {
     "GET /api/visits/:id/computer": (id) => visits.computer(id),
     "POST /api/visits/:id/leave": (id) => visits.leave(id),
     "POST /api/visits/:id/away": (id) => visits.away(id),
-    "POST /api/voice": (_, body) => voice?.say(text(body.line), text(body.ticket)),
+    "POST /api/voice": (_, body) => voice?.say(text(body.line), text(body.ticket), Number(body.part) || 0),
   };
 
   return createServer(async (request, response) => {

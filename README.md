@@ -60,7 +60,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 | One Sprite, always the same | The door: serves the page, brings him your words, asks the AI for him. Sleeps when nobody is there | [server](server) |
 | One Sprite for each friend | He lives there, with his notes. Made for one visit, deleted at the end | [friend](friend), [friends.js](server/friends.js) |
 | Sprites connector for Groq | Is somebody in danger, who is it for, is it serious, which question fits. The key stays with Fly, and this code never sees it | [groq.js](server/groq.js), [prompts.js](content/prompts.js) |
-| Sprites connector for Deepgram | His voice, only if you tap "Hear him". Every line that never changes was recorded once. A line with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
+| Sprites connector for Deepgram | His voice, only if you tap "Hear him". Nearly everything that he can say was recorded once, 178 small sounds. Only a sentence with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
 | Our own small AI | Reads every text for danger on the server itself, so it is there when Groq isn't. 33 million numbers, trained for this, with an engine in 150 lines of C | [own-ai](own-ai), [own-ai.js](server/own-ai.js) |
 | A token that can only touch Sprites whose names begin with `friend-` | A mistake in this code can't delete anything else | [sprites.js](server/sprites.js) |
 

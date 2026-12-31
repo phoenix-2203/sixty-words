@@ -35,7 +35,7 @@ export function say(lines) {
 
 async function speak(lines) {
   const mine = ++turn;
-  const sounds = lines.map(ask); // all at once, so that he doesn't stop between two lines
+  const sounds = lines.flatMap(ask); // all at once, so that he doesn't stop between two of them
   for (const sound of sounds) {
     const heard = await sound;
     if (mine !== turn) return;
@@ -43,12 +43,13 @@ async function speak(lines) {
   }
 }
 
-const ask = ({ line, ticket }) => fetch("/api/voice", {
+/** One line. The ticket says in how many sounds it comes. */
+const ask = ({ line, ticket }) => Array.from({ length: Number.parseInt(ticket, 10) }, (_, part) => fetch("/api/voice", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ line, ticket }),
+  body: JSON.stringify({ line, ticket, part }),
   signal: AbortSignal.timeout(9_000),
-}).then((answer) => (answer.status === 200 ? answer.blob() : null)).catch(() => null); // then you only read it, as before
+}).then((answer) => (answer.status === 200 ? answer.blob() : null)).catch(() => null)); // then you only read it, as before
 
 function play(sound, mine) {
   URL.revokeObjectURL(made);
