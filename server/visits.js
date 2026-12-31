@@ -53,7 +53,7 @@ export class Visits {
    * @param {object} visitor  their address and browser, for the daily limits only
    * @param {object} first
    * @param {string} first.text
-   * @param {{who: string, word: string}} [first.next]  the person that the last friend's letter was about
+   * @param {{who: string, word: string, letter: string}} [first.next]  the last friend's letter, and who it is about
    * @param {boolean} [first.ai]  false where Google's free AI is not allowed: then he has only his own lines
    */
   async start(visitor, { text, next, ai = true }) {
@@ -67,10 +67,9 @@ export class Visits {
     const seat = { id: randomUUID(), computer: newName(), ai, steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: false, ready: null, questions: null, lost: false, deleted: null };
     this.#computers.add(seat.computer); // keeps the place, even before the computer is there
     const visit = new Visit();
-    visit.who = next ? person(next.who, next.word) : null;
-    if (visit.who) visit.hello();
+    if (next) visit.arrivesWith(next.letter, person(next.who, next.word));
 
-    const { danger, wantsHimTo } = await this.#hear(visit, words, ai);
+    const { danger, wantsHimTo } = await this.#hear(visit, words, ai, this.now() + this.thoughtMs);
     if (danger) {
       this.#computers.delete(seat.computer); // it was never made
       return { care: danger };
@@ -99,7 +98,7 @@ export class Visits {
       const listens = visit.phase === "listen";
       const before = visit.who?.label;
       const wants = !listens && visit.wantsAnother;
-      const [{ danger, wantsHimTo }, thought] = await Promise.all([this.#hear(visit, words, seat.ai), wants ? this.#choose(seat, visit, until) : {}]);
+      const [{ danger, wantsHimTo }, thought] = await Promise.all([this.#hear(visit, words, seat.ai, until), wants ? this.#choose(seat, visit, until) : {}]);
       if (danger) return this.#stop(seat, danger);
       if (listens) visit.thanks(this.random);
       else visit.answer({ wantsHimTo, ...(visit.who?.label === before ? thought : {}) }, this.random); // a question about somebody else doesn't fit any more
@@ -132,12 +131,12 @@ export class Visits {
    * The message itself is only read for danger. It is not kept, and he never sees it.
    */
   finish(id, { message, who }) {
-    return this.#step(id, ["write", "listen"], async (visit, seat) => {
+    return this.#step(id, ["write", "listen"], async (visit, seat, until) => {
       rename(visit, who);
       const words = clean(message);
       if (visit.phase === "write") {
         if (!words) throw new Refusal("empty");
-        const found = await this.care.check(words, { talk: `THEIR MESSAGE TO THIS PERSON:\n${words}`, ai: seat.ai });
+        const found = await this.care.check(words, { talk: `THEIR MESSAGE TO THIS PERSON:\n${words}`, ai: seat.ai, timeoutMs: this.#timeUntil(until) });
         if (found === "self" || found === "unsafe") return this.#stop(seat, found);
         if (found === "cruel") {
           visit.keepsItHere();
@@ -194,17 +193,23 @@ export class Visits {
   // ---- inside ----
 
   /** Reads what they typed. First of all: is somebody in danger? At the same time: who is it for, and is it serious? */
-  async #hear(visit, words, ai) {
+  async #hear(visit, words, ai, until) {
     const asked = visit.askedForAName;
     visit.hears(words);
+    const timeoutMs = this.#timeUntil(until);
     const [found, about] = await Promise.all([
-      this.care.check(words, { talk: visit.talk, ai }),
-      ai ? this.mind.about(visit.talk).catch((error) => console.error("about:", error.message)) : null,
+      this.care.check(words, { talk: visit.talk, ai, timeoutMs }),
+      ai ? this.mind.about(visit.talk, { timeoutMs }).catch((error) => console.error("about:", error.message)) : null,
     ]);
     if (found === "self" || found === "unsafe") return { danger: found };
     // Without an AI nobody can be sure what a text is about, so he makes no jokes.
     visit.learn(about ?? { who: asked && !visit.who ? nameIn(words) : personIn(words), serious: isSerious(words), unsure: true });
     return { wantsHimTo: about?.asksHim || asksHim(words) };
+  }
+
+  /** An AI has at least a second and a half, also if his computer was slow. */
+  #timeUntil(until) {
+    return Math.max(1_500, until - this.now());
   }
 
   /** While they answer his first question, an AI looks for a good second one. It waits on his computer. */
@@ -218,7 +223,7 @@ export class Visits {
     if (!seat.ai) return {};
     const choosing = (async () => {
       await seat.questions;
-      return { question: await this.mind.choose(visit.talk, (await this.notes.read(seat.computer, "questions")) ?? []) };
+      return { question: await this.mind.choose(visit.talk, (await this.notes.read(seat.computer, "questions")) ?? [], { timeoutMs: this.#timeUntil(until) }) };
     })();
     choosing.catch((error) => console.error("choose:", error.message));
     return Promise.race([choosing, sleep(Math.max(0, until - this.now())).then(() => ({ thinks: false }))]).catch(() => ({ thinks: false }));
@@ -313,7 +318,7 @@ export class Visits {
 
 /** What the page needs after a step: his new lines, if one of them is a no, how many words he has left, and what comes next. */
 const view = (visit, from = 0, refused = 0) => ({ lines: visit.lines.slice(from).filter(({ he }) => he).map(({ he }) => he), refused: visit.refused > refused, ...where(visit) });
-const where = (visit) => ({ left: visit.left, phase: visit.phase, who: visit.who, easy: visit.asksTheEasyOne });
+const where = (visit) => ({ left: visit.left, phase: visit.phase, who: visit.who, easy: visit.asksTheEasyOne, unread: visit.unsure });
 
 /** They corrected the name on the paper. */
 function rename(visit, name) {

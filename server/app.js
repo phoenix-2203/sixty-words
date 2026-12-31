@@ -56,7 +56,7 @@ export function createApp({ visits, folders }) {
     "GET /api/status": () => visits.status,
     "POST /api/visits": (_, body, request) => visits.start(
       { address: addressOf(request), browser: text(body.browser).slice(0, 60) },
-      { text: text(body.text), ai: body.ai !== false, next: body.next && typeof body.next === "object" ? { who: text(body.next.who), word: text(body.next.word) } : undefined },
+      { text: text(body.text), ai: body.ai !== false, next: body.next && typeof body.next === "object" ? { who: text(body.next.who), word: text(body.next.word), letter: text(body.next.letter) } : undefined },
     ),
     "GET /api/visits/:id": (id) => visits.look(id),
     "POST /api/visits/:id/tell": (id, body) => visits.tell(id, text(body.text)),

@@ -75,7 +75,7 @@ test("the visitor's address comes from Fly, not from the visitor", async (t) => 
 test("the first words arrive with the person of the last letter, and with a no to the AI", async (t) => {
   const seen = [];
   const ask = await serve(t, { start: (_, first) => { seen.push(first); return {}; } });
-  await ask("/api/visits", post({ text: "hi", ai: false, next: { who: "Femi", word: "he", more: "x" } }));
+  await ask("/api/visits", post({ text: "hi", ai: false, next: { who: "Femi", word: "he", letter: "Ask how Femi is.", more: "x" } }));
   await ask("/api/visits", post({ text: "hi", next: "Femi" }));
-  assert.deepEqual(seen, [{ text: "hi", ai: false, next: { who: "Femi", word: "he" } }, { text: "hi", ai: true, next: undefined }]);
+  assert.deepEqual(seen, [{ text: "hi", ai: false, next: { who: "Femi", word: "he", letter: "Ask how Femi is." } }, { text: "hi", ai: true, next: undefined }]);
 });

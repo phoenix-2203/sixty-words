@@ -12,13 +12,14 @@
 import * as LINES from "../content/lines.js";
 import { LETTERS } from "../content/letters.js";
 import { areMany, hello } from "../shared/hello.js";
-import { SHEET, countWords, splitWords } from "../shared/words.js";
+import { hasHisWords } from "../shared/his-words.js";
+import { SHEET, countWords } from "../shared/words.js";
 import { fit } from "./fit.js";
 
 export const KEPT = 10; // words that he keeps for his letter, whatever happens
 export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
-const RUN = 5; // so many of his words in a row in a message, and nobody may claim that he wrote none of it
+const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
 const { ABOUT_THEM, ALONE, CANT_THINK, EASY, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
@@ -27,6 +28,7 @@ const PRONOUNS = { he: "him", she: "her", they: "them" };
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export class Visit {
+  before = ""; // the letter from the last friend
   lines = []; // the talk in order: { he: "..." } or { you: "..." }
   used = []; // which of his handwritten lines he has said
   who = null; // the person it is for: { label: "your brother", word: "he" }. Null as long as nobody knows
@@ -106,13 +108,18 @@ export class Visit {
 
   /** The talk as the small models read it. */
   get talk() {
-    return this.lines.map(({ he, you }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`)).join("\n\n");
+    const talk = this.lines.map(({ he, you }, i) => (he ? `THE FRIEND SAID:\n${he}` : `${i ? "THEIR ANSWER" : "THEIR FIRST TEXT"}:\n${you}`));
+    return [...(this.before ? [`A LETTER FROM THE LAST FRIEND:\n${this.before}`] : []), ...talk].join("\n\n");
   }
 
   // ---- what he says ----
 
-  hello() {
-    this.say(hello(this.who));
+  /** The next friend has a letter from the last one, and nothing else. So he begins with the person. */
+  arrivesWith(letter, who) {
+    if (!who) return;
+    this.who = who;
+    this.before = clean(letter).slice(0, LONGEST_LETTER);
+    this.say(hello(who));
   }
 
   /** Is this the question on the table: what would you say if it was easy? Its answer is nearly the message. */
@@ -209,19 +216,12 @@ export class Visit {
     throw new Error(`no letter has ${this.left} words`);
   }
 
-  // ---- "He wrote none of this." ----
-
-  /** True if the message holds a run of his own words. Then the page must not say that he wrote none of it. */
+  /** True if the message holds some of his own words. Then the page must not say that he wrote none of it. */
   hasHisWords(message) {
-    const theirs = ` ${plain(message).join(" ")} `;
-    return this.lines.some(({ he }) => {
-      const his = plain(he ?? "");
-      return his.some((_, i) => i + RUN <= his.length && theirs.includes(` ${his.slice(i, i + RUN).join(" ")} `));
-    });
+    return hasHisWords(message, this.lines.filter(({ he }) => he).map(({ he }) => he));
   }
 }
 
-const plain = (text) => splitWords(text.toLowerCase()).map((word) => word.replace(/[^\p{L}\p{N}]/gu, "")).filter(Boolean);
 const nameOf = (label) => label.toLowerCase().replace(/^(your|the) /u, "").split(" ").filter((part) => part.length > 2 || label.length < 4);
 const sameName = (a, b) => {
   const [one, two] = [a, b].map((name) => name.toLowerCase().replace(/^(my|your|the) /u, "").trim());

@@ -53,6 +53,6 @@ test("he notices that they want him to write it", () => {
 });
 
 test("death, danger and illness are serious even if an AI says they are not", () => {
-  for (const text of ["my dad died", "she has cancer", "hes in hospital", "he hits me", "im so alone", "she had a stroke", "the funeral is friday"]) assert.equal(isSerious(text), true, text);
+  for (const text of ["my dad died", "she has cancer", "hes in hospital", "he hits me", "im so alone", "she had a stroke", "the funeral is friday", "he is in a coma", "dad had a heart attack", "she lost the baby", "my diabetes"]) assert.equal(isSerious(text), true, text);
   for (const text of ["i owe femi 40k", "i missed her birthday", "my boss wants me on saturday", "the diet is killing the mood", ""]) assert.equal(isSerious(text), text.includes("killing"), text);
 });

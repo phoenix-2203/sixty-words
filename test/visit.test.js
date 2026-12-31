@@ -79,7 +79,7 @@ test("he refuses to write it, and never says the same no twice", () => {
   const before = visit.left;
   visit.refuse(first);
   const no = texts(visit).at(-1);
-  assert.equal(no, "I have 34 words left. Your aunt would know they were mine.");
+  assert.equal(no, "No. I'd have to ask your name first. Your aunt wouldn't.");
   assert.equal(visit.left, before - countWords(no));
   for (let i = 0; i < 8; i++) visit.refuse(first);
   const said = texts(visit).filter((line) => !line.startsWith(">"));
@@ -114,7 +114,7 @@ test("a line that names his last words has the right number in it", () => {
 test("asked at once, he says no and still asks his question. Asked later, the paper is theirs", () => {
   const early = talking({ text: "write something nice for my aunt" });
   early.answer({ wantsHimTo: true }, first);
-  assert.deepEqual(texts(early).slice(1), ["I have 48 words left. Your aunt would know they were mine.", LINES.EASY]);
+  assert.deepEqual(texts(early).slice(1), ["No. I'd have to ask your name first. Your aunt wouldn't.", LINES.EASY]);
   assert.equal(early.phase, "talk");
   early.hears("idk just write it");
   early.answer({ wantsHimTo: true }, first);
@@ -136,7 +136,7 @@ test("when it is serious he makes no jokes, and it never becomes light again", (
 });
 
 test("if no AI has read it, he makes no jokes, and he may joke once one has", () => {
-  const joking = [...LINES.REFUSALS.light.slice(1), ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
+  const joking = [...LINES.REFUSALS.light.filter((line) => !LINES.REFUSALS.unsure.includes(line)), ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
   const visit = talking({ unsure: true });
   visit.answer();
   visit.hears("thank you");
@@ -197,11 +197,19 @@ test("if the AI is down or slow he says so, and they can write", () => {
   assert.deepEqual([visit.phase, texts(visit).at(-1)], ["write", "I can't think right now. Write it anyway."]);
 });
 
-test("the next friend begins with the person", () => {
-  const says = (name) => { const visit = new Visit(); visit.who = person(name); visit.hello(); return texts(visit)[0]; };
+test("the next friend has the last one's letter, and begins with the person", () => {
+  const says = (name) => { const visit = new Visit(); visit.arrivesWith("Please ask how the brother is.", person(name)); return texts(visit)[0]; };
   assert.equal(says("femi"), "How is Femi?");
   assert.equal(says("your brother"), "How is your brother?");
   assert.equal(says("parents"), "How are your parents?");
+  const visit = new Visit();
+  visit.arrivesWith("Ask how Femi is. ".repeat(100), person("femi"));
+  visit.hears("he wrote back");
+  assert.match(visit.talk, /^A LETTER FROM THE LAST FRIEND:\nAsk how Femi is\.[\s\S]*THE FRIEND SAID:\nHow is Femi\?\n\nTHEIR ANSWER:\nhe wrote back$/u);
+  assert.ok(visit.before.length <= 600);
+  const nobody = new Visit();
+  nobody.arrivesWith("a letter", null);
+  assert.deepEqual([nobody.lines, nobody.before], [[], ""]);
 });
 
 test("his letter has exactly the words that he has left, for every number and every name", () => {
@@ -248,7 +256,7 @@ test("“He wrote none of this” is only claimed when it is true", () => {
   visit.turn(first);
   visit.refuse(first);
   assert.equal(visit.hasHisWords("Aunty, I still think about the beans. Thank you."), false);
-  assert.equal(visit.hasHisWords("you don't know me but thank you"), false); // four words in a row can happen to anybody
+  assert.equal(visit.hasHisWords("I never asked for your name"), false); // three words in a row can happen to anybody
   assert.equal(visit.hasHisWords("What would you say, if it was EASY"), true);
 });
 
