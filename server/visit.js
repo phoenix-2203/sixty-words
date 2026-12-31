@@ -33,6 +33,7 @@ export class Visit {
   used = []; // which of his handwritten lines he has said
   who = null; // the person it is for: { label: "your brother", word: "he" }. Null as long as nobody knows
   gone = null; // somebody who has died: { label, word }
+  never = ""; // something in their story that he has never done: "eaten beans"
   kind = "say"; // say, news, nothing, alone, other
   serious = false; // death, danger or illness. Then he makes no jokes. It never goes back to false
   unsure = false; // no AI has read it. Then he makes no jokes either
@@ -55,7 +56,7 @@ export class Visit {
   fill(line, { toTheNext = false } = {}) {
     const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
     const who = toTheNext ? label.replace(/^your /u, "the ") : label;
-    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
+    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them", never: this.never };
     const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
     return text.replace("{n}", String(this.left - countWords(text)));
   }
@@ -85,10 +86,11 @@ export class Visit {
   }
 
   /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
-  learn({ who = null, gone = null, cannot = [], kind, serious, unsure = false }) {
+  learn({ who = null, gone = null, cannot = [], kind, serious, unsure = false, never = "" }) {
     const last = (this.lines.findLast(({ you }) => you)?.you ?? "").toLowerCase();
     const mustNot = ({ label }) => cannot.some((name) => sameName(name, label));
     this.gone = gone ?? this.gone;
+    this.never = never || this.never;
     if (this.who && (mustNot(this.who) || (gone && sameName(gone.label, this.who.label)))) this.who = null;
     // Somebody new only counts if they were named just now. A sister who was also there doesn't take the brother's place.
     if (who && !mustNot(who) && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
@@ -182,9 +184,10 @@ export class Visit {
   /** They ask him to write it. He says no. If he has to save his words, he only shakes his head. */
   refuse(random = Math.random) {
     this.refused++;
-    const { light, again, unsure, serious, short, shortAndSerious } = REFUSALS;
+    const { never, light, again, unsure, serious, short, shortAndSerious } = REFUSALS;
     const saving = this.mayJoke ? short : shortAndSerious;
     const first = this.refused === 1 && this.who;
+    if (first && this.mayJoke && this.never && this.say(never[0])) return true;
     const list = this.refused > 2 ? saving : this.mayJoke ? (first ? light : again) : first && !this.serious ? unsure : serious;
     return this.say(this.#oneOf(list, random)) || this.say(this.#oneOf(saving, random));
   }

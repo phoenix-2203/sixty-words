@@ -30,7 +30,9 @@ export const TURNS = {
 // ---- "Write it for me" ----
 
 export const REFUSALS = {
-  /** The first no has to be clear at once, and it turns them to the real person. */
+  /** The best no fits their story. An AI finds one small thing in it that he has never done, and the rest is fixed. */
+  never: ["No. I've never {never}. {Who} would notice."],
+  /** Every first no has to be clear at once, and it turns them to the real person. */
   light: [
     "No. I'd have to ask your name first. {Who} wouldn't.",
     "I have {n} words left. {Who} would know they were mine.",

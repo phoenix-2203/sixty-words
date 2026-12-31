@@ -7,7 +7,7 @@ const THEY = "parents|grandparents|in.laws|kids|children|siblings|cousins?|frien
 const SOMEBODY = "girl|woman|lady|guy|man|boy|kid|person|one|driver|cleaner|tailor|barber|hairdresser|postman|guard|gateman|lawyer|plumber|mechanic|waiter|waitress|cook|chef|trainer|instructor|agent|seller|nanny|babysitter";
 const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|younger|elder|eldest|only|dear|late|new|ex|\\p{L}+(?:'s|s'))[ -])*";
 
-const RELATION = new RegExp(`^${BEFORE}(?:${SHE}|${HE}|${THEY})$`, "iu");
+const RELATION = new RegExp(`^(?:${BEFORE}|(?:[\\p{L}-]+ ){1,2})(?:${SHE}|${HE}|${THEY})$`, "iu"); // also "old maths teacher"
 const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
 const SOMEBODY_THERE = new RegExp(`^(?:(?:new|old|nice|young|bus|taxi|school)[ -])?(?:${SOMEBODY})(?: |$)`, "iu");
 const NOBODY = /^(?:nobody .*|no.?one .*|he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;

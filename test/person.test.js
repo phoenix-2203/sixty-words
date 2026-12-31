@@ -5,7 +5,7 @@ import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
   const names = {
-    aunt: "your aunt", "my aunt": "your aunt", femi: "Femi", Tunde: "Tunde", "Old Boss": "your old boss", "mr bello": "Mr Bello", "best friend": "your best friend",
+    aunt: "your aunt", "my aunt": "your aunt", femi: "Femi", Tunde: "Tunde", "Old Boss": "your old boss", "mr bello": "Mr Bello", "best friend": "your best friend", "old maths teacher": "your old maths teacher", "upstairs neighbour": "your upstairs neighbour",
     "friend's mum": "your friend's mum", "Ada's mum": "Ada's mum", "ada from work": "Ada from work", "girl from Spanish class": "the girl from Spanish class",
     "the new guy": "the new guy", "bus driver": "the bus driver", "her friend": "her friend", "to my mum": "your mum", "i think my boss.": "your boss", "your brother": "your brother",
     "the girl from Spanish class": "the girl from Spanish class", "Amy Stone": "Amy Stone", "ọlá": "Ọlá",

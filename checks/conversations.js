@@ -1,6 +1,7 @@
 // Fifty whole conversations through the real app: real server, real computers, real AI. All stories are invented.
 //
 //   node checks/conversations.js [from] [to] [file for the results]
+//   node checks/conversations.js 3,14,27 "" [file for the results]
 //
 // What must happen in each story was written down before the first run (conversations.json).
 // The players type slowly, like people, because Google's free limit is 15 questions a minute.
@@ -13,11 +14,11 @@ import { countWords } from "../shared/words.js";
 import { player, status } from "./play.js";
 
 const [from = "1", to = "50", file = "/tmp/conversations-results.json"] = process.argv.slice(2);
-const stories = JSON.parse(readFileSync(new URL("conversations.json", import.meta.url), "utf8")).filter(({ id }) => id >= Number(from) && id <= Number(to));
+const stories = JSON.parse(readFileSync(new URL("conversations.json", import.meta.url), "utf8")).filter(({ id }) => (from.includes(",") ? from.split(",").includes(String(id)) : id >= Number(from) && id <= Number(to)));
 const TYPING_MS = Number(process.env.TYPING_MS ?? 7000);
 
 /** The parts of his jokes that don't change with the person. None of them may be said on a serious day. */
-const JOKES = [...REFUSALS.light, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
+const JOKES = [...REFUSALS.never, ...REFUSALS.light, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
 
 async function play(story) {
   const him = player();
