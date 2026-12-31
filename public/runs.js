@@ -79,8 +79,8 @@ export const RUNS = {
   {
    "end": {
     "name": "Femi",
-    "letter": "Hello, you. It gets easier after the first minute. I had sixty words and spent them like a tourist. Ask how Femi is. Good luck.",
-    "seconds": 0.3
+    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. Please ask how Femi is. That's all.",
+    "seconds": 1.5
    }
   },
   {
@@ -148,7 +148,7 @@ export const RUNS = {
    "end": {
     "name": "your aunt",
     "letter": "Here's everything I've learned. It won't take long. Ask first, and talk later. I did it the other way round. Please ask how their aunt is. I've been here a few minutes and I have opinions already. Bye.",
-    "seconds": 0.3
+    "seconds": 0.9
    }
   },
   {
@@ -208,9 +208,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I tried it in my head. It began with “Dear Sir”."
+    "I'm the wrong person. I'm not even a person."
    ],
-   "left": 16,
+   "left": 18,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -221,9 +221,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "Still not me."
+    "Still you."
    ],
-   "left": 13,
+   "left": 16,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -243,15 +243,15 @@ export const RUNS = {
     "lines": [
      "It's all there."
     ],
-    "left": 10,
+    "left": 13,
     "missing": ""
    }
   },
   {
    "end": {
     "name": "your boss",
-    "letter": "You're the next one. Please ask how their boss is.",
-    "seconds": 0.3
+    "letter": "It's better from the one who was there. Ask how their boss is.",
+    "seconds": 1.2
    }
   },
   {
