@@ -4,7 +4,7 @@ Everything here was run on 31 December 2026, the day this app was built. Times a
 
 ## Whole conversations
 
-**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss.** Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, Pidgin, "write it for me", "idk", changing the subject, very long text, empty text, anger, grief and danger.
+**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss.** Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
 
 | | |
 | - | - |
@@ -39,7 +39,7 @@ Anybody with the code can play them again: `node checks/conversations.js` on the
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 29.1 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 101 KB in 20 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 111 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 112 tests pass |
 
 The first two and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
@@ -60,6 +60,7 @@ He reads for danger with fixed phrases, and with a small AI model.
 | The AI wrote his refusals first. Some joked about shame or money | All refusals are written by hand. The AI may only name one harmless thing, and not in a sore story |
 | A list of "surely light" words let him joke in 10 of 59 serious texts | Dropped. Without an AI he never jokes |
 | One piece of text on a Sprite may have only 8 KB. Long answers broke his notes | They travel in pieces of 4 KB |
+| One of our own tests failed once in ten runs. Questions that arrived at the very moment when he looked at his notes got lost, and he asked nothing | He waits for them now. A test makes that moment happen every time |
 | Conversation 7: both AI models were slow, and he waited six seconds before he said so | If the first model is slow, the second one is asked too, and the first answer counts |
 
 ## AI readers
