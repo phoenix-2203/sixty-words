@@ -1,5 +1,8 @@
 // Asks Google's Gemini through the Sprites connector.
 // The key stays with Fly. This code never sees it, so it cannot leak it.
+//
+// On the free plan Google may keep what it is asked, and people there may read it. So numbers, mails
+// and links are taken out of every text before it leaves this server.
 
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -13,6 +16,12 @@ export async function findGemini() {
 }
 
 const MINUTE = 60_000;
+
+/** Phone and account numbers, mails and links. An amount like 40,000 stays, because it has only a few digits. */
+export const mask = (text) => text
+  .replace(/\S+@\S+\.\S+/gu, "(mail)")
+  .replace(/\b(?:https?:\/\/|www\.)\S+/giu, "(link)")
+  .replace(/\+?\d(?:[\s().-]?\d){7,}/gu, "(number)");
 
 /** Google starts a new free day at midnight in California: 8:00 UTC in winter. */
 export function nextFreeDay(now) {
@@ -58,7 +67,7 @@ export class Gemini {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text }] }],
+        contents: [{ role: "user", parts: [{ text: mask(text) }] }],
         generationConfig: { thinkingConfig: { thinkingLevel: thinking }, maxOutputTokens: mostTokens },
       }),
       signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
