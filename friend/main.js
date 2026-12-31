@@ -5,6 +5,7 @@
 // Everything else happens here: he counts his words, he decides what to say, and he writes his letter.
 
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { uptime } from "node:os";
 import { fileURLToPath } from "node:url";
 import { Visit } from "./visit.js";
 
@@ -57,6 +58,8 @@ function write(file, value) {
 }
 
 function step(name, data) {
+  // Somebody wants to see for themselves what is written down here. They get the file as it is.
+  if (name === "show") return { notes: readFileSync(NOTES, "utf8"), seconds: Math.round(uptime()) };
   // An AI has made four questions while you were typing. He keeps them for his next turn.
   if (name === "prepare") return void write(QUESTIONS, data.questions);
   const visit = Visit.from(read(NOTES));

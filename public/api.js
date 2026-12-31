@@ -39,6 +39,7 @@ export const visit = (id) => ({
   cant: (who) => call("POST", `/visits/${id}/cant`, { who }),
   finish: (message, who) => call("POST", `/visits/${id}/finish`, { message, who }, 8),
   proof: () => call("GET", `/visits/${id}/proof`, undefined, 30),
+  computer: () => call("GET", `/visits/${id}/computer`, undefined, 30),
   leave: () => call("POST", `/visits/${id}/leave`, {}),
   away: () => navigator.sendBeacon(`/api/visits/${id}/away`),
 });

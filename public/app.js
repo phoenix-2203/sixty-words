@@ -34,7 +34,7 @@ const REASONS = {
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, computer: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -92,6 +92,7 @@ async function meet(words) {
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
+    now.computer = answer.id; // so that you can look into it, also after he is gone
     visit = api.visit(answer.id);
     if (answer.went) answer.lines.shift(); // "How is Femi?" stands there already. He has found it in the letter too
   }
@@ -224,6 +225,20 @@ async function proves(friend, mine) {
   remember();
 }
 
+/** "Look into his computer": the file with his notes, as it is there right now. After the end: Fly.io's answer. */
+async function looks() {
+  const paper = $("#computer");
+  paper.hidden = false;
+  paper.textContent = "Asking…";
+  const seen = await api.visit(now.computer).computer().catch((error) => ({ error: error.reason }));
+  const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  paper.textContent = seen.error
+    ? { cleared: "That was too long ago. We don't even know the name of his computer any more.", "one-moment": "He is busy. Try again in a moment." }[seen.error] ?? "It doesn't answer right now."
+    : seen.there
+      ? `${seen.name}\nread at ${time}, running for ${seen.seconds} s\n\nnotes.json\n${JSON.stringify(JSON.parse(seen.notes), null, 1)}`
+      : `${seen.name}\n404, not found\n${seen.where}, asked at ${time}`;
+}
+
 /** What you told him and what you wrote, side by side. */
 function showTheEnd({ first, message: words, name, met, his = [], letter, gone }, status = "") {
   $("#rough").textContent = first;
@@ -305,7 +320,8 @@ const DOES = {
   other: () => begin({ next: null }),
   new: () => begin(),
   copy: async () => { $("#copied").textContent = (await copy(Promise.resolve(now.message))) ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
-  how: () => $("#how").showModal(),
+  how: () => { $("#look").hidden = !now.computer; $("#computer").hidden = true; $("#how").showModal(); },
+  look: () => looks(),
   letter: () => {
     const text = keep.letter.read()?.text ?? now.letter ?? "";
     $("#letter-text").textContent = text;

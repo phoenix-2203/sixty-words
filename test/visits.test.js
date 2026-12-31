@@ -220,6 +220,20 @@ test("without an AI he only says what is true for every answer", async (t) => {
   assert.equal(await says("i didn't send it", "d"), "That's fine. It's still yours.");
 });
 
+test("anybody can look into his computer: his notes while he is here, and nothing after the end", async (t) => {
+  const { visits, page } = open(t);
+  const { id } = await visits.start(me, { text: AUNT });
+  const seen = await visits.computer(id);
+  assert.match(seen.name, /^friend-[0-9a-f]{10}$/u);
+  assert.equal(seen.notes, readFileSync(page(), "utf8")); // the file itself, not a picture of it
+  assert.equal(JSON.parse(seen.notes).lines[0].you, AUNT);
+  await visits.write(id);
+  await visits.finish(id, { message: "Thank you." });
+  const after = await visits.computer(id);
+  assert.deepEqual([after.name, after.there, after.notes], [seen.name, false, undefined]);
+  await assert.rejects(visits.computer("nobody"), refused("cleared"));
+});
+
 test("a corrected name on the paper is the name in his next lines and in his letter", async (t) => {
   const { visits } = open(t);
   const { id } = await visits.start(me, { text: AUNT });
