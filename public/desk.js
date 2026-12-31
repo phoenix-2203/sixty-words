@@ -99,4 +99,9 @@ export class Desk {
     while (slips.children.length > 2) slips.firstChild.remove();
     move(slip, [{ opacity: 0, translate: "0 34px" }, { opacity: 1, translate: "0 0" }], { lasts: 320 });
   }
+
+  /** These words lie on another paper now. */
+  takeSlip(text) {
+    for (const slip of [...$("#slips").children]) if (slip.textContent === text) slip.remove();
+  }
 }

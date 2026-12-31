@@ -132,6 +132,7 @@ function busy(is) {
 
 function startWriting() {
   if (!message.value) message.value = now.own; // your own words, or nothing
+  if (message.value) desk.takeSlip(message.value);
   if (desk.part !== "write") paper(now.who);
 }
 
