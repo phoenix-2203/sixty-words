@@ -280,6 +280,23 @@ test("two friends at a time, and nobody loses a place to a third", async (t) => 
   assert.equal(visits.status.reason, "busy");
 });
 
+test("a sweep in the very second in which somebody begins doesn't give their place away", async (t) => {
+  const ai = new PretendAi();
+  const ask = ai.ask.bind(ai);
+  ai.ask = async (question) => { await sleep(60); return ask(question); };
+  const { visits, sprites } = open(t, { ai, places: 1 });
+  const starting = visits.start(me, { text: AUNT });
+  await sleep(20);
+  await visits.sweep();
+  await sleep(10);
+  assert.equal(visits.status.free, 0);
+  await assert.rejects(visits.start({ ...me, browser: "b" }, { text: AUNT }), refused("busy"));
+  const { id } = await starting;
+  await visits.sweep();
+  assert.equal((await visits.tell(id, "thank you")).phase, "talk");
+  assert.equal(sprites.made, 1);
+});
+
 test("two taps at once are one step, and empty words are none", async (t) => {
   const { visits } = open(t);
   const { id } = await visits.start(me, { text: AUNT });

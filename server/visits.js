@@ -67,8 +67,20 @@ export class Visits {
     const refused = this.limits.take(visitor);
     if (refused) throw new Refusal(refused);
 
-    const seat = { id: randomUUID(), computer: newName(), ai, steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: false, home: null, thinking: null, lost: false, deleted: null };
-    this.#computers.add(seat.computer); // keeps the place, even before the computer is there
+    const seat = { id: randomUUID(), computer: newName(), ai, steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: true, home: null, thinking: null, lost: false, deleted: null };
+    // Both are there before he has answered. Otherwise a sweep in this second would give his place away.
+    this.#computers.add(seat.computer);
+    this.#seats.set(seat.id, seat);
+    try {
+      return await this.#begin(seat, visitor, { words, letter });
+    } finally {
+      Object.assign(seat, { busy: false, touched: this.now() });
+      if (!seat.home) this.#forget(seat); // danger, or something broke: his computer was never made
+    }
+  }
+
+  async #begin(seat, visitor, { words, letter }) {
+    const { ai } = seat;
     const visit = new Visit();
     if (letter) visit.arrivesWith(letter, person(whoIn(letter)));
     visit.hears(words);
@@ -85,12 +97,8 @@ export class Visits {
         visit.answer({ wantsHimTo: found.wantsHimTo }, this.random);
       }
     } else if (!danger) visit.hearsHowItWent(went);
-    if (danger) {
-      this.#computers.delete(seat.computer); // it was never made
-      return { care: danger };
-    }
+    if (danger) return { care: danger };
 
-    this.#seats.set(seat.id, seat);
     this.awake.hold();
     seat.home = this.#moveIn(seat, visitor, visit);
     seat.home.catch(() => {}); // the next step finds out
@@ -310,6 +318,11 @@ export class Visits {
   #leave(seat) {
     this.#seats.delete(seat.id);
     if (this.#computers.has(seat.computer)) this.#clear(seat.computer);
+  }
+
+  #forget(seat) {
+    this.#seats.delete(seat.id);
+    this.#computers.delete(seat.computer);
   }
 
   /** Deletes without anyone waiting for it. If it fails, the next sweep tries again. */
