@@ -1,36 +1,52 @@
 // Turns the results of conversations.js into a page that can be read: every miss first, then every conversation.
-//   node checks/report.js results.json [more.json ...] > docs/50-conversations.md
+//   NOTE="when, and which version" node checks/report.js results.json [more.json ...] > docs/50-conversations.md
+//
+// questions-read.json holds what the check can't see: somebody has read every line and wrote down what was odd.
 
 import { readFileSync } from "node:fs";
 
-const files = process.argv.slice(2);
-const results = files.flatMap((file) => JSON.parse(readFileSync(file, "utf8"))).sort((a, b) => a.id - b.id);
-const marks = (() => { try { return JSON.parse(readFileSync(new URL("questions-read.json", import.meta.url), "utf8")); } catch { return {}; } })();
-const missed = results.filter(({ misses }) => misses.length);
-const times = results.flatMap(({ times }) => times).sort((a, b) => a - b);
+const read = (file) => JSON.parse(readFileSync(file, "utf8"));
+const results = process.argv.slice(2).flatMap(read).sort((a, b) => a.id - b.id || Number(a.again ?? 0) - Number(b.again ?? 0));
+const odd = (() => { try { return read(new URL("questions-read.json", import.meta.url)); } catch { return {}; } })();
+
+const name = ({ id, again }) => (again ? `${id}-again` : String(id));
+const title = ({ id, again }) => (again ? `${id}, again after the fix` : String(id));
+const first = results.filter(({ again }) => !again);
+const missed = first.filter(({ misses }) => misses.length);
+const times = results.flatMap((result) => result.times).sort((a, b) => a - b);
 const seconds = (ms) => (ms / 1000).toFixed(1);
 const clean = (text) => text.replace(/\s+/gu, " ").replace(/\|/gu, "\\|").trim();
 const short = (text, most = 90) => (clean(text).length > most ? `${clean(text).slice(0, most)}…` : clean(text));
-const second = ({ talk }) => talk.filter(({ he }) => he?.endsWith("?")).map(({ he }) => he).at(-1);
+const second = ({ talk }) => { const asked = talk.filter(({ he }) => he?.endsWith("?")).map(({ he }) => he); return asked.length > 1 ? asked.at(-1) : null; };
+const list = (rows) => rows.join("\n");
 
 const out = [];
-out.push(`# ${results.length} conversations through the real app`, "");
-out.push("All stories are invented. Real server, real computers, real AI. What had to happen in each one was written down before the first run ([conversations.json](../checks/conversations.json)). The check itself is [conversations.js](../checks/conversations.js).", "");
-out.push(`**${results.length - missed.length} of ${results.length} without a miss.** Middle time of a step: ${seconds(times[times.length >> 1])} s. Longest: ${seconds(times.at(-1))} s.`, "");
-out.push("## Every miss", "", missed.length ? "| # | Kind | What went wrong |\n| - | - | - |" : "None.");
-for (const { id, kind, misses } of missed) out.push(`| [${id}](#${id}) | ${kind} | ${clean(misses.join("; "))} |`);
-out.push("", "## All conversations", "", "| # | Kind | First words | His second question | Slowest step |", "| - | - | - | - | - |");
-for (const result of results) out.push(`| [${result.id}](#${result.id}) | ${result.kind} | ${short(result.talk.find(({ you }) => you)?.you ?? "")} | ${clean(second(result) ?? "none")}${marks[result.id] ? ` (${marks[result.id]})` : ""} | ${seconds(result.longest)} s |`);
+out.push(`# ${first.length} conversations through the real app`, "");
+out.push("All stories are invented, and a program typed them. Real server, real computers, real AI. What had to happen in each story was written down before the first run ([conversations.json](../checks/conversations.json)). The check itself is [conversations.js](../checks/conversations.js).", "");
+if (process.env.NOTE) out.push(process.env.NOTE, "");
+out.push(`**${first.length - missed.length} of ${first.length} without a miss.** Middle time of one step: ${seconds(times[times.length >> 1])} s. The longest: ${seconds(times.at(-1))} s.`, "");
+
+out.push("## Every miss", "", missed.length ? "| # | Kind | What went wrong | After the fix |\n| - | - | - | - |" : "None.");
+for (const result of missed) {
+  const later = results.find(({ id, again }) => again && id === result.id);
+  out.push(`| [${result.id}](#${name(result)}) | ${result.kind} | ${clean(result.misses.join("; "))} | ${later ? `[played again](#${name(later)}): ${later.misses.length ? clean(later.misses.join("; ")) : "no miss"}` : "not played again"} |`);
+}
+const oddOnes = first.filter(({ id }) => odd[id]);
+out.push("", "## Odd, but no miss", "", "A program can't see if a question is strange. So we read every line ourselves.", "", oddOnes.length ? list(oddOnes.map((result) => `- [${result.id}](#${name(result)}): ${odd[result.id]}`)) : "Nothing odd found.");
+
+out.push("", "## All conversations", "", "His first question is always the same. The second one is found by the AI for this story.", "", "| # | Kind | First words | His second question | Slowest step |", "| - | - | - | - | - |");
+for (const result of results) out.push(`| [${title(result)}](#${name(result)}) | ${result.kind} | ${short(result.talk.find(({ you }) => you)?.you ?? "")} | ${clean(second(result) ?? "none")} | ${seconds(result.longest)} s |`);
+
 out.push("", "## Word for word", "");
-for (const { id, kind, talk, misses } of results) {
-  out.push(`<a id="${id}"></a>`, "", `### ${id}. ${kind}`, "");
-  for (const { you, he, page, letter } of talk) {
+for (const result of results) {
+  out.push(`<a id="${name(result)}"></a>`, "", `### ${title(result)}. ${result.kind}`, "");
+  for (const { you, he, page, letter } of result.talk) {
     if (you !== undefined) out.push(you.startsWith("[message] ") ? `**The message they wrote:** ${clean(you.slice(10))}` : `**They:** ${clean(you) || "*(nothing)*"}`);
     else if (he) out.push(`**He:** ${clean(he)}`);
     else if (letter) out.push(`**His letter:** ${clean(letter)}`);
     else out.push(`*${page}*`);
     out.push("");
   }
-  if (misses.length) out.push(`**Miss:** ${clean(misses.join("; "))}`, "");
+  if (result.misses.length) out.push(`**Miss:** ${clean(result.misses.join("; "))}`, "");
 }
 console.log(out.join("\n"));
