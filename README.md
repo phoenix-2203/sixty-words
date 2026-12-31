@@ -29,6 +29,8 @@ The AI never writes a question itself. When it did, he asked "What made you two 
 
 ## He never writes your message
 
+Why not? In [an experiment with 208 adults](https://news.osu.edu/ai-can-help-write-a-message-to-a-friend--but-dont-do-it/), those who were told that a friend had used AI for a message felt that the friend had made less effort, and they were less satisfied with the friendship. And in [experiments with more than 5,900 people](https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached), others were happier to be contacted than the sender expected. So it doesn't have to be perfect. It has to be yours.
+
 - The server has no call that sends a text for your message box. The page puts only your own words into it: from a moment ago, or your draft after a reload. A [test](test/page.test.js) looks for the usual ways to break this. (The example plays by itself, so there the page does type.)
 - "He wrote none of this" goes away if four of his words in a row are in your message ([his-words.js](shared/his-words.js)).
 - His jokes are about himself and his few words, never about you. If he sees that it is about death, danger or illness, he makes none.

@@ -59,7 +59,7 @@ Also measured by hand, in browsers without a person.
 | Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 24.2 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 103 KB in 19 files, measured on the real server |
+| Size of the first page | 104 KB in 19 files, measured on the real server |
 | All rules, without Fly and without AI (`npm test`) | 142 tests pass |
 | 1,300 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. His words and his letter were always sixty together, and no place and no computer was left behind |
 
