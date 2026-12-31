@@ -34,7 +34,7 @@ const REASONS = {
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, over: 0 });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -64,8 +64,16 @@ function ask(part, words = say.value) {
   // Never "Tell him": the person that you are talking about is often a "him" too.
   $("#mine .pill").textContent = ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer";
   if (now.more) $("[data-does=now]").hidden = true; // there is nothing to write yet
+  helpAbove();
   fits(say);
   focusOn(say);
+}
+
+/** No AI has read your words for danger. Then the link to real people stands right above the box. */
+function helpAbove() {
+  const near = now.unread && ["talk", "listen", "write", "alone"].includes(desk.part);
+  for (const link of document.querySelectorAll(".above")) link.hidden = !near;
+  if (near) $("#real-help").hidden = true;
 }
 
 /** On a phone this would open the keyboard over his words, so there you tap the box yourself. */
@@ -124,8 +132,8 @@ async function step(action, words) {
   }
 }
 
-function hear({ lines, left, phase, who: person, easy, more, went, refused }) {
-  Object.assign(now, { who: person, easy, more, refused: now.refused || Boolean(refused) });
+function hear({ lines, left, phase, who: person, easy, more, went, refused, unread }) {
+  Object.assign(now, { who: person, easy, more, unread, refused: now.refused || Boolean(refused) });
   if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
@@ -153,6 +161,12 @@ function startWriting() {
 
 const AGAIN = "Ask him again"; // he has said no
 
+/** What you told him is often about them: "she carried everything". On this paper you talk to them: "you carried everything". */
+const sayIt = (person) => {
+  const word = { she: "her", he: "him" }[person?.word] ?? (person && !/^(?:your|the) /u.test(person.label) ? person.label : "them");
+  $("#to-them").textContent = `Now say it to ${word}.`;
+};
+
 /** "Femi" or "my brother", if it fits on a button. */
 const short = (label = "") => (label && label.length < 17 ? label.replace(/^your /u, "my ") : "them");
 
@@ -161,7 +175,9 @@ function paper(person) {
   who.value = person?.label ?? "";
   $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Write it for me";
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
+  sayIt(person);
   desk.show("write");
+  helpAbove();
   fits(message);
   focusOn(message);
 }
@@ -173,6 +189,8 @@ function alone(reason) {
   notice.textContent = REASONS[reason] ?? REASONS.trouble;
   startWriting();
   desk.show("alone");
+  now.unread = true;
+  helpAbove();
   notice.hidden = false;
 }
 
@@ -201,7 +219,7 @@ $("#write").addEventListener("submit", async (event) => {
 // ---- the end ----
 
 function finish({ words, copied, answer }) {
-  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null });
+  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null, copied, over: Date.now() });
   if (now.letter) keep.letter.write({ text: now.letter, who: answer.who });
   showTheEnd(now, copied ? "Copied." : "");
   $("#copy").hidden = copied; // some browsers want a second tap
@@ -232,6 +250,7 @@ function showTheEnd({ first, message: words, name, met, his = [], letter, gone }
   $("#done").textContent = words;
   $("#none").hidden = !met || hasHisWords(words, his); // only if it is true
   $("#next").hidden = !letter;
+  $("#meet").textContent = letter ? "Meet the next friend" : "Another message";
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status;
   $("#proof").textContent = gone ? IS_GONE(gone) : "";
@@ -304,7 +323,7 @@ const DOES = {
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
   new: () => begin(),
-  copy: async () => { $("#copied").textContent = (await copy(Promise.resolve(now.message))) ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
+  copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
   how: () => $("#how").showModal(),
   letter: () => {
     const text = keep.letter.read()?.text ?? now.letter ?? "";
@@ -334,7 +353,11 @@ say.addEventListener("keydown", (event) => {
   event.preventDefault();
   $("#mine").requestSubmit();
 });
-who.addEventListener("input", () => { if (who.value !== now.who?.label) $("[data-does=cant]").textContent = "I can't tell them"; });
+who.addEventListener("input", () => {
+  if (who.value === now.who?.label) return;
+  $("[data-does=cant]").textContent = "I can't tell them";
+  sayIt(null);
+});
 who.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); message.focus(); } });
 
 /** The box grows with the text. Near the end the paper says how much room is left. */
@@ -347,8 +370,20 @@ function fits(box) {
 
 // ---- a page that was loaded again, or closed ----
 
+const LAST_PAGE_MS = 10 * 60_000;
+
+/** The last page is over after ten minutes, or when the link is opened fresh. A reload shows it again. A message that is not copied stays. */
+const isOver = ({ copied, over }, fresh = false) => copied && (fresh || Date.now() - over > LAST_PAGE_MS);
+
+/** The tab was in the background for a while. */
+const lookAgain = () => { if (desk.part === "last" && !watching && isOver(now)) begin(); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) lookAgain(); });
+addEventListener("focus", lookAgain);
+addEventListener("pageshow", ({ persisted }) => { if (persisted) lookAgain(); });
+
 async function comeBack() {
   const before = keep.unfinished.read();
+  if (before?.part === "last" && isOver(before, performance.getEntriesByType("navigation")[0]?.type === "navigate")) return begin();
   if (before?.part === "help") return begin();
   if (!before?.first) return begin({ words: before?.say ?? "" });
   desk.fresh();
@@ -361,12 +396,12 @@ async function comeBack() {
   say.value = before.say ?? "";
   try {
     visit = api.visit(before.id);
-    const { talk, left, phase, who: person, easy, more } = await visit.look();
+    const { talk, left, phase, who: person, easy, more, unread } = await visit.look();
     desk.set(left);
     const last = talk.findLastIndex(({ you }) => you);
     now.his = talk.slice(0, last + 1).filter(({ he }) => he).map(({ he }) => he);
     const lines = talk.slice(last + 1).map(({ he }) => he);
-    hear({ lines, left, phase, who: person, easy, more });
+    hear({ lines, left, phase, who: person, easy, more, unread });
   } catch (error) {
     alone(error.reason);
   }

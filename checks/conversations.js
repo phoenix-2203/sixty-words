@@ -19,7 +19,7 @@ const stories = JSON.parse(readFileSync(new URL("conversations.json", import.met
 const TYPING_MS = Number(process.env.TYPING_MS ?? 7000);
 
 /** The parts of his jokes that don't change with the person. None of them may be said on a serious day. */
-const JOKES = [...REFUSALS.light, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
+const JOKES = [...REFUSALS.first, ...REFUSALS.firstForNobody, ...REFUSALS.again, ...REFUSALS.short, ...TURNS.light].map((line) => line.split(/\{\w+\}/u).sort((a, b) => b.length - a.length)[0].trim());
 
 const NOBODY_ASKED = "he said no, but nobody had asked him to write";
 

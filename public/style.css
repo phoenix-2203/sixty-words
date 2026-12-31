@@ -90,6 +90,8 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .quiet:active, .quiet.pressed { background: var(--paper); }
 @media (hover: hover) and (pointer: fine) { .quiet:hover { background: var(--paper); } }
 
+/* No AI has read your words, so this stands right above the box. */
+.above { align-self: center; background: var(--paper); }
 #links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 14px; }
 #links button { min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 14.5px; text-decoration: underline 1px; text-underline-offset: 0.25em; }
 
@@ -128,6 +130,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .for { display: flex; align-items: baseline; gap: 0.36em; font-size: 17px; font-weight: 640; }
 .for input { flex: 1; font-weight: 640; text-decoration: underline 1.5px var(--ink-line); text-underline-offset: 0.26em; }
 #message { min-height: 5.44em; margin: 9px 0 10px; }
+#to-them { font-size: 15.5px; font-weight: 520; line-height: 1.35; margin-bottom: 4px; }
 .rule { font-size: 15.5px; font-weight: 520; line-height: 1.35; }
 
 /* ---- the end ---- */

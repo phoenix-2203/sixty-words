@@ -60,10 +60,10 @@ export class Visit {
     return SHEET - this.lines.reduce((sum, { he }) => sum + (he ? countWords(he) : 0), 0);
   }
 
-  /** Puts the person and the numbers into a line. For the next friend, "your brother" becomes "the brother". */
+  /** Puts the person and the numbers into a line. For the next friend, "your brother" becomes "their brother". */
   fill(line, { toTheNext = false } = {}) {
     const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
-    const who = toTheNext ? label.replace(/^your /u, "the ") : label;
+    const who = toTheNext ? label.replace(/^your /u, "their ") : label;
     const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
     const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
     return text.replace("{n}", String(this.left - countWords(text)));
@@ -209,10 +209,9 @@ export class Visit {
   /** They ask him to write it. He says no. If he has to save his words, he only shakes his head. */
   refuse(random = Math.random) {
     this.refused++;
-    const { light, again, unsure, serious, short, shortAndSerious } = REFUSALS;
+    const { first, firstForNobody, again, serious, short, shortAndSerious } = REFUSALS;
     const saving = this.mayJoke ? short : shortAndSerious;
-    const first = this.refused === 1 && this.who;
-    const list = this.refused > 2 ? saving : this.mayJoke ? (first ? light : again) : first && !this.serious ? unsure : serious;
+    const list = this.refused > 2 ? saving : !this.mayJoke ? serious : this.refused > 1 ? again : this.who ? first : firstForNobody;
     return this.say(this.#oneOf(list, random)) || this.say(this.#oneOf(saving, random));
   }
 

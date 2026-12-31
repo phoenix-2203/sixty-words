@@ -51,6 +51,7 @@
     <div id="slips" data-in="talk write listen alone"></div>
 
     <form id="mine" data-in="first hello talk listen">
+      <button type="button" class="quiet above" data-does="help" hidden>In danger? Real people can help</button>
       <div class="paper strip">
         <label class="for-ears" for="say">Your words</label>
         <textarea id="say" rows="1" maxlength="1000" autocomplete="off" enterkeyhint="send"></textarea>
@@ -59,8 +60,10 @@
     </form>
 
     <form id="write" data-in="write alone">
+      <button type="button" class="quiet above" data-does="help" hidden>In danger? Real people can help</button>
       <div class="paper">
         <p class="for"><label for="who">For</label> <input id="who" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="a name"></p>
+        <p id="to-them"></p>
         <label class="for-ears" for="message">Your message</label>
         <textarea id="message" rows="4" maxlength="1000" autocomplete="off"></textarea>
         <p class="rule">He won't write it for you. It should sound like you.</p>
@@ -90,11 +93,11 @@
       </div>
       <p id="none">He wrote none of this.</p>
       <button type="button" class="pill" data-does="copy" id="copy" hidden>Copy my message</button>
-      <p id="back"><span id="copied" role="status"></span> <span id="next">When you come back, the next friend will ask how it went.</span></p>
+      <p id="back"><span id="copied" role="status"></span> <span id="next">When you come back, the next AI friend will ask how it went.</span></p>
       <div class="quiets">
         <button type="button" class="quiet" data-does="copy" id="copy-again">Copy it again</button>
         <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
-        <button type="button" class="quiet" data-does="new">Another message</button>
+        <button type="button" class="quiet" data-does="new" id="meet">Meet the next friend</button>
       </div>
       <p id="proof" class="small"></p>
     </section>

@@ -39,14 +39,14 @@ test("the example is true: his words are counted, and the message is not his", a
   assert.equal(line("question"), EASY);
   assert.ok(TURNS.light.map((text) => femi.fill(text)).includes(line("turn")));
   for (const name of ["question", "turn"]) femi.lines.push({ he: line(name) });
-  assert.ok(REFUSALS.light.map((text) => femi.fill(text)).includes(line("no"))); // also the number in it is right
+  assert.ok(REFUSALS.first.map((text) => femi.fill(text)).includes(line("no"))); // also the number in it is right
   femi.lines.push({ he: line("no") });
   assert.equal(femi.left, 60 - countWords(`${line("question")} ${line("turn")} ${line("no")}`));
   assert.equal(femi.hasHisWords(line("message")), false);
 });
 
 test("the three sentences are on the page, word for word", () => {
-  for (const sentence of ["An AI friend that helps you finally send it, in your own words.", "He won't write it for you. It should sound like you.", "When you come back, the next friend will ask how it went.", "What you told him", "What you wrote to", "He wrote none of this."]) assert.ok(page.includes(sentence), sentence);
+  for (const sentence of ["An AI friend that helps you finally send it, in your own words.", "He won't write it for you. It should sound like you.", "When you come back, the next AI friend will ask how it went.", "What you told him", "What you wrote to", "He wrote none of this."]) assert.ok(page.includes(sentence), sentence);
 });
 
 test("everything that the scripts look for is on the page, and every button does something", () => {

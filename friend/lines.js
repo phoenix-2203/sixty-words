@@ -41,27 +41,24 @@ export const TURNS = {
 // ---- "Write it for me" ----
 
 export const REFUSALS = {
+  /** The first no is always this one, because everybody understands it at once. */
+  first: ["I have {n} words left. {Who} would know they were mine."],
+  firstForNobody: ["No. I only have {n} words, and they all sound like me."],
   /**
-   * Every first no has to be clear at once, and it turns them to the real person. It is about him and never about
-   * their story: a thank you can be a goodbye, and then every joke about it would be terrible.
+   * If they ask again. These are about him and never about their story: a thank you can be a goodbye,
+   * and then every joke about it would be terrible.
    */
-  light: [
+  again: [
     "No. I'd have to ask your name first. {Who} wouldn't.",
-    "I have {n} words left. {Who} would know they were mine.",
     "No. I'm a few minutes old. {Who} would notice.",
     "No. Mine would start with “you don't know me”. Yours won't.",
     "No. You'd have to explain me to {who} first.",
     "I'd sound like somebody who has never met {who}. I haven't.",
-  ],
-  /** If they ask again, or if he doesn't know who it is for. */
-  again: [
     "I tried it in my head. It began with “Dear Sir”.",
     "I'd get the facts right and everything else wrong.",
-    "No. I only have {n} words, and they all sound like me.",
     "I'm the wrong person. I'm not even a person.",
   ],
-  /** No AI has read it, so nobody can be sure if it is serious: true, warm, and no joke. */
-  unsure: ["I have {n} words left. {Who} would know they were mine."],
+  /** Also when no AI has read it, because then nobody can be sure that it is not serious. */
   serious: ["I'd only get it wrong. Take your time.", "I shouldn't be the one to write this.", "I can't know this the way you do."],
   /** From the third time on he saves his words. */
   short: ["Still not me.", "Still you."],

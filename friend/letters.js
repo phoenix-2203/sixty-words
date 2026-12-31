@@ -1,7 +1,7 @@
 // His letters. A letter has all the words he has left: sixty, minus every word that he has said.
 //
 // Pieces in [square brackets] can be left out. fit.js decides which ones, so that the words add up exactly.
-// {who} is "Femi" or "the brother", {is} is "is" or "are", {he} and {him} follow the person.
+// {who} is "Femi" or "their brother", {is} is "is" or "are", {he} and {him} follow the person.
 
 export const LETTERS = {
   light: [

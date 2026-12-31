@@ -78,7 +78,7 @@ test("he refuses to write it, and never says the same no twice", () => {
   const before = visit.left;
   visit.refuse(first);
   const no = texts(visit).at(-1);
-  assert.equal(no, "No. I'd have to ask your name first. Your aunt wouldn't.");
+  assert.equal(no, `I have ${visit.left} words left. Your aunt would know they were mine.`);
   assert.equal(visit.left, before - countWords(no));
   for (let i = 0; i < 8; i++) visit.refuse(first);
   const said = texts(visit).filter((line) => !line.startsWith(">"));
@@ -92,11 +92,20 @@ test("the first no turns them to the real person, and the third one is short", (
     visit.answer();
     visit.turn(random);
     visit.refuse(random);
-    assert.match(texts(visit).at(-1), /your aunt|yours/iu);
+    assert.match(texts(visit).at(-1), /^I have \d\d words left\. Your aunt would know they were mine\.$/u); // the clearest one, always
     visit.refuse(random);
+    assert.ok(LINES.REFUSALS.again.includes(visit.used.at(-1)));
     visit.refuse(random);
     assert.ok(countWords(texts(visit).at(-1)) <= 3);
   }
+});
+
+test("if he doesn't know who it is for, the first no is clear too", () => {
+  const visit = talking({ who: null });
+  visit.answer();
+  visit.turn(first);
+  visit.refuse(last);
+  assert.match(texts(visit).at(-1), /^No\. I only have \d\d words, and they all sound like me\.$/u);
 });
 
 test("no line of his is ever made out of their story: a thank you can be a goodbye", () => {
@@ -119,7 +128,7 @@ test("a line that names his last words has the right number in it", () => {
 test("asked at once, he says no and still asks his question. Asked later, the paper is theirs", () => {
   const early = talking({ text: "write something nice for my aunt" });
   early.answer({ wantsHimTo: true }, first);
-  assert.deepEqual(texts(early).slice(1), ["No. I'd have to ask your name first. Your aunt wouldn't.", LINES.EASY]);
+  assert.deepEqual(texts(early).slice(1), ["I have 48 words left. Your aunt would know they were mine.", LINES.EASY]);
   assert.equal(early.phase, "talk");
   early.hears("idk just write it");
   early.answer({ wantsHimTo: true }, first);
@@ -127,7 +136,7 @@ test("asked at once, he says no and still asks his question. Asked later, the pa
 });
 
 test("when it is serious he makes no jokes, and it never becomes light again", () => {
-  const joking = [...LINES.REFUSALS.light, ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
+  const joking = [...LINES.REFUSALS.first, ...LINES.REFUSALS.firstForNobody, ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
   for (const random of [first, () => 0.4, last]) {
     const visit = talking({ text: "my dad is in hospital and my aunt doesnt know", serious: true });
     visit.answer();
@@ -141,7 +150,7 @@ test("when it is serious he makes no jokes, and it never becomes light again", (
 });
 
 test("if no AI has read it, he makes no jokes, and he may joke once one has", () => {
-  const joking = [...LINES.REFUSALS.light.filter((line) => !LINES.REFUSALS.unsure.includes(line)), ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
+  const joking = [...LINES.REFUSALS.first, ...LINES.REFUSALS.firstForNobody, ...LINES.REFUSALS.again, ...LINES.REFUSALS.short, ...LINES.TURNS.light, ...LETTERS.light];
   const visit = talking({ unsure: true });
   visit.answer();
   visit.hears("thank you");
@@ -286,7 +295,7 @@ test("a letter to the next friend asks about the person, and never repeats what 
     assert.match(letter, /ask how Femi is/iu);
     assert.doesNotMatch(letter, /40k|bank|owe/u);
   }
-  assert.match(talking({ who: person("parents") }).letter(first), /ask how the parents are/iu);
+  assert.match(talking({ who: person("parents") }).letter(first), /ask how their parents are/iu);
 });
 
 test("he can always afford to stop: ten words stay for the letter", () => {

@@ -6,8 +6,8 @@ const MANY = /(?:parents|kids|children|siblings|cousins|friends|colleagues|co.?w
 /** "your parents" are, "Femi" is. */
 export const areMany = (label) => MANY.test(label);
 
-/** Every letter says who to ask about: "Please ask how the brother is." Null if this one doesn't. */
-export const whoIn = (letter) => /\bask how (.{1,60}?) (?:is|are)(?=[\s,.]|$)/iu.exec(String(letter ?? ""))?.[1] ?? null;
+/** Every letter says who to ask about: "Please ask how their brother is." Null if this one doesn't. */
+export const whoIn = (letter) => /\bask how (.{1,60}?) (?:is|are)(?=[\s,.]|$)/iu.exec(String(letter ?? ""))?.[1].replace(/^their /iu, "your ") ?? null;
 
 /** @param {{label: string}} who  for example { label: "your brother" } */
 export const hello = ({ label }) => `How ${areMany(label) ? "are" : "is"} ${label}?`;
