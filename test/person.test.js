@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areMany, asksHim, isSerious, person, personIn } from "../server/person.js";
+import { asksHim, isSerious, person, personIn } from "../server/person.js";
+import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
   const names = {
@@ -22,7 +23,7 @@ test("a name that was made once stays the same when it is read again", () => {
 test("she, he or they: only if somebody can know it", () => {
   const word = (name, said) => person(name, said).word;
   assert.deepEqual([word("aunt"), word("brother", "she"), word("mr bello"), word("Mrs Ade"), word("femi"), word("femi", "he"), word("boss", "she"), word("boss", "nonsense")], ["she", "he", "he", "she", "they", "he", "she", "they"]);
-  assert.deepEqual([areMany("your parents"), areMany("your aunt")], [true, false]);
+  assert.deepEqual([hello(person("parents")), hello(person("aunt"))], ["How are your parents?", "How is your aunt?"]);
 });
 
 test("what can't be a person is nobody", () => {

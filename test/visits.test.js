@@ -55,10 +55,10 @@ test("a whole visit: two questions, a no, my message, his letter, and his comput
 test("what they tell him is on his computer and nowhere else: without that file nobody remembers it", async (t) => {
   const { visits, page } = open(t);
   const { id } = await visits.start(me, { text: AUNT });
-  assert.equal((await visits.look(id)).lines[0].you, AUNT);
+  assert.equal((await visits.look(id)).talk[0].you, AUNT);
   assert.match(readFileSync(page("visit"), "utf8"), /never thanked my aunt/u);
   writeFileSync(page("visit"), readFileSync(page("visit"), "utf8").replace("never thanked", "always thanked"));
-  assert.match((await visits.look(id)).lines[0].you, /always thanked/u);
+  assert.match((await visits.look(id)).talk[0].you, /always thanked/u);
   rmSync(page("visit"));
   await assert.rejects(visits.look(id), refused("trouble"));
 });
@@ -75,7 +75,7 @@ test("every language and sign comes back from his notes unchanged", async (t) =>
   const { visits } = open(t);
   const text = "Ẹ ṣé, àǹtí mi 🙏🏾 \"quotes\" $HOME `ls` \\ 'x'\nنعم 你好";
   const { id } = await visits.start(me, { text });
-  assert.equal((await visits.look(id)).lines[0].you, text);
+  assert.equal((await visits.look(id)).talk[0].you, text);
 });
 
 test("danger in the first text: no computer is made at all, and nobody asks a question", async (t) => {
@@ -166,6 +166,7 @@ test("no computer can be made: the next step says so, the place is free and the 
   const { id } = await visits.start(me, { text: AUNT });
   await assert.rejects(visits.tell(id, "thank you"), refused("trouble"));
   await sleep(20);
+  await assert.rejects(visits.tell(id, "thank you"), refused("trouble")); // also if they take their time
   assert.deepEqual([visits.status, visits.limits.leftToday], [{ open: true, free: 1 }, 100]);
   sprites.fail.create = 402; // the free credit is used up
   await visits.start(me, { text: AUNT });

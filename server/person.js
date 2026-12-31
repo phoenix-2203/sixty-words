@@ -10,7 +10,6 @@ const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|yo
 const RELATION = new RegExp(`^${BEFORE}(?:${SHE}|${HE}|${THEY})$`, "iu");
 const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
 const SOMEBODY_THERE = new RegExp(`^(?:(?:new|old|nice|young|bus|taxi|school)[ -])?(?:${SOMEBODY})(?: |$)`, "iu");
-const MANY = /(?:parents|kids|children|siblings|cousins|friends|colleagues|co.?workers|neighbou?rs|flatmates|roommates|housemates|teachers|classmates|students|in.laws)$/iu;
 const NOBODY = /^(?:he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
 
 /**
@@ -38,8 +37,6 @@ const SMALL_WORD = /\b(?:from|at|in|of|next|the|who|that|with|and|to|for|on|is|w
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 /** "Old Boss" is written small, but Ada stays Ada in "Ada's friend". */
 const small = (who) => who.split(" ").map((part) => (/^\p{Lu}.*'s$/u.test(part) ? part : part.toLowerCase())).join(" ");
-
-export const areMany = (label) => MANY.test(label);
 
 // ---- without any AI ----
 

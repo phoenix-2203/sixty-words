@@ -1,13 +1,12 @@
 // Everything he can say that was written by hand. Every word of it costs him one of his sixty.
 //
-// {who} and {Who} are the person it is for: "your brother", "Femi". {is} is "is" or "are".
+// His first line on a second visit is in shared/hello.js, because the page shows it too.
+//
+// {who} and {Who} are the person it is for: "your brother", "Femi".
 // {gone} is somebody who has died. {n} is what he has left once he has said the line.
 //
 // His humour is dry and only about himself and his few words. Never about the visitor, their money,
 // their family or their problem. When it is about death, danger or illness, he makes no jokes at all.
-
-/** The next friend has read the letter, so he begins with the person. */
-export const HELLO = "How {is} {who}?";
 
 // ---- questions that need no AI, so nobody waits for them ----
 

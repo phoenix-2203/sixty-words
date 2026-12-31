@@ -11,16 +11,16 @@
 
 import * as LINES from "../content/lines.js";
 import { LETTERS } from "../content/letters.js";
+import { areMany, hello } from "../shared/hello.js";
 import { SHEET, countWords, splitWords } from "../shared/words.js";
 import { fit } from "./fit.js";
-import { areMany } from "./person.js";
 
 export const KEPT = 10; // words that he keeps for his letter, whatever happens
 export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const RUN = 5; // so many of his words in a row in a message, and nobody may claim that he wrote none of it
 
-const { ABOUT_THEM, ALONE, CANT_THINK, EASY, HELLO, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALONE, CANT_THINK, EASY, NEWS, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
@@ -106,7 +106,12 @@ export class Visit {
   // ---- what he says ----
 
   hello() {
-    this.say(HELLO);
+    this.say(hello(this.who));
+  }
+
+  /** Is this the question on the table: what would you say if it was easy? Its answer is nearly the message. */
+  get asksTheEasyOne() {
+    return this.phase === "talk" && this.used.at(-1) === EASY && !this.lines.at(-1).you;
   }
 
   /** The next question that needs no AI. Null if there is none, or if he has asked enough. */

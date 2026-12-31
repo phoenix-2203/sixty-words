@@ -64,7 +64,7 @@ export class Visits {
     const refused = this.limits.take(visitor);
     if (refused) throw new Refusal(refused);
 
-    const seat = { id: randomUUID(), computer: newName(), ai, steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: false, ready: null, questions: null, deleted: null };
+    const seat = { id: randomUUID(), computer: newName(), ai, steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: false, ready: null, questions: null, lost: false, deleted: null };
     this.#computers.add(seat.computer); // keeps the place, even before the computer is there
     const visit = new Visit();
     visit.who = next ? person(next.who, next.word) : null;
@@ -83,12 +83,12 @@ export class Visits {
     seat.ready = this.#setUp(seat, visitor, visit);
     if (ai && visit.wantsAnother) seat.questions = this.#prepare(seat, talk);
     for (const work of [seat.ready, seat.questions]) work?.catch(() => {}); // the next step finds out
-    return { id: seat.id, ...view(visit, 0) };
+    return { id: seat.id, ...view(visit) };
   }
 
   /** Everything he and they have said, for a page that was loaded again. It comes from his computer. */
   look(id) {
-    return this.#step(id, null, (visit) => ({ lines: visit.lines, left: visit.left, phase: visit.phase, who: visit.who }));
+    return this.#step(id, null, (visit) => ({ talk: visit.lines, ...where(visit) }));
   }
 
   /** The visitor's answer, or what they can't tell the person. */
@@ -173,14 +173,14 @@ export class Visits {
   async sweep() {
     for (const seat of [...this.#seats.values()]) {
       const quiet = this.now() - seat.touched;
-      if (seat.deleted) {
+      if (seat.deleted || seat.lost) {
         if (quiet > REMEMBERED_MS) this.#seats.delete(seat.id);
         continue;
       }
       const away = seat.awaySince === null ? 0 : this.now() - seat.awaySince;
       if (!seat.busy && (quiet > this.quietMs || away > AWAY_MS || this.now() - seat.began > LONGEST_VISIT_MS)) this.#leave(seat);
     }
-    const inUse = new Set([...this.#seats.values()].filter((seat) => !seat.deleted).map((seat) => seat.computer));
+    const inUse = new Set([...this.#seats.values()].filter((seat) => !seat.deleted && !seat.lost).map((seat) => seat.computer));
     await Promise.all([...this.#computers].filter((name) => !inUse.has(name)).map((name) => this.#clear(name)));
     if (this.#computers.size === 0) this.awake.release();
   }
@@ -229,8 +229,7 @@ export class Visits {
       this.limits.giveBack(visitor);
       // Fly refuses when the free credit is over or the token has ended.
       if ([401, 402, 403].includes(error.status)) this.#closedAt = this.now();
-      this.#leave(seat);
-      throw new Refusal("trouble");
+      this.#lose(seat);
     }
   }
 
@@ -238,6 +237,7 @@ export class Visits {
   async #step(id, phases, action) {
     const seat = this.#seats.get(id);
     if (!seat || seat.deleted) throw new Refusal("cleared");
+    if (seat.lost) throw new Refusal("trouble");
     if (seat.busy) throw new Refusal("one-moment");
     if (++seat.steps > MOST_STEPS) throw new Refusal("not-now");
     Object.assign(seat, { busy: true, awaySince: null });
@@ -246,11 +246,12 @@ export class Visits {
       await seat.ready;
       const visit = Visit.from(await this.#read(seat));
       if (phases && !phases.includes(visit.phase)) throw new Refusal("not-now");
-      const before = visit.lines.length;
+      const { length } = visit.lines;
+      const { refused } = visit;
       const end = await action(visit, seat);
       if (end) return end;
       await this.notes.write(seat.computer, "visit", visit).catch((error) => this.#lost(seat, error));
-      return view(visit, before);
+      return view(visit, length, refused);
     } finally {
       Object.assign(seat, { busy: false, touched: this.now() });
     }
@@ -261,10 +262,15 @@ export class Visits {
     return notes ?? this.#lost(seat, new Error("his notes are gone"));
   }
 
-  /** His computer doesn't answer. Then he is gone, and the page goes on without him. */
   #lost(seat, error) {
     console.error("notes:", error.message);
-    this.#leave(seat);
+    this.#lose(seat);
+  }
+
+  /** His computer doesn't answer, or was never made. He is gone, and the page goes on without him. */
+  #lose(seat) {
+    seat.lost = true;
+    if (this.#computers.has(seat.computer)) this.#clear(seat.computer);
     throw new Refusal("trouble");
   }
 
@@ -299,8 +305,9 @@ export class Visits {
   }
 }
 
-/** What the page needs after a step: his new lines, and how many words he has left. */
-const view = (visit, from) => ({ lines: visit.lines.slice(from).filter(({ he }) => he).map(({ he }) => he), left: visit.left, phase: visit.phase, who: visit.who });
+/** What the page needs after a step: his new lines, if one of them is a no, how many words he has left, and what comes next. */
+const view = (visit, from = 0, refused = 0) => ({ lines: visit.lines.slice(from).filter(({ he }) => he).map(({ he }) => he), refused: visit.refused > refused, ...where(visit) });
+const where = (visit) => ({ left: visit.left, phase: visit.phase, who: visit.who, easy: visit.asksTheEasyOne });
 
 /** They corrected the name on the paper. */
 function rename(visit, name) {
