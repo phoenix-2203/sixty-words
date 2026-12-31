@@ -2,61 +2,81 @@
 
 **An AI friend that helps you finally send it, in your own words. He won't write it for you.**
 
-![Four phone screens of one visit. "Which message do you keep putting off?" Then he asks: "What would you say if it was easy?" Then "Write it for me" is pressed, and he says: "I have 36 words left. Femi would know they were mine." At the end two papers lie side by side: what you told him, and what you wrote to Femi. Under them: "He wrote none of this."](docs/one-visit.jpg)
+![Four phone screens of one real visit on 31 December 2026. "Which message do you keep putting off?" Then he asks: "How much can you pay now?" Then "Write it for me" is pressed, and he says: "Not me. I'm new. You and Femi aren't." At the end two papers lie side by side: "What you told him" and "What you wrote to Femi". Under them: "He wrote none of this." and "His computer is deleted, and so are his notes about you. Fly.io, which ran it, confirmed that after 2.6 seconds."](docs/one-visit.jpg)
 
-You type the message that you keep putting off, just as it comes out: *i owe femi 40k and i keep avoiding him*. He asks one or two short questions. Then he turns you round: "Don't tell me. Tell Femi." You write it and copy it, and you send it yourself.
+You owe Femi 40k. You keep avoiding him, and every week the message gets harder to write.
 
-If you ask him to write it, he says no: "I have 36 words left. Femi would know they were mine."
+So you tell a friend first, just as it comes out: *i owe femi 40k and i keep avoiding him*. He asks one or two short questions. Then he turns you round: "Don't tell me. Tell Femi." You write it, you copy it, and you send it yourself.
 
-He has sixty words. Every word he says to you is one less in the letter that he leaves for the next friend, and the room gets a little darker. When you come back, the next friend knows one thing. He asks: "How is Femi?"
+If you ask him to write it, he says no: "Not me. I'm new. You and Femi aren't."
+
+He has only sixty words. Every word he says to you is one less in the letter that he leaves for the next friend, and the room gets a little darker. When you come back, there is a new friend. He asks: "How is Femi?"
 
 | | |
 | - | - |
 | Try it | [sixty-front-catao.sprites.app](https://sixty-front-catao.sprites.app) (private while we build: it asks for a Fly.io login) |
 | In a hurry | "Watch one first (30 seconds)" on the first page. It is saved in the page and works without any AI |
-| Proof | [TESTS.md](TESTS.md): every test with its date, and every miss |
+| Proof | [38 whole conversations, word for word, with every miss](docs/50-conversations.md), and [all tests](TESTS.md) |
 | Made for | Fly.io's Hack-mas, 26 December 2026 to 1 January 2027 |
+
+## What he asks
+
+First always: "What would you say if it was easy?" Then an AI finds one more question for exactly this story. These are the first ten from our test, not the best ten. Two of them are odd, the ones for the oga and for the aunt with the rice:
+
+| They typed | and then | He asked |
+| - | - | - |
+| i nevr thankd my ant for lettin me stay wiv her wen i lost my job | tht she savd me | Did she say anything special? |
+| hvnt paid bak my cusin the 15k n its ben 8 mnths | sory it took so long | Have you talked to them lately? |
+| i brok my frends guitar n sed it was alredy broke | it was me | What really happened? |
+| forgt my dads 60th brthday. he didnt say anythin | im so sory dad | Have you seen him since then? |
+| boss | sorry | What do you need to tell them? |
+| my oga at work has been shouting at me in front of customers since last month and I… | that it is paining me | Who can you talk to tonight? |
+| I collected money from my elder sister for my WAEC and I told her I passed. I did not… | that I am ashamed and I will write it again | What are you most sorry for? |
+| My uncle helped me with school fees and I have not greeted him since I started working | I am now working because of you | What was his biggest hope for you? |
+| thank my aunt | do you know any good rice recipes | What did she say then? |
+| my brother and me havent talked since the house was sold. it started with the money for… | you paid it. i was wrong | What do you want to happen now? |
 
 ## He never writes your message
 
-- The server has no call that sends a text for your message box. The page fills that box with one thing only: your own words from a moment ago. A [test](test/page.test.js) reads the code and fails if that changes.
+- The server has no call that sends a text for your message box. The page puts only one thing into it: your own words from a moment ago. A [test](test/page.test.js) reads the code and fails if that changes. (The example plays by itself, so there the page does type.)
 - "He wrote none of this" stands on the last page only if it is true. If four of his words in a row are in your message, the line is not there ([his-words.js](shared/his-words.js)).
 - His jokes are about himself and his few words, never about you. If it is about death, danger or illness, he makes none.
-- If you may be in danger, he stops and shows you where to find real people. Fixed phrases work without any AI, and a small model reads the rest ([care.js](server/care.js)).
+- If you may be in danger, he stops and shows you where to find real people ([care.js](server/care.js)). He can miss it. That is why the link to real people is there at every step.
 
 ## Why he needs his own computer
 
-Every friend gets a computer of his own, a [Fly Sprite](https://sprites.dev), and it does one job: **it is the only place where your visit is kept.**
+He is a small program, and he lives on a computer of his own, a [Fly Sprite](https://sprites.dev). It is made when you send your first words, and it is only for you.
 
-- He is a small program ([friend/](friend/main.js)) that is copied onto that computer for your visit. There he writes down what you say, counts his words, decides what he answers and writes his letter. Our server only brings him your words and remembers which computer is his ([friends.js](server/friends.js)). A [test](test/visits.test.js) deletes his notes in the middle of a visit, and then our server doesn't know what you said.
-- In a normal chat, your words usually lie in one big store with everybody else's. "Delete" is a promise that you can't check. Here there is one small computer with only your words on it. When you copy your message, the whole computer is deleted. We ask Fly.io for it until the answer is 404, not found, and the last page says how long that took.
-- So he can't remember you. The next friend gets a new computer and the letter, which stays in your browser until you delete it.
+**What it does that a normal chat can't.** It makes deleting something that you can see. He writes down what you say, counts his words, decides what he answers and writes his letter on that computer ([friend/main.js](friend/main.js)). Our server only carries your words to him, and keeps none of them. A [test](test/visits.test.js) deletes his notes in the middle of a visit, and then our server doesn't know what you said.
 
-What it does **not** do:
+**What really happens when it is deleted.** When you copy your message, the whole computer goes, with him and everything you told him. We ask Fly.io for it until the answer is 404, not found, and the last page says how many seconds that took. Your message and his letter are left, in your own browser. So the next friend can't know you. He has a new computer, that letter, and one question.
 
-- He doesn't think there. Google's AI (Gemini) does that, so Google reads what you type. On the free plan Google may keep it, and people there may read it. Deleting his computer does not delete that. The first page says so, and phone numbers, links and mail addresses are taken out first.
-- Your finished message is never written into his notes. But it passes through our server and Google's AI once, to check it for danger.
+**What it doesn't do.**
+
+- He thinks with Google's AI (Gemini, the free plan), so Google reads what you type. Google may keep it, and people there may read it. Deleting his computer does not delete that. The first page says so, and phone numbers, links and mail addresses are taken out first.
+- His first answer comes from our server, because his computer needs two to five seconds to start.
+- He would talk just as well without it. Only the deleting would be a promise again.
 
 ## How it is made
 
 | Part | What it does | Where |
 | - | - | - |
-| One Sprite, always the same | Serves the page and the rules. Sleeps when nobody is there | [server](server) |
-| One Sprite for each friend | Holds his notes. Made for one visit, deleted at the end | [visits.js](server/visits.js), [sprites.js](server/sprites.js) |
-| Sprites connector for Gemini | Who is it for, is it serious, which question fits. The key stays with Fly, and this code never sees it | [gemini.js](server/gemini.js), [prompts.js](content/prompts.js) |
+| One Sprite, always the same | The door: serves the page, brings him your words, asks the AI for him. Sleeps when nobody is there | [server](server) |
+| One Sprite for each friend | He lives there, with his notes. Made for one visit, deleted at the end | [friend](friend), [friends.js](server/friends.js) |
+| Sprites connector for Gemini | Is somebody in danger, who is it for, is it serious, which question fits. The key stays with Fly, and this code never sees it | [gemini.js](server/gemini.js), [prompts.js](content/prompts.js) |
 | A token that can only touch Sprites whose names begin with `friend-` | A mistake in this code can't delete anything else | [sprites.js](server/sprites.js) |
 
-His first question, his refusals and his letters are written by hand ([content](content)). The AI only finds his second question and reads what you typed. No library is used, on the server or on the page.
+His first question, his refusals and his letters are written by hand ([lines.js](friend/lines.js), [letters.js](friend/letters.js)). The AI finds his second question, and sometimes one harmless thing for his no: "I've never cooked egusi. Your brother's wife would notice." No library is used, on the server or on the page.
 
 ## When something breaks
 
-- The AI is down or slow: he says "I can't think right now. Write it anyway." Nobody waits longer than six seconds for a question.
+- The AI is down or slow: after about six seconds he says "I can't think right now. Write it anyway." The longest wait in our conversations was 6.1 seconds.
 - No computer can be made, both places are taken, or you are offline: the page says so, your words stay, and you can still write and copy your message.
-- In Europe, Google's free AI may not be used. There he works without it and has only his own lines.
+- Google's free AI may not be used in Europe. If the time zone of your browser is there, he works without it and has only his own lines.
 
 ## Run it
 
-You need Node 22 or newer, and nothing else.
+You need Node 22 or newer on a Mac or Linux, and nothing else.
 
 ```sh
 npm test          # all rules, without Fly and without AI
@@ -67,8 +87,9 @@ On your machine the friends' computers are folders and the AI is a stand-in that
 
 ## What is weak
 
+- Nobody outside has used it yet. Our conversations are invented, and a program typed them.
 - Only two people can visit at the same time. Fly's free plan allows three Sprites, and one of them is the server.
-- 60 visits a day, so that the free credit lasts.
+- 60 visits a day, so that the free credit lasts. It ends on 6 January 2027. After that no new friend can come, but you can still write, copy and watch the example.
 - We can't know if somebody really sends the message.
 - For adults only, and in English. He understands Pidgin and bad typing, but he answers in plain English.
 
