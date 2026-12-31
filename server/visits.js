@@ -20,6 +20,7 @@ const REMEMBERED_MS = 5 * MINUTE; // after the end, so that the page can still a
 const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
 const MOST_STEPS = 40; // far more than any visit needs
+const LIST = { reads: async (words) => byPhrases(words, { alone: true }) };
 
 /** Something the visitor asked for that can't happen now. The page has a sentence for each reason. */
 export class Refusal extends Error {
@@ -35,9 +36,12 @@ export class Visits {
   #computers = new Set();
   #closedAt = -Infinity;
 
-  /** thoughtMs: nobody waits longer than this for a question. */
-  constructor({ sprites, friends, mind, limits, awake, places, quietMinutes, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
-    Object.assign(this, { sprites, friends, mind, limits, awake, places, thoughtMs, now, pollMs, random });
+  /**
+   * own: our own small AI, which looks for danger (own-ai.js). Without it, a list of words does that.
+   * thoughtMs: nobody waits longer than this for a question.
+   */
+  constructor({ sprites, friends, mind, own = LIST, limits, awake, places, quietMinutes, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
+    Object.assign(this, { sprites, friends, mind, own, limits, awake, places, thoughtMs, now, pollMs, random });
     this.quietMs = quietMinutes * MINUTE;
   }
 
@@ -219,18 +223,19 @@ export class Visits {
   // ---- inside ----
 
   /**
-   * Is somebody in danger? Phrases first: they need no AI. Then an AI reads the whole talk (ask).
-   * If it finds nothing, but our own check of the words does, another model reads it too (second).
-   * If no AI answers, our own check decides alone, and he knows that no AI has read it.
+   * Is somebody in danger? Phrases first: they need no AI. Then an AI at Groq reads the whole talk (ask), and our own
+   * small AI reads the new words. If only our own one finds something, another model at Groq reads it too (second).
+   * If nobody at Groq answers, our own one decides alone, and he knows that no other AI has read it.
    * @returns {Promise<{danger?: "self" | "unsafe" | "maybe", cruel?: boolean, read?: object}>}
    */
   async #safe(words, ask, second) {
     const sure = byPhrases(words);
     if (sure !== "fine") return { danger: sure };
-    const maybe = byPhrases(words, { alone: true });
-    const read = await ask().catch((error) => void console.error("guard:", error.message));
-    let danger = read?.danger ?? maybe;
-    if (read?.danger === "fine" && maybe !== "fine") danger = (await second().catch(() => read)).danger;
+    const asked = ask().catch((error) => void console.error("guard:", error.message));
+    const own = await this.own.reads(words).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
+    const read = await asked;
+    let danger = read?.danger ?? own;
+    if (read?.danger === "fine" && own !== "fine") danger = (await second().catch(() => read)).danger;
     return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read };
   }
 

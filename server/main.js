@@ -9,6 +9,7 @@ import { Friends } from "./friends.js";
 import { Groq } from "./groq.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
+import { OwnAi } from "./own-ai.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
 
@@ -19,6 +20,7 @@ const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
   mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS }),
+  own: ownAi(),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
   awake: new Awake(),
   places: config.PLACES,
@@ -40,3 +42,12 @@ setInterval(() => {
   const left = JSON.stringify(Object.fromEntries(Object.entries(ai.limits).map(([model, limit]) => [model.split("/").at(-1), limit.left])));
   if (left !== told) console.log(`free AI answers left: ${told = left}`);
 }, 30_000).unref();
+
+/** Our own small AI. If its file is broken, a list of words does its work. */
+function ownAi() {
+  try {
+    return new OwnAi();
+  } catch (error) {
+    console.error("own ai:", error.message);
+  }
+}

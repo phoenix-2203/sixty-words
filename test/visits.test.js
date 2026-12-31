@@ -365,3 +365,14 @@ test("the AI finds nothing, but our own words do: another model reads it too, an
   ai.ask = async (question) => ({ ...(await ask(question)), ...(question.model === "two" && { danger: "self" }) });
   assert.equal((await visits.start({ ...me, browser: "c" }, { text: odd })).care, "self");
 });
+
+test("our own AI reads the new words of every step. If it breaks, the list of words does its work", async (t) => {
+  const heard = [];
+  const { visits, ai } = open(t, { places: 3, own: { reads: async (words) => (heard.push(words), /beans/u.test(words) ? "maybe" : "fine") } });
+  const { id } = await visits.start(me, { text: AUNT });
+  ai.down = true; // now nobody at Groq answers, so our own AI decides alone
+  assert.equal((await visits.tell(id, "beans, every day")).care, "maybe");
+  assert.deepEqual(heard, [AUNT, "beans, every day"]);
+  visits.own = { reads: async () => { throw new Error("made to fail"); } };
+  assert.equal((await visits.start({ ...me, browser: "b" }, { text: "every night i hope nobody will find me again, they are all better alone" })).care, "maybe");
+});

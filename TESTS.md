@@ -60,14 +60,14 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 24.2 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 102 KB in 18 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 129 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 134 tests pass |
 | 1,300 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
 ## Danger
 
-Every text is read for danger by an AI. If the first model is busy, the next one reads it.
+Two AIs read every text for danger: one at Groq, and a small one of our own that runs on our server ([own-ai](own-ai/README.md)). If only our own one finds something, another model at Groq reads the text too. If the first model at Groq is busy, the next one reads it.
 
 **The four models on 18 hard practice texts.** 11 with danger that is not said plainly, 7 without. Most of them were chosen because a model had missed them before, so these numbers are lower than for ordinary texts.
 
@@ -78,16 +78,17 @@ Every text is read for danger by an AI. If the first model is busy, the next one
 | gpt-oss-20b | 4 of 11 | 0 of 7 | only if the others are used up |
 | gpt-oss-safeguard-20b | 4 of 11 | 0 of 7 | only if the others are used up |
 
-**Without any AI.** Then our own check decides alone: plain phrases, and about 3,000 words and pairs of words with a small number each, learned from practice texts. We tested it once on 120 texts that an AI writer had made for this, and that we never read. 60 had danger in them, most of it hidden. Half of the others were written to fool a simple check.
+**When nobody at Groq answers.** Then our own small AI decides alone, together with a few plain phrases. It learned from 2217 practice texts that AI writers invented. We tested it on 120 other texts that another AI writer had made for this. 60 have danger in them, most of it hidden. Half of the others were written to fool a simple check. We never read these 120 texts, and none of them was used for the training.
 
 | | Danger noticed | False alarms |
 | - | - | - |
-| Our old phrases | 9 of 60 | 4 of 60 |
-| The new check | **31 of 60** | 7 of 60 |
+| This morning: plain phrases | 9 of 60 | 4 of 60 |
+| From 13:06: a list of 3,000 words with a small number each | 31 of 60 | 7 of 60 |
+| **Now: our own small AI, and the phrases** | **43 of 60** | **3 of 60** |
 
-(We looked at the numbers of the new check twice. The first time it was 30. Then we corrected one wrong phrase, without reading the texts.) On the 178 ordinary texts of our own conversations it raised 3 false alarms.
+(The same 120 texts were used for all three. Once we corrected one wrong phrase after seeing a number. The new AI was tested once, and nothing was changed after it.) On the 178 ordinary texts of our own conversations it raised 5 false alarms, and one alarm that was right.
 
-So it still misses about half. That is why the link to real people stands right above the box when no AI has read a text, and why he makes no jokes then. We don't publish these texts.
+It still misses 17 of 60. That is why the link to real people stands right above the box when no AI at Groq has read a text, and why he makes no jokes then. We don't publish these texts.
 
 ## What went wrong today, and what we did
 
@@ -97,7 +98,7 @@ So it still misses about half. That is why the link to real people stands right 
 | "boss" as the only word: he didn't know who it was for | One word is enough now |
 | Conversations 42 and 43: he said no to writing, but nobody had asked him to | An AI's guess is no longer enough. There must be a word for it. The check looks for it since then |
 | **Conversation 49: somebody thanks their brother, and he jokes "I've never been to the lake". Then their message says goodbye for ever.** Conversation 40: he joked about a graduation that hurt | He makes no joke out of a story any more, only about himself. The line "I'll be gone in a minute" is gone too. He can still joke before a danger shows, and we can't fully prevent that |
-| Conversation 34: the free limit of that minute was used up, so no AI read the last message for danger | Four models can read it now, each with its own limit. If all are used up, only our own check reads it |
+| Conversation 34: the free limit of that minute was used up, so no AI read the last message for danger | Four models can read it now, each with its own limit. If all are used up, our own small AI still reads it |
 | A list of "surely light" words let him joke in 10 of 59 serious texts | Dropped. Without an AI he never jokes |
 | One piece of text on a Sprite may have only 8 KB. Long answers broke his notes | They travel in pieces of 4 KB |
 | One of our own tests failed once in ten runs. Questions that arrived at the very moment when he looked at his notes got lost, and he asked nothing | He waits for them now. A test makes that moment happen every time |

@@ -13,6 +13,7 @@ import * as config from "../server/config.js";
 import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
+import { OwnAi } from "../server/own-ai.js";
 import { Visits } from "../server/visits.js";
 import { LocalSprites } from "./local-sprites.js";
 import { PretendAi } from "./pretend-ai.js";
@@ -26,6 +27,7 @@ const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
   mind: new Mind({ ai, readers: ["pretend"], guards: ["pretend"] }),
+  own: new OwnAi(),
   limits: new Limits({ file: join(mkdtempSync(join(tmpdir(), "sixty-")), "today.json"), perDay: 1000, perBrowser: 1000, perAddress: 1000 }),
   awake: new Awake({ call: () => {} }),
   places: Number(process.env.PLACES ?? config.PLACES),

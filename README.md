@@ -32,7 +32,7 @@ The AI never writes a question itself. When it did, he asked "What made you two 
 - The server has no call that sends a text for your message box. The page puts only your own words into it: from a moment ago, or your draft after a reload. A [test](test/page.test.js) looks for the usual ways to break this. (The example plays by itself, so there the page does type.)
 - "He wrote none of this" goes away if four of his words in a row are in your message ([his-words.js](shared/his-words.js)).
 - His jokes are about himself and his few words, never about you. If he sees that it is about death, danger or illness, he makes none.
-- If you may be in danger, he stops and shows you where to find real people. An AI reads every text for that ([mind.js](server/mind.js)). If none answers, our own check of the words does it alone ([danger.js](shared/danger.js)), he makes no jokes, and the link to real people stands right above the box. All of this can miss it. [The numbers](TESTS.md#danger)
+- If you may be in danger, he stops and shows you where to find real people. Two AIs read every text for that: one at Groq ([mind.js](server/mind.js)), and [a small one of our own](own-ai/README.md) that runs on our server. If Groq doesn't answer, our own one does it alone, he makes no jokes, and the link to real people stands right above the box. All of this can miss it. [The numbers](TESTS.md#danger)
 
 ## Why he needs his own computer
 
@@ -59,9 +59,10 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 | One Sprite, always the same | The door: serves the page, brings him your words, asks the AI for him. Sleeps when nobody is there | [server](server) |
 | One Sprite for each friend | He lives there, with his notes. Made for one visit, deleted at the end | [friend](friend), [friends.js](server/friends.js) |
 | Sprites connector for Groq | Is somebody in danger, who is it for, is it serious, which question fits. The key stays with Fly, and this code never sees it | [groq.js](server/groq.js), [prompts.js](content/prompts.js) |
+| Our own small AI | Reads every text for danger on the server itself, so it is there when Groq isn't. 33 million numbers, trained for this, with an engine in 150 lines of C | [own-ai](own-ai), [own-ai.js](server/own-ai.js) |
 | A token that can only touch Sprites whose names begin with `friend-` | A mistake in this code can't delete anything else | [sprites.js](server/sprites.js) |
 
-Everything he says is written by hand ([lines.js](friend/lines.js), [letters.js](friend/letters.js)). The AI only decides what fits. No library is used, on the server or on the page.
+Everything he says is written by hand ([lines.js](friend/lines.js), [letters.js](friend/letters.js)). The AI only decides what fits. No library is used, on the server or on the page, not even for our own AI.
 
 ## When something breaks
 
@@ -78,7 +79,7 @@ npm test          # all rules, without Fly and without AI
 npm run dev       # the whole app on your machine: http://localhost:8080
 ```
 
-On your machine the friends' computers are folders and the AI is a stand-in that can't think. It is good enough to try every path.
+On your machine the friends' computers are folders, and the AI at Groq is a stand-in that can't think. Our own small AI is the real one. It is good enough to try every path.
 
 ## What is weak
 
@@ -87,7 +88,7 @@ On your machine the friends' computers are folders and the AI is a stand-in that
 - Only two people can visit at the same time. Fly's free plan allows three Sprites, and one of them is the server.
 - Groq's free plan gives each model 100 answers a day, and a visit needs about four. So about 50 visits a day get the two best models. After that weaker ones step in, and they notice less danger.
 - 60 visits a day, and 4 for one browser, so that the free credit at Fly.io lasts. It ends on 6 January 2027. After that no new friend can come, and only [the copy](https://phoenix-2203.github.io/sixty-words/) is left.
-- When no AI answers, our own check notices only about half of the hidden danger in our test.
+- Our own small AI misses danger too: 17 of 60 texts in our test, and it stopped 3 of 60 ordinary ones. The big ones at Groq also miss some.
 - For adults only, and he answers in plain English.
 
 ## Licence
