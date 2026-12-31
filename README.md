@@ -14,7 +14,7 @@ He has only sixty words. Every word he says to you is missing from the letter th
 
 | | |
 | - | - |
-| Try it | [sixty-front-catao.sprites.app](https://sixty-front-catao.sprites.app) (private while we build: it asks for a Fly.io login) |
+| Try it | **[sixty-front-catao.sprites.app](https://sixty-front-catao.sprites.app)** (no login, best on a phone) |
 | In a hurry | "Watch one first (30 seconds)" on the first page. It is saved in the page and works without any AI |
 | Always there | [phoenix-2203.github.io/sixty-words](https://phoenix-2203.github.io/sixty-words/): a free copy of the page without a server. He can't come there, but "Watch one first" works |
 | See his computer | Begin a visit, then "How it works" and "Look into his computer". You see the file with his notes about you, and 404 after the end |
