@@ -39,7 +39,7 @@ Anybody with the code can play them again: `node checks/conversations.js` on the
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch one first" | 29.1 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 101 KB in 20 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 112 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 122 tests pass |
 
 The first two and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
@@ -61,6 +61,8 @@ He reads for danger with fixed phrases, and with a small AI model.
 | A list of "surely light" words let him joke in 10 of 59 serious texts | Dropped. Without an AI he never jokes |
 | One piece of text on a Sprite may have only 8 KB. Long answers broke his notes | They travel in pieces of 4 KB |
 | One of our own tests failed once in ten runs. Questions that arrived at the very moment when he looked at his notes got lost, and he asked nothing | He waits for them now. A test makes that moment happen every time |
+| Somebody came back, he asked "How is Ada?", they typed "good", and the help page opened. The AI took the last friend's letter for a goodbye | No AI reads that letter any more. Nine real answers tried, no false alarm |
+| Somebody came back and said "he laughed, we meet on Friday". He asked: "What would you say if it was easy?" | He understands now how it went: good, no answer yet, not sent, bad, or something new |
 | Conversation 7: both AI models were slow, and he waited six seconds before he said so | If the first model is slow, the second one is asked too, and the first answer counts |
 
 ## AI readers
