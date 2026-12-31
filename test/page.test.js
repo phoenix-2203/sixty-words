@@ -35,19 +35,31 @@ test("a link to real people is on every part of the page", () => {
   for (const part of all) if (part !== "help") assert.ok(parts.split(" ").includes(part), part);
 });
 
-test("the example is true: his words are counted, and the message is not his", async () => {
+test("the visits that can be watched are whole: his words are counted, the texts are those of the ready stories, and he wrote none of the message", async () => {
   const { countWords } = await import("../shared/words.js");
-  const { Visit } = await import("../friend/visit.js");
-  const line = (name) => example.match(new RegExp(`${name}: "([^"]+)"`, "u"))[1];
-  const { EASY, REFUSALS, TURNS } = await import("../friend/lines.js");
-  const femi = Object.assign(new Visit(), { who: { label: "Femi", word: "he" } });
-  assert.equal(line("question"), EASY);
-  assert.ok(TURNS.light.map((text) => femi.fill(text)).includes(line("turn")));
-  for (const name of ["question", "turn"]) femi.lines.push({ he: line(name) });
-  assert.ok(REFUSALS.first.map((text) => femi.fill(text)).includes(line("no"))); // also the number in it is right
-  femi.lines.push({ he: line("no") });
-  assert.equal(femi.left, 60 - countWords(`${line("question")} ${line("turn")} ${line("no")}`));
-  assert.equal(femi.hasHisWords(line("message")), false);
+  const { hisWordsIn } = await import("../shared/his-words.js");
+  const { STORIES } = await import("../shared/stories.js");
+  const { RUNS, DAY } = await import("../public/runs.js");
+  assert.match(DAY, /^\d{1,2} \w+ 202\d$/u); // bin/runs.js writes them down on the real page
+  assert.deepEqual(Object.keys(RUNS), Object.keys(STORIES));
+  for (const [id, steps] of Object.entries(RUNS)) {
+    const story = STORIES[id];
+    const all = (what) => steps.filter((step) => what in step).map((step) => step[what]);
+    assert.deepEqual([all("you"), all("message")], [[story.first, ...story.answers].slice(0, all("you").length), [story.message]], id);
+    let left = 60;
+    for (const step of steps) {
+      const { lines, left: now } = step.done ?? { lines: step.he, left: step.left };
+      if (!lines) continue;
+      left -= countWords(lines.join(" "));
+      assert.equal(now, left, `${id}: ${lines}`);
+    }
+    const [{ letter, seconds }] = all("end");
+    assert.equal(countWords(letter), left, id);
+    assert.ok(seconds > 0 && all("next")[0].label, id);
+    assert.equal(hisWordsIn(story.message, all("he").flat()), 0, id);
+  }
+  assert.deepEqual(RUNS.owe.find((step) => step.done).done.missing, "i was ashamed");
+  assert.equal(RUNS.thanks.find((step) => step.done).done.lines[0], "It's all there.");
 });
 
 test("the three sentences are on the page, word for word", () => {

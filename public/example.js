@@ -1,34 +1,21 @@
-// "Watch one first": one ready visit that plays by itself in about 30 seconds.
+// "Watch one first": a real visit from runs.js that plays by itself in about 30 seconds.
 //
 // It is saved in the page. No server and no AI is asked, nothing is sent and nothing is copied, so it also
-// works when he can't come. It says "Example" the whole time. Only here does the page type into the boxes,
+// works when he can't come. It says so the whole time. Only here does the page type into the boxes,
 // and only while nobody else can.
 
-import { hello } from "./shared/hello.js";
-import { SHEET, countWords } from "./shared/words.js";
 import { calm, wait } from "./motion.js";
 
-const FEMI = { label: "Femi", word: "he" };
-const STORY = {
-  first: "i owe femi 40k and i keep avoiding him",
-  question: "What would you say if it was easy?",
-  answer: "sorry i disappeared. i was ashamed",
-  turn: "Don't tell me. Tell Femi.",
-  no: "I have 36 words left. Femi would know they were mine.",
-  message: "Femi, I'm sorry I disappeared. I was ashamed about the 40k. Can I pay you 10k a month?",
-};
-
 /**
- * @param {object} page  what app.js lends: desk, ask(part), paper(person), end(visit)
+ * @param {object[]} steps  one visit from runs.js
+ * @param {object} page  what app.js lends: desk, ask(part), paper(person), shows(what he noticed, what they typed), adds(), end(visit), next(who)
  * @param {AbortSignal} signal  "Stop" was pressed
- * @param {(text: string) => void} label  what the little bar says
  */
-export async function play({ desk, ask, paper, end }, signal, label) {
+export async function play(steps, { desk, ask, paper, shows, adds, end, next }, signal) {
   const [say, message] = ["say", "message"].map((id) => document.getElementById(id));
-  const button = (form) => document.querySelector(`#${form} .pill`);
   const pause = async (seconds) => { await wait(seconds * 1000); signal.throwIfAborted(); };
-  let left = SHEET;
-  const speaks = (line) => { left -= countWords(line); desk.speak([line], left); };
+  const talked = { first: "", slips: [], his: [] };
+  let part = "first";
 
   async function type(box, text) {
     box.value = "";
@@ -36,52 +23,63 @@ export async function play({ desk, ask, paper, end }, signal, label) {
       box.value += sign;
       box.style.height = "auto";
       box.style.height = `${box.scrollHeight}px`;
-      await pause(calm() ? 0.9 : 0.027);
+      await pause(calm() ? 0.9 : 0.024);
     }
-    await pause(0.5);
+    await pause(0.4);
   }
-  async function press(thing) {
+  async function press(selector) {
+    const thing = document.querySelector(selector);
+    thing.scrollIntoView({ block: "nearest" });
     thing.classList.add("pressed");
     await pause(0.32);
     thing.classList.remove("pressed");
   }
+  /** Long enough to read it. */
+  const read = (text) => pause(0.7 + text.split(" ").length * 0.22);
 
-  label("Example");
+  const DOES = {
+    async you(text) {
+      await type(say, text);
+      await press("#mine .pill");
+      talked.first ||= text;
+      talked.slips.push(text);
+      ask("talk", "");
+      desk.slip(text);
+      desk.aside("He's reading", "reads");
+      await pause(0.6);
+    },
+    async he(lines, { left, who }) {
+      if (who && part !== "write") paper(who);
+      part = who ? "write" : part;
+      talked.his.push(...lines);
+      desk.speak(lines, left);
+      await read(lines.join(" "));
+    },
+    press: () => press("[data-does=refuse]"),
+    async message(text) { await type(message, text); },
+    async done(seen) {
+      await press("#write > .pill");
+      talked.his.push(...seen.lines);
+      await shows(seen, talked.slips);
+      await read(seen.lines.join(" "));
+      if (!seen.missing) return;
+      await press("[data-does=add]");
+      adds();
+      await pause(1);
+    },
+    async end({ name, letter, seconds }) {
+      await press("#take");
+      end({ ...talked, message: message.value, name, met: true, letter, gone: { where: "Fly.io", seconds } });
+      await pause(5);
+    },
+    async next(who) {
+      next(who);
+      await pause(2);
+    },
+  };
+
   desk.fresh();
   ask("first", "");
-  await pause(0.6);
-  await type(say, STORY.first);
-  await press(button("mine"));
-
-  ask("talk", "");
-  desk.slip(STORY.first);
-  desk.aside("He's reading", "reads");
-  await pause(0.7);
-  speaks(STORY.question);
-  await pause(1.9);
-  await type(say, STORY.answer);
-  await press(button("mine"));
-
-  desk.slip(STORY.answer);
-  paper(FEMI);
-  speaks(STORY.turn);
-  await pause(2);
-  const forMe = document.querySelector("[data-does=refuse]");
-  forMe.scrollIntoView({ block: "nearest" });
-  await press(forMe);
-  speaks(STORY.no);
-  await pause(3.8);
-  await type(message, STORY.message);
-  await pause(0.7);
-  await press(button("write"));
-
-  end({ first: STORY.first, message: STORY.message, name: FEMI.label, met: true, letter: "example" });
-  await pause(5.2);
-
-  label("Example: the next friend");
-  desk.fresh();
-  left = SHEET;
-  ask("hello", "");
-  speaks(hello(FEMI));
-  await pause(2);
+  await pause(0.5);
+  for (const step of steps) for (const [what, more] of Object.entries(step)) if (DOES[what]) await DOES[what](more, step);
 }

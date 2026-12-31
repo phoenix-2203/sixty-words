@@ -6,13 +6,14 @@
 import * as api from "./api.js";
 import { copy } from "./copy.js";
 import { Desk } from "./desk.js";
-import { play } from "./example.js";
 import * as keep from "./keep.js";
 import { wait } from "./motion.js";
+import { canWake, remind, whenHeComes } from "./remind.js";
 import * as his from "./voice.js";
 import { addTo } from "./shared/add.js";
 import { hello } from "./shared/hello.js";
 import { hisWordsIn } from "./shared/his-words.js";
+import { TIMES, choices } from "./shared/times.js";
 import { SHEET, countWords } from "./shared/words.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -51,7 +52,7 @@ let now = {};
 let STORIES = {}; // the ready stories. They are fetched when somebody wants one
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false, comes: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -285,6 +286,7 @@ function paper(person) {
 
 /** He isn't here. You write without him, and nothing that you typed is lost. */
 function alone(reason) {
+  if (story() && !IS_COPY) return void watch(now.story, "He can't come right now. ");
   visit = null;
   his.hush();
   said();
@@ -323,7 +325,7 @@ $("#write").addEventListener("submit", async (event) => {
 const DONE = "I'm done";
 
 /** What he has noticed: your own words with ticks, and perhaps one that is missing. */
-async function shows({ list, missing, lines, tickets, left }) {
+async function shows({ list, missing = "", lines = [], tickets, left }) {
   now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
   now.his.push(...lines);
   desk.stage = missing ? "asks" : "ready";
@@ -385,7 +387,7 @@ function finish({ words, copied, shared, answer, status }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = ({ where, seconds }) => `His computer is deleted, with his notes about you. Only his letter is left, in this browser. ${where} confirmed it after ${seconds} seconds.`;
+const IS_GONE = ({ where, seconds }) => `His computer is gone, with his notes about you. ${where} confirmed it after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {
@@ -429,7 +431,7 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
   $("#sent").hidden = !now.letter || now.sent || Boolean(now.story);
   $("#last .people").hidden = true;
-  $("#next").hidden = !letter;
+  asksToRemind();
   $("#meet").textContent = letter ? "Meet the next friend" : "Another message";
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status;
@@ -454,6 +456,32 @@ function people(sent) {
     line.textContent = `${sent === 1 ? "1 person has" : `${sent} people have`} pressed “I sent it”.`;
     line.hidden = !sent;
   }
+}
+
+// ---- "Should the next friend ask how it went?" ----
+
+/** now.comes: null as long as you haven't chosen. "" is no. calendar: an iPhone, or the browser doesn't allow it */
+function asksToRemind(calendar = !canWake()) {
+  const open = Boolean(now.letter) && now.comes === null && !IS_COPY && !watching;
+  const can = choices().filter((when) => !calendar || when !== "minute");
+  $("#remind").hidden = !open || !can.length;
+  $("#remind").dataset.calendar = calendar ? "yes" : "";
+  for (const button of document.querySelectorAll("#remind button")) button.hidden = button.value !== "" && !can.includes(button.value);
+  $("#remind .small").textContent = calendar ? "Your calendar will remind you. There is nothing private in it." : KEEPS;
+  $("#comes").textContent = now.comes ? `${now.comes} “${hello(keep.letter.read()?.who ?? { label: "it" })}” You can close this page.` : "";
+  $("#next").hidden = !now.letter || !$("#remind").hidden || Boolean(now.comes);
+}
+const KEEPS = $("#remind .small").textContent;
+
+async function reminds(when) {
+  if (!when) now.comes = "";
+  else if ($("#remind").dataset.calendar) {
+    location.href = `reminder.ics?when=${when}`; // a file for the calendar. The page stays
+    now.comes = "";
+  } else if (await remind(when, hello(keep.letter.read().who))) now.comes = `${TIMES[when].says} he asks you:`;
+  else return asksToRemind(true);
+  remember();
+  asksToRemind();
 }
 
 /** "17 words" */
@@ -499,18 +527,28 @@ function help(danger) {
   $("#help h2").focus({ preventScroll: true });
 }
 
-// ---- "Watch one first (30 seconds)" ----
+// ---- "Watch one first (30 seconds)", and a ready story if nobody can come ----
 
 let watching = null;
 
-async function watch() {
-  const words = say.value; // what you had begun to type comes back
+/** why: he can't come to a ready story. Then the page plays a real visit that was written down, and says so. */
+async function watch(id = "owe", why = "") {
+  const words = why ? "" : say.value; // what you had begun to type comes back
   const bar = $("#example");
+  const [{ RUNS, DAY }, { play }] = await Promise.all([import("./runs.js"), import("./example.js")]);
   watching = new AbortController();
+  now.story = "";
+  marksStory();
   desk.main.inert = true;
   bar.hidden = false;
+  $("#example p").textContent = `${why}A real visit, ${why ? "written down on " : ""}${DAY}`;
   $("#example .quiet").textContent = "Stop";
-  await play({ desk, ask, paper, end: (example) => showTheEnd(example, "Copied.") }, watching.signal, (text) => { $("#example p").textContent = text; }).catch(() => {});
+  await play(RUNS[id], {
+    desk, ask, paper, adds,
+    shows: (seen, slips) => { now.slips = slips; return shows(seen); },
+    end: (visit) => showTheEnd(visit, "Copied."),
+    next: (person) => { desk.fresh(); ask("hello", ""); desk.speak([hello(person)], SHEET - countWords(hello(person))); },
+  }, watching.signal).catch(() => {});
   if (!watching.signal.aborted) {
     $("#example .quiet").textContent = "Now you";
     await new Promise((resolve) => watching.signal.addEventListener("abort", resolve));
@@ -535,6 +573,7 @@ const DOES = {
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
   new: () => begin(),
+  remind: (button) => reminds(button.value),
   stories: () => $("#stories").showModal(),
   leaves: () => { visit?.leave().catch(() => {}); begin({ next: null }); },
   myself: () => { now.gaveUp = true; desk.stage = ""; startWriting(); fits(message); },
@@ -560,7 +599,7 @@ const DOES = {
 };
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-does]");
-  if (button) DOES[button.dataset.does]();
+  if (button) DOES[button.dataset.does](button);
 });
 
 $("#stories").addEventListener("close", () => { if ($("#stories").returnValue) chooses($("#stories").returnValue); $("#stories").returnValue = ""; });
@@ -638,6 +677,7 @@ async function comeBack() {
   }
 }
 
+whenHeComes(() => begin());
 addEventListener("pagehide", () => visit?.away());
 if (!IS_COPY) api.status().then(({ sent }) => people(sent), () => {});
 let example = 0;

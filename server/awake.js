@@ -13,9 +13,11 @@ const spriteEnv = (...args) => execFile("sprite-env", ["keep-awake", ...args], {
 export class Awake {
   #since = null;
 
-  constructor({ call = spriteEnv, now = Date.now } = {}) {
+  /** needed: is there still something to do, although nobody is here? */
+  constructor({ call = spriteEnv, now = Date.now, needed = () => false } = {}) {
     this.call = call;
     this.now = now;
+    this.needed = needed;
   }
 
   hold() {
@@ -25,7 +27,7 @@ export class Awake {
   }
 
   release() {
-    if (this.#since === null) return;
+    if (this.#since === null || this.needed()) return;
     this.#since = null;
     this.call("--release");
   }

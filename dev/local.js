@@ -14,6 +14,8 @@ import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
 import { OwnAi } from "../server/own-ai.js";
+import { Push } from "../server/push.js";
+import { Reminders } from "../server/reminders.js";
 import { Sent } from "../server/sent.js";
 import { Visits } from "../server/visits.js";
 import { Voice, recordings } from "../server/voice.js";
@@ -39,6 +41,9 @@ const visits = new Visits({
 
 const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
 const voice = new Voice({ recorded: recordings(folder("../voice")), find: () => Promise.reject(new Error("only on the Sprite")) });
-createApp({ visits, voice, folders: config.folders(folder) }).listen(config.PORT, "127.0.0.1", () => console.log(`open: http://localhost:${config.PORT}`));
+const data = process.env.DATA ?? mkdtempSync(join(tmpdir(), "sixty-"));
+const push = new Push({ file: join(data, "signal-key.pem"), fetch: async () => (console.log("a signal would be sent now"), { status: 201 }) });
+const reminders = new Reminders({ file: join(data, "reminders.json"), push, awake: { hold() {} }, alarm: { set() {} } });
+createApp({ visits, voice, reminders, folders: config.folders(folder) }).listen(config.PORT, "127.0.0.1", () => console.log(`open: http://localhost:${config.PORT}`));
 setInterval(() => visits.sweep(), 1000);
 process.on("unhandledRejection", (error) => console.error("unexpected:", error?.message));

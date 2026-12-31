@@ -32,6 +32,10 @@ export const start = (first) => call("POST", "/visits", first);
 /** How many people have pressed "I sent it". */
 export const status = () => call("GET", "/status", undefined, 6);
 
+/** The next friend comes back by himself (remind.js). */
+export const signalKey = () => call("GET", "/remind", undefined, 6);
+export const remind = (address, when) => call("POST", "/remind", { address, when }, 8);
+
 /** Everything that can happen in one visit. */
 export const visit = (id) => ({
   id,

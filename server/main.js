@@ -11,6 +11,8 @@ import { Known } from "./known.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
 import { OwnAi } from "./own-ai.js";
+import { Push } from "./push.js";
+import { Alarm, Reminders } from "./reminders.js";
 import { Sent } from "./sent.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
@@ -19,6 +21,8 @@ import { Voice, recordings } from "./voice.js";
 const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
 const sprites = new Sprites({ token: readFileSync(config.TOKEN_FILE, "utf8").trim() });
 
+const awake = new Awake({ needed: () => reminders.isSoon });
+const reminders = new Reminders({ file: `${config.DATA}/reminders.json`, push: new Push({ file: `${config.DATA}/signal-key.pem` }), awake, alarm: new Alarm() });
 const ai = new Groq();
 const visits = new Visits({
   sprites,
@@ -27,16 +31,19 @@ const visits = new Visits({
   own: ownAi(),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
   sent: new Sent({ file: `${config.DATA}/sent.json` }),
-  awake: new Awake(),
+  awake,
   places: config.PLACES,
   quietMinutes: config.QUIET_MINUTES,
 });
 
 const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.SENTENCES_PER_DAY });
-createApp({ visits, voice, folders: config.folders(folder) }).listen(config.PORT, "0.0.0.0", () => console.log(`open on port ${config.PORT}`));
+createApp({ visits, voice, reminders, folders: config.folders(folder) }).listen(config.PORT, "0.0.0.0", () => console.log(`open on port ${config.PORT}`));
 
 visits.clearOrphans().catch((error) => console.error("orphans:", error.message));
-setInterval(() => visits.sweep().catch((error) => console.error("sweep:", error.message)), 20_000);
+setInterval(() => {
+  visits.sweep().catch((error) => console.error("sweep:", error.message));
+  reminders.ring().catch((error) => console.error("ring:", error.message));
+}, 20_000);
 
 // One broken visit must never end the other one.
 process.on("unhandledRejection", (error) => console.error("unexpected:", error?.message));

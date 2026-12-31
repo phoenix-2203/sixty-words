@@ -6,6 +6,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { gzipSync } from "node:zlib";
+import { choices } from "../shared/times.js";
+import { calendar } from "./reminders.js";
 import { Refusal } from "./visits.js";
 
 const TYPES = {
@@ -23,7 +25,7 @@ const TYPES = {
 };
 
 const SAFE = {
-  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
@@ -49,8 +51,11 @@ function readPages(folders) {
   return pages;
 }
 
-/** voice: he can also be heard (voice.js). Without it, there is no "Hear him" on the page. */
-export function createApp({ visits, folders, voice = null }) {
+/**
+ * voice: he can also be heard (voice.js). Without it, there is no "Hear him" on the page.
+ * reminders: the next friend can come back by himself (reminders.js)
+ */
+export function createApp({ visits, folders, voice = null, reminders = null }) {
   const pages = readPages(folders);
 
   /** Every line of his gets a ticket. With it the page may ask to hear that line. */
@@ -77,11 +82,14 @@ export function createApp({ visits, folders, voice = null }) {
     "POST /api/visits/:id/sent": (id) => visits.iSentIt(id),
     "POST /api/visits/:id/leave": (id) => visits.leave(id),
     "POST /api/visits/:id/away": (id) => visits.away(id),
+    "GET /api/remind": () => (reminders ? { key: reminders.push.publicKey, choices: choices() } : refuse()),
+    "POST /api/remind": (_, body) => reminders?.add(text(body.address), text(body.when)) ?? refuse(),
+    "POST /api/ring": () => reminders?.ring(), // from this computer's own alarm. It only sends what is due
     "POST /api/voice": (_, body) => voice?.say(text(body.line), text(body.ticket), Number(body.part) || 0),
   };
 
   return createServer(async (request, response) => {
-    const { pathname } = new URL(request.url, "http://here");
+    const { pathname, searchParams } = new URL(request.url, "http://here");
     try {
       if (pathname.startsWith("/api/")) {
         const [, id] = pathname.match(/^\/api\/visits\/([0-9a-f-]{36})(?=\/|$)/) ?? [];
@@ -97,6 +105,7 @@ export function createApp({ visits, folders, voice = null }) {
         return json(response, 200, heard(answer) ?? {});
       }
       if (!["GET", "HEAD"].includes(request.method)) return json(response, 405, { reason: "unknown" });
+      if (pathname === "/reminder.ics") return file(response, calendar(searchParams.get("when"), `https://${request.headers.host}`));
       return page(request, response, pages.get(pathname));
     } catch (error) {
       if (error instanceof Refusal) return json(response, STATUS_FOR[error.reason] ?? 400, { reason: error.reason });
@@ -107,6 +116,7 @@ export function createApp({ visits, folders, voice = null }) {
 }
 
 const text = (value) => (typeof value === "string" ? value : "");
+const refuse = () => { throw new Refusal("not-now"); };
 
 /** Fly sets this header itself, so a visitor can't fake it. One home can have millions of long addresses, so only their first half counts. */
 function addressOf(request) {
@@ -139,6 +149,12 @@ function json(response, status, value) {
 function sound(response, answer) {
   if (!answer) return response.writeHead(204, SAFE).end(); // not his line, or no voice for it now. Then it is only read
   response.writeHead(200, { ...SAFE, "Content-Type": TYPES[".mp3"], "Content-Length": answer.length, "Cache-Control": "no-store" });
+  return response.end(answer);
+}
+
+function file(response, answer) {
+  if (!answer) return page(null, response, null);
+  response.writeHead(200, { ...SAFE, "Content-Type": "text/calendar; charset=utf-8", "Content-Disposition": 'attachment; filename="sixty-words.ics"', "Cache-Control": "no-store" });
   return response.end(answer);
 }
 
