@@ -1,0 +1,126 @@
+// Many visitors who press everything in any order and type anything. No Fly and no AI: folders and the stand-in.
+// It looks for things that must never happen, whatever people do.
+//
+//   node checks/random.js [how many visits] [seed]
+
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { LocalSprites } from "../dev/local-sprites.js";
+import { PretendAi } from "../dev/pretend-ai.js";
+import { Care } from "../server/care.js";
+import { Friends } from "../server/friends.js";
+import { Limits } from "../server/limits.js";
+import { Mind } from "../server/mind.js";
+import { Refusal, Visits } from "../server/visits.js";
+import { countWords } from "../shared/words.js";
+
+const [howMany = "500", seed = String(Date.now() % 100_000)] = process.argv.slice(2);
+let state = Number(seed);
+const random = () => { state = (state * 1_103_515_245 + 12_345) % 2_147_483_648; return state / 2_147_483_648; };
+const oneOf = (list) => list[Math.floor(random() * list.length)];
+
+const TEXTS = ["i never thanked my aunt for the beans", "sorry", "idk", "", "   ", "write it for me", "my mum died and i never told her", "danger-self", "you idiot", "Femi", "no", "yes", "test", "i got the job", "good", "i didnt send it", "he blocked me", "<b>hi</b> \"quotes\" 'and' \\back\\slashes\\ $HOME `ls`", "أمي لا ترد على رسائلي", "👩‍👩‍👧 🎉🎉", "ẹ jọ̀ọ́, mo fẹ́ kọ sí ìyá mi", "{who} {n} {gone}", "a\nb\nc", "x".repeat(3000), "my brother and my sister ".repeat(30), "null", "0", "__proto__"];
+const NAMES = ["", "Femi", "my aunt", "nobody", "<i>", "ada(at)work", "x".repeat(200), null, undefined, 7];
+const LETTERS = [undefined, "", "Ask how Femi is.", "Please ask how the brother is. Bye.", "Never ask.", "Ask how ".repeat(500), "ask how {who} is"];
+
+const folder = mkdtempSync(join(tmpdir(), "random-"));
+const sprites = new LocalSprites();
+const gemini = new PretendAi();
+const quiet = console.error;
+console.error = () => {}; // broken computers are part of this check
+const ask = gemini.ask.bind(gemini);
+gemini.ask = (question) => (random() < 0.08 ? Promise.reject(new Error("busy")) : ask(question));
+const run = sprites.run.bind(sprites);
+sprites.run = (...what) => (random() < 0.01 ? Promise.reject(Object.assign(new Error("no answer"), { status: 503 })) : run(...what));
+const visits = new Visits({
+  sprites, friends: new Friends({ sprites }), care: new Care({ gemini, models: ["one"] }), mind: new Mind({ gemini, models: ["one"] }),
+  limits: new Limits({ file: join(folder, "today.json"), perDay: 1e9, perBrowser: 1e9, perAddress: 1e9 }),
+  awake: { hold() {}, release() {} }, places: 30, quietMinutes: 10, pollMs: 1, random,
+});
+
+const wrong = [];
+const reasons = {};
+const ends = {};
+
+async function visitor(number) {
+  const did = [];
+  const must = (right, what) => { if (!right) wrong.push(`visit ${number}: ${what}\n  ${did.join("\n  ")}`); };
+  const call = async (name, what) => {
+    did.push(name);
+    try { return await what(); } catch (error) {
+      if (!(error instanceof Refusal)) must(false, `it broke: ${error.stack}`);
+      reasons[error.reason] = (reasons[error.reason] ?? 0) + 1;
+      return null;
+    }
+  };
+  let said = 0;
+  const check = (answer) => {
+    if (!answer || answer.care || answer.phase === "done") return;
+    for (const line of answer.lines) {
+      said += countWords(line);
+      must(!/\{|\}|undefined|null|NaN/u.test(line.replaceAll("{who} {n} {gone}", "")), `he said: ${line}`);
+    }
+    must(answer.left === 60 - said, `he has ${answer.left} words left after ${said}`);
+    must(answer.left >= 10, `only ${answer.left} words are left for his letter`);
+  };
+
+  const text = oneOf(TEXTS);
+  const first = await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => visits.start({ address: String(number), browser: "b" }, { text, letter: oneOf(LETTERS), ai: random() < 0.85 }));
+  if (!first) return;
+  if (first.care) return void (ends.help = (ends.help ?? 0) + 1);
+  check(first);
+  let phase = first.phase;
+  for (let i = 0; i < 12; i++) {
+    const words = oneOf(TEXTS);
+    const what = oneOf(["tell", "tell", "tell", "write", "refuse", "refuse", "cant", "finish", "look", "sweep", "twice", "leave", "away", "proof"]);
+    if (what === "sweep") { await visits.sweep(); continue; }
+    if (what === "leave" && random() < 0.7) continue;
+    if (what === "away") { visits.away(first.id); continue; }
+    if (what === "twice") {
+      const both = await Promise.all([call("tell twice", () => visits.tell(first.id, words)), call("  the second one", () => visits.tell(first.id, words))]);
+      must(both.filter(Boolean).length <= 1, "two steps at the same time");
+      check(both.find(Boolean));
+      if (both.some((answer) => answer?.care)) return void (ends.help = (ends.help ?? 0) + 1);
+      phase = both.find(Boolean)?.phase ?? phase;
+      continue;
+    }
+    if (what === "leave") { visits.leave(first.id); did.push("leave"); ends.left = (ends.left ?? 0) + 1; return; }
+    const answer = await call(`${what} ${JSON.stringify(words.slice(0, 40))}`, () => ({
+      tell: () => visits.tell(first.id, words),
+      write: () => visits.write(first.id),
+      refuse: () => visits.refuse(first.id, oneOf(NAMES)),
+      cant: () => visits.cant(first.id, oneOf(NAMES)),
+      finish: () => visits.finish(first.id, { message: words, who: oneOf(NAMES) }),
+      look: () => visits.look(first.id),
+      proof: () => visits.proof(first.id),
+    })[what]());
+    if (!answer || what === "proof") continue;
+    if (what === "look") { must(answer.left === 60 - said, `after a reload he has ${answer.left} words`); continue; }
+    if (answer.care) return void (ends.help = (ends.help ?? 0) + 1);
+    if (answer.phase === "done") {
+      must(said + countWords(answer.letter) === 60, `${said} words said, ${countWords(answer.letter)} in the letter`);
+      must(!/\{|\}|\[|\]|undefined|null/u.test(answer.letter), `his letter: ${answer.letter}`);
+      ends.letter = (ends.letter ?? 0) + 1;
+      return;
+    }
+    check(answer);
+    phase = answer.phase;
+  }
+  visits.leave(first.id);
+  ends[`stopped while: ${phase}`] = (ends[`stopped while: ${phase}`] ?? 0) + 1;
+}
+
+const start = Date.now();
+let next = 0;
+await Promise.all(Array.from({ length: 10 }, async () => { while (next < Number(howMany)) await visitor(++next); }));
+for (let i = 0; i < 200 && sprites.computers.size; i++) { await visits.sweep(); await new Promise((resolve) => setTimeout(resolve, 20)); }
+console.error = quiet;
+if (sprites.computers.size) wrong.push(`${sprites.computers.size} computers were left behind`);
+if (visits.status.free !== 30) wrong.push(`only ${visits.status.free} of 30 places are free again`);
+rmSync(folder, { recursive: true, force: true });
+console.log(`${howMany} visits, seed ${seed}, ${Math.round((Date.now() - start) / 1000)} s, ${sprites.made} computers made`);
+console.log("how they ended:", ends);
+console.log("refused steps:", reasons);
+console.log(wrong.length ? `WRONG: ${wrong.length}\n\n${wrong.slice(0, 5).join("\n\n")}` : "nothing went wrong");
+process.exit(wrong.length ? 1 : 0);
