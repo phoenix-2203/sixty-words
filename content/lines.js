@@ -32,6 +32,7 @@ export const TURNS = {
 export const REFUSALS = {
   /** The first no has to be clear at once, and it turns them to the real person. */
   light: [
+    "No. I'd have to ask your name first. {Who} wouldn't.",
     "I have {n} words left. {Who} would know they were mine.",
     "No. I'm a few minutes old. {Who} would notice.",
     "Not me. I'll be gone in a minute. {Who} won't.",
