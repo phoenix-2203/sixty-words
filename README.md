@@ -19,7 +19,7 @@ He has only sixty words. Every word he says to you is missing from the letter th
 | Always there | [phoenix-2203.github.io/sixty-words](https://phoenix-2203.github.io/sixty-words/): a free copy of the page without a server. He can't come there, but "Watch one first" works |
 | See his computer | Begin a visit, then "How it works" and "Look into his computer". You see the file with his notes about you, and 404 after the end |
 | Proof | [38 whole conversations, word for word, with every miss that we found](docs/50-conversations.md), and [all tests](TESTS.md) |
-| Made for | Fly.io's Hack-mas, 26 December 2026 to 1 January 2027: an agent on a Fly Sprite, with a Sprites connector for Groq |
+| Made for | Fly.io's Hack-mas, 26 December 2026 to 1 January 2027: an agent on a Fly Sprite, with two Sprites connectors: Groq to read, Deepgram to speak |
 
 ## What he asks
 
@@ -49,6 +49,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 **What it doesn't do.**
 
 - An AI at Groq, a company in the USA, reads your words too, and deleting his computer changes nothing there. By [Groq's contract](https://console.groq.com/docs/legal/services-agreement) they are not used for training, and we have switched on [Zero Data Retention](https://console.groq.com/docs/your-data), so Groq doesn't store them. The usual forms of phone numbers, links and mail addresses are taken out first.
+- If you tap "Hear him", Deepgram, also a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. With every line we opt out of its training, and then it [keeps the line only until it is spoken](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program).
 - His first answer comes from our server, because his computer needs two to five seconds to start.
 - He would talk just as well without it. And you still have to believe our page when it says 404, or read the code.
 
@@ -59,6 +60,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 | One Sprite, always the same | The door: serves the page, brings him your words, asks the AI for him. Sleeps when nobody is there | [server](server) |
 | One Sprite for each friend | He lives there, with his notes. Made for one visit, deleted at the end | [friend](friend), [friends.js](server/friends.js) |
 | Sprites connector for Groq | Is somebody in danger, who is it for, is it serious, which question fits. The key stays with Fly, and this code never sees it | [groq.js](server/groq.js), [prompts.js](content/prompts.js) |
+| Sprites connector for Deepgram | His voice, only if you tap "Hear him". Every line that never changes was recorded once. A line with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
 | Our own small AI | Reads every text for danger on the server itself, so it is there when Groq isn't. 33 million numbers, trained for this, with an engine in 150 lines of C | [own-ai](own-ai), [own-ai.js](server/own-ai.js) |
 | A token that can only touch Sprites whose names begin with `friend-` | A mistake in this code can't delete anything else | [sprites.js](server/sprites.js) |
 

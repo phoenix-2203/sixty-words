@@ -74,6 +74,7 @@
     <div id="ways" class="quiets">
       <button type="button" class="quiet" data-does="watch" data-in="first">Watch one first (30 seconds)</button>
       <button type="button" class="quiet" data-does="now" data-in="talk">I'll write it now</button>
+      <button type="button" class="quiet" data-does="voice" data-in="talk">Hear him</button>
       <button type="button" class="quiet" data-does="refuse" data-in="write">Write it for me</button>
       <button type="button" class="quiet" data-does="cant" data-in="write">I can't tell them</button>
       <button type="button" class="quiet" data-does="all" data-in="listen">That was all</button>
@@ -106,10 +107,12 @@
     <section id="yours" data-in="yours">
       <h2 tabindex="-1">He left this for you.</h2>
       <p class="paper hand" id="letter-for-you"></p>
+      <button type="button" class="quiet" data-does="voice" data-in="yours">Hear him</button>
       <button type="button" class="pill" data-does="new">Back to the start</button>
     </section>
 
     <p id="links">
+      <button type="button" data-does="voice" data-in="write listen">Hear him</button>
       <button type="button" data-does="how" data-in="talk write listen last">How it works</button>
       <button type="button" id="real-help" data-does="help" data-in="first hello talk write listen alone last yours">In danger? Real people can help</button>
     </p>
@@ -140,6 +143,7 @@
       <pre id="computer" tabindex="0" aria-live="polite" hidden></pre>
     </div>
     <p>An AI at Groq, a company in the USA, reads what you type and picks what he says next. By contract, your words aren't used for training, and we have switched off Groq's storage. We take out phone numbers, links and mail addresses first.</p>
+    <p>If you tap "Hear him", he also says his lines. Deepgram, a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. It doesn't keep them.</p>
     <p>For people who are 18 or older. If you may be in danger, he stops and shows you where to find real people. He can miss it. The link to real people is always there.</p>
     <p>Made by ph0enix for Fly.io's Hack-mas. <a href="https://github.com/phoenix-2203/sixty-words">The code is public.</a></p>
     <form method="dialog"><button class="pill">Close</button></form>
@@ -152,6 +156,7 @@
     <p class="small">The letter stays in this browser, and no other visitor gets it. When you come back, you meet a new AI friend, and this is all he knows.</p>
     <form method="dialog">
       <button class="pill">Close</button>
+      <button type="button" class="quiet" data-does="read" id="read" hidden>Hear him read it</button>
       <button class="quiet" value="forget">Don't keep it</button>
     </form>
   </dialog>

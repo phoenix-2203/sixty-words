@@ -8,6 +8,7 @@ import { copy } from "./copy.js";
 import { Desk } from "./desk.js";
 import { play } from "./example.js";
 import * as keep from "./keep.js";
+import * as his from "./voice.js";
 import { hello } from "./shared/hello.js";
 import { hasHisWords } from "./shared/his-words.js";
 import { SHEET, countWords } from "./shared/words.js";
@@ -39,7 +40,7 @@ const phrases = () => import("./shared/danger.js");
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, over: 0, computer: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, over: 0, computer: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -50,6 +51,7 @@ function begin({ next = keep.letter.read(), words = "" } = {}) {
   keep.unfinished.write(null);
   notice.hidden = true;
   message.value = "";
+  said();
   desk.fresh();
   now.next = next?.who ?? null;
   now.before = next?.text ?? "";
@@ -119,7 +121,7 @@ async function meet(words) {
     now.met = true;
     now.computer = answer.id; // so that you can look into it, also after he is gone
     visit = api.visit(answer.id);
-    if (answer.went) answer.lines.shift(); // "How is Femi?" stands there already. He has found it in the letter too
+    if (answer.went) [answer.lines, answer.tickets].forEach((all) => all?.shift()); // "How is Femi?" stands there already. He has found it in the letter too
   }
   return answer;
 }
@@ -135,10 +137,11 @@ async function step(action, words) {
     desk.aside("He's reading", "reads");
   }
   busy(true);
+  his.hush();
   try {
     const answer = await action();
     if (answer.care) return help(answer.care);
-    if (answer.phase === "done") return keepsLetter(answer.letter);
+    if (answer.phase === "done") return keepsLetter(answer);
     if (words && answer.refused && now.own === words) now.own = ""; // "just write it for me" is not a message
     hear(answer);
   } catch (error) {
@@ -150,15 +153,28 @@ async function step(action, words) {
   }
 }
 
-function hear({ lines, left, phase, who: person, easy, more, went, refused, unread }) {
+function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread }) {
   Object.assign(now, { who: person, easy, more, unread, refused: now.refused || Boolean(refused) });
   if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
+  said(lines, tickets);
   if (refused) $("[data-does=refuse]").textContent = AGAIN;
   if (phase === "write") return startWriting();
   ask(phase);
+}
+
+/** What he has just said. It can also be heard, if the server has a voice for him. */
+function said(lines = [], tickets = null) {
+  now.said = tickets ? lines.map((line, i) => ({ line, ticket: tickets[i] })) : [];
+  desk.main.classList.toggle("speaks", Boolean(tickets));
+  his.say(now.said);
+}
+
+/** "Hear him", or "Mute him" */
+function voiceButtons() {
+  for (const button of document.querySelectorAll("[data-does=voice]")) button.textContent = his.isOn() ? "Mute him" : "Hear him";
 }
 
 function busy(is) {
@@ -203,6 +219,8 @@ function paper(person) {
 /** He isn't here. You write without him, and nothing that you typed is lost. */
 function alone(reason) {
   visit = null;
+  his.hush();
+  said();
   now.id = null;
   notice.textContent = REASONS[reason] ?? REASONS.trouble;
   startWriting();
@@ -219,6 +237,7 @@ $("#write").addEventListener("submit", async (event) => {
   if (!words) return message.focus();
   if (busy()) return;
   busy(true);
+  his.hush();
   // The message is read once more for danger. If the server can't, the page looks for the words itself, and it is yours to copy.
   const byItself = () => phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? null : { care })).catch(() => null);
   const read = visit ? visit.finish(words, who.value).catch(byItself) : byItself();
@@ -239,6 +258,7 @@ $("#write").addEventListener("submit", async (event) => {
 
 function finish({ words, copied, answer }) {
   Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null, copied, over: Date.now() });
+  now.said = answer?.tickets ? [{ line: answer.letter, ticket: answer.tickets[0] }] : []; // he reads it if you open it
   if (now.letter) keep.letter.write({ text: now.letter, who: answer.who });
   showTheEnd(now, copied ? "Copied." : "");
   $("#copy").hidden = copied; // some browsers want a second tap
@@ -294,10 +314,11 @@ function showTheEnd({ first, message: words, name, met, his = [], letter, gone }
 }
 
 /** You couldn't tell the person, so you told him. His letter is for you, and the next friend won't ask about it. */
-function keepsLetter(letter) {
+function keepsLetter({ letter, tickets }) {
   $("#letter-for-you").textContent = letter;
   now = blank();
   visit = null;
+  said([letter], tickets);
   keep.unfinished.write(null);
   desk.show("yours");
   desk.light.morning(2600);
@@ -311,6 +332,7 @@ function help(danger) {
   if (danger === "asked") visit?.leave().catch(() => {}); // his notes go at once, as after any danger
   visit = null;
   now.id = null;
+  his.hush();
   notice.hidden = true;
   $("#keep-mine").hidden = danger === "self";
   $("#keep-mine").textContent = now.first && camefrom !== "last" ? "I'm safe. Show me my words again" : "I'm safe. Go back";
@@ -363,10 +385,14 @@ const DOES = {
   copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
   how: () => { $("#look").hidden = !now.computer; $("#computer").hidden = true; $("#how").showModal(); },
   look: () => looks(),
+  voice: () => { his.isOn() ? his.stop() : his.start(now.said); voiceButtons(); },
+  read: () => { if (!his.isOn()) DOES.voice(); else his.say(now.said); },
   letter: () => {
     const text = keep.letter.read()?.text ?? now.letter ?? "";
     $("#letter-text").textContent = text;
     $("#missing").textContent = `${SHEET - countWords(text)} of his sixty words are missing here. He said them to you.`;
+    $("#read").hidden = !(now.said.length === 1 && now.said[0].line === text);
+    if (!$("#read").hidden) his.say(now.said);
     $("#letter").showModal();
   },
 };
@@ -376,6 +402,7 @@ document.addEventListener("click", (event) => {
 });
 
 $("#letter").addEventListener("close", () => {
+  his.hush();
   if ($("#letter").returnValue !== "forget") return;
   keep.letter.write(null);
   now.letter = null;
@@ -434,12 +461,12 @@ async function comeBack() {
   say.value = before.say ?? "";
   try {
     visit = api.visit(before.id);
-    const { talk, left, phase, who: person, easy, more, unread } = await visit.look();
+    const { talk, tickets, left, phase, who: person, easy, more, unread } = await visit.look();
     desk.set(left);
     const last = talk.findLastIndex(({ you }) => you);
     now.his = talk.slice(0, last + 1).filter(({ he }) => he).map(({ he }) => he);
     const lines = talk.slice(last + 1).map(({ he }) => he);
-    hear({ lines, left, phase, who: person, easy, more, unread });
+    hear({ lines, tickets: tickets?.slice(last + 1), left, phase, who: person, easy, more, unread });
   } catch (error) {
     alone(error.reason);
   }

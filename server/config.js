@@ -21,6 +21,8 @@ export const QUIET_MINUTES = 10;
 export const VISITS_PER_DAY = 60;
 export const VISITS_PER_BROWSER = 4;
 export const VISITS_PER_ADDRESS = 12; // many people on one mobile network can share one address
+/** Spoken lines that Deepgram may make in a day, about 30 cents of its free credit. The recorded ones cost nothing. */
+export const LINES_PER_DAY = 300;
 
 /** Which folders the web server may show, and where. The page and the server share the word counter. */
 export const folders = (path) => [{ from: path("../public"), at: "/" }, { from: path("../shared"), at: "/shared/" }];

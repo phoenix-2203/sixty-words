@@ -23,7 +23,7 @@ const TYPES = {
 };
 
 const SAFE = {
-  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+  "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; media-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
 };
@@ -49,8 +49,15 @@ function readPages(folders) {
   return pages;
 }
 
-export function createApp({ visits, folders }) {
+/** voice: he can also be heard (voice.js). Without it, there is no "Hear him" on the page. */
+export function createApp({ visits, folders, voice = null }) {
   const pages = readPages(folders);
+
+  /** Every line of his gets a ticket. With it the page may ask to hear that line. */
+  const heard = (answer) => {
+    const lines = voice && (answer?.letter ? [answer.letter] : answer?.lines ?? answer?.talk?.map(({ he }) => he ?? ""));
+    return lines ? { ...answer, tickets: lines.map((line) => voice.ticket(line)) } : answer;
+  };
 
   const actions = {
     "GET /api/status": () => visits.status,
@@ -68,6 +75,7 @@ export function createApp({ visits, folders }) {
     "GET /api/visits/:id/computer": (id) => visits.computer(id),
     "POST /api/visits/:id/leave": (id) => visits.leave(id),
     "POST /api/visits/:id/away": (id) => visits.away(id),
+    "POST /api/voice": (_, body) => voice?.say(text(body.line), text(body.ticket)),
   };
 
   return createServer(async (request, response) => {
@@ -82,7 +90,9 @@ export function createApp({ visits, folders }) {
         // Browsers say where a request comes from. No other page may start a visit in somebody's name.
         if (request.method === "POST" && !["same-origin", undefined].includes(request.headers["sec-fetch-site"])) return json(response, 403, { reason: "unknown" });
         const body = await bodyOf(request);
-        return json(response, 200, (await action(id, body, request)) ?? {});
+        const answer = await action(id, body, request);
+        if (action === actions["POST /api/voice"]) return sound(response, answer);
+        return json(response, 200, heard(answer) ?? {});
       }
       if (!["GET", "HEAD"].includes(request.method)) return json(response, 405, { reason: "unknown" });
       return page(request, response, pages.get(pathname));
@@ -122,6 +132,12 @@ async function bodyOf(request) {
 function json(response, status, value) {
   response.writeHead(status, { ...SAFE, "Content-Type": TYPES[".json"], "Cache-Control": "no-store" });
   response.end(JSON.stringify(value));
+}
+
+function sound(response, answer) {
+  if (!answer) return response.writeHead(204, SAFE).end(); // not his line, or no voice for it now. Then it is only read
+  response.writeHead(200, { ...SAFE, "Content-Type": TYPES[".mp3"], "Content-Length": answer.length, "Cache-Control": "no-store" });
+  return response.end(answer);
 }
 
 function page(request, response, found) {

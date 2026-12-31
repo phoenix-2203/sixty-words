@@ -5,10 +5,11 @@ import { fileURLToPath } from "node:url";
 import { createApp } from "../server/app.js";
 import * as config from "../server/config.js";
 import { Refusal } from "../server/visits.js";
+import { Voice } from "../server/voice.js";
 
 /** The real web server with visits that only answer. */
-async function serve(t, visits = {}) {
-  const app = createApp({ visits: { status: { open: true, free: 2 }, ...visits }, folders: config.folders((path) => fileURLToPath(new URL(path, new URL("../server/", import.meta.url)))) });
+async function serve(t, visits = {}, more = {}) {
+  const app = createApp({ visits: { status: { open: true, free: 2 }, ...visits }, ...more, folders: config.folders((path) => fileURLToPath(new URL(path, new URL("../server/", import.meta.url)))) });
   await once(app.listen(0, "127.0.0.1"), "listening");
   t.after(() => app.close());
   return (path, options) => fetch(`http://127.0.0.1:${app.address().port}${path}`, options);
@@ -78,4 +79,22 @@ test("the first words arrive with the last friend's letter and nothing else abou
   await ask("/api/visits", post({ text: "hi", letter: "Ask how Femi is.", who: "Femi", more: "x" }));
   await ask("/api/visits", post({ text: "hi", letter: { who: "Femi" } }));
   assert.deepEqual(seen, [{ text: "hi", letter: "Ask how Femi is." }, { text: "hi", letter: "" }]);
+});
+
+test("he can be heard: every line of his comes with a ticket, and only with it the page gets the sound", async (t) => {
+  const voice = new Voice({ recorded: new Map([["Still you.", Buffer.from("sound")]]), perDay: 0 });
+  const ask = await serve(t, { refuse: () => ({ lines: ["Still you."], left: 15 }), look: () => ({ talk: [{ he: "Still you." }, { you: "please" }], left: 15 }) }, { voice });
+  const { tickets } = await (await ask(`/api/visits/${ID}/refuse`, post({}))).json();
+  const heard = await ask("/api/voice", post({ line: "Still you.", ticket: tickets[0] }));
+  assert.deepEqual([heard.status, heard.headers.get("content-type"), await heard.text()], [200, "audio/mpeg", "sound"]);
+  assert.equal((await ask("/api/voice", post({ line: "please", ticket: tickets[0] }))).status, 204);
+  const again = await (await ask(`/api/visits/${ID}`)).json();
+  assert.equal(again.tickets[0], tickets[0]); // after a reload he can still be heard
+  assert.equal((await ask("/api/voice", post({ line: "please", ticket: again.tickets[1] }))).status, 204); // but nobody speaks your words
+});
+
+test("without a voice there are no tickets, and so no button", async (t) => {
+  const ask = await serve(t, { refuse: () => ({ lines: ["Still you."], left: 15 }) });
+  assert.deepEqual(await (await ask(`/api/visits/${ID}/refuse`, post({}))).json(), { lines: ["Still you."], left: 15 });
+  assert.equal((await ask("/api/voice", post({ line: "Still you.", ticket: "x" }))).status, 204);
 });

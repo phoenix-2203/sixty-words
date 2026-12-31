@@ -15,6 +15,7 @@ import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
 import { OwnAi } from "../server/own-ai.js";
 import { Visits } from "../server/visits.js";
+import { Voice, recordings } from "../server/voice.js";
 import { LocalSprites } from "./local-sprites.js";
 import { PretendAi } from "./pretend-ai.js";
 
@@ -35,6 +36,7 @@ const visits = new Visits({
 });
 
 const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
-createApp({ visits, folders: config.folders(folder) }).listen(config.PORT, "127.0.0.1", () => console.log(`open: http://localhost:${config.PORT}`));
+const voice = new Voice({ recorded: recordings(folder("../voice")), find: () => Promise.reject(new Error("only on the Sprite")) });
+createApp({ visits, voice, folders: config.folders(folder) }).listen(config.PORT, "127.0.0.1", () => console.log(`open: http://localhost:${config.PORT}`));
 setInterval(() => visits.sweep(), 1000);
 process.on("unhandledRejection", (error) => console.error("unexpected:", error?.message));

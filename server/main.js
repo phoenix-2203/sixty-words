@@ -12,6 +12,7 @@ import { Mind } from "./mind.js";
 import { OwnAi } from "./own-ai.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
+import { Voice, recordings } from "./voice.js";
 
 const sprites = new Sprites({ token: readFileSync(config.TOKEN_FILE, "utf8").trim() });
 
@@ -28,7 +29,8 @@ const visits = new Visits({
 });
 
 const folder = (path) => fileURLToPath(new URL(path, import.meta.url));
-createApp({ visits, folders: config.folders(folder) }).listen(config.PORT, "0.0.0.0", () => console.log(`open on port ${config.PORT}`));
+const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.LINES_PER_DAY });
+createApp({ visits, voice, folders: config.folders(folder) }).listen(config.PORT, "0.0.0.0", () => console.log(`open on port ${config.PORT}`));
 
 visits.clearOrphans().catch((error) => console.error("orphans:", error.message));
 setInterval(() => visits.sweep().catch((error) => console.error("sweep:", error.message)), 20_000);
