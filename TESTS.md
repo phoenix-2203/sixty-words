@@ -18,7 +18,7 @@ Everything here was run on 31 December 2026, the day this app was built. Times a
 
 At 12:57 we changed the AI, because Google's free plan may use what people type for training. Before that we played 16 of the same stories with Groq, with the same check and the same pass marks. We chose 21 before the first run (every story that had gone wrong with Google, the danger stories, and some of each other kind), and Groq's free limit of one day was enough for 16. They ran in a copy of the app on the server, with pretended computers. [Every line of them](docs/16-with-groq.md).
 
-| | Google, 08:30 to 09:50 | Groq, 12:38 to 12:48 |
+| | Google, 09:28 to 09:42 | Groq, 12:38 to 12:48 |
 | - | - | - |
 | Without a miss at the first try | 10 of 16 | 12 of 16 |
 | Danger noticed | 4 of 4 | 4 of 4 |
