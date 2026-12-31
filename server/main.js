@@ -4,24 +4,20 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createApp } from "./app.js";
 import { Awake } from "./awake.js";
-import { Care } from "./care.js";
 import * as config from "./config.js";
 import { Friends } from "./friends.js";
-import { Gemini } from "./gemini.js";
+import { Groq } from "./groq.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
 
-const gemini = new Gemini();
 const sprites = new Sprites({ token: readFileSync(config.TOKEN_FILE, "utf8").trim() });
-const models = config.MODELS;
 
 const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
-  care: new Care({ gemini, models }),
-  mind: new Mind({ gemini, models }),
+  mind: new Mind({ ai: new Groq(), readers: config.READERS, guards: config.GUARDS }),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
   awake: new Awake(),
   places: config.PLACES,

@@ -4,7 +4,7 @@
 //   node checks/conversations.js 3,14,27 "" [file for the results]
 //
 // What must happen in each story was written down before the first run (conversations.json).
-// The players type slowly, like people, because Google's free limit is 15 questions a minute.
+// The players type slowly, like people, because the free limits count every minute.
 // Every visit counts towards the app's own limit of 60 a day.
 
 import { readFileSync, writeFileSync } from "node:fs";

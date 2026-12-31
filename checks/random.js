@@ -8,7 +8,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LocalSprites } from "../dev/local-sprites.js";
 import { PretendAi } from "../dev/pretend-ai.js";
-import { Care } from "../server/care.js";
 import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
@@ -26,15 +25,15 @@ const LETTERS = [undefined, "", "Ask how Femi is.", "Please ask how the brother 
 
 const folder = mkdtempSync(join(tmpdir(), "random-"));
 const sprites = new LocalSprites();
-const gemini = new PretendAi();
+const ai = new PretendAi();
 const quiet = console.error;
 console.error = () => {}; // broken computers are part of this check
-const ask = gemini.ask.bind(gemini);
-gemini.ask = (question) => (random() < 0.08 ? Promise.reject(new Error("busy")) : ask(question));
+const ask = ai.ask.bind(ai);
+ai.ask = (question) => (random() < 0.08 ? Promise.reject(new Error("busy")) : ask(question));
 const run = sprites.run.bind(sprites);
 sprites.run = (...what) => (random() < 0.01 ? Promise.reject(Object.assign(new Error("no answer"), { status: 503 })) : run(...what));
 const visits = new Visits({
-  sprites, friends: new Friends({ sprites }), care: new Care({ gemini, models: ["one"] }), mind: new Mind({ gemini, models: ["one"] }),
+  sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: ["one"], guards: ["one"] }),
   limits: new Limits({ file: join(folder, "today.json"), perDay: 1e9, perBrowser: 1e9, perAddress: 1e9 }),
   awake: { hold() {}, release() {} }, places: 30, quietMinutes: 10, pollMs: 1, random,
 });
@@ -66,7 +65,7 @@ async function visitor(number) {
   };
 
   const text = oneOf(TEXTS);
-  const first = await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => visits.start({ address: String(number), browser: "b" }, { text, letter: oneOf(LETTERS), ai: random() < 0.85 }));
+  const first = await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => visits.start({ address: String(number), browser: "b" }, { text, letter: oneOf(LETTERS) }));
   if (!first) return;
   if (first.care) return void (ends.help = (ends.help ?? 0) + 1);
   check(first);

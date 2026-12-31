@@ -9,7 +9,6 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createApp } from "../server/app.js";
 import { Awake } from "../server/awake.js";
-import { Care } from "../server/care.js";
 import * as config from "../server/config.js";
 import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
@@ -21,14 +20,12 @@ import { PretendAi } from "./pretend-ai.js";
 const slow = Number(process.env.SLOW ?? 1);
 const sprites = new LocalSprites({ slow });
 if (process.env.FLY === "down") sprites.fail.create = 503;
-const gemini = new PretendAi({ slow, down: process.env.AI === "down" });
-const models = ["pretend"];
+const ai = new PretendAi({ slow, down: process.env.AI === "down" });
 
 const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
-  care: new Care({ gemini, models }),
-  mind: new Mind({ gemini, models }),
+  mind: new Mind({ ai, readers: ["pretend"], guards: ["pretend"] }),
   limits: new Limits({ file: join(mkdtempSync(join(tmpdir(), "sixty-")), "today.json"), perDay: 1000, perBrowser: 1000, perAddress: 1000 }),
   awake: new Awake({ call: () => {} }),
   places: Number(process.env.PLACES ?? config.PLACES),

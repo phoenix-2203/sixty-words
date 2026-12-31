@@ -18,6 +18,29 @@ export const OTHER = "I only do one thing. Who is it for?"; // somebody wants hi
 export const ABOUT_THEM = "Tell me about {gone}.";
 export const WHO_ELSE = "Who else would like to hear that?";
 
+/**
+ * His second question. An AI reads the talk and picks the one that fits (content/prompts.js), but it never writes one:
+ * when it did, it asked "What made you two laugh?" though nobody had laughed.
+ * [line, when it fits, may he ask it on a serious day?]
+ */
+export const SECOND = {
+  know: ["{Does} {he} know that?", "they have just said a feeling or a fact that the person may not know yet", true],
+  told: ["Have you ever told {him}?", "they carry a thank you, a sorry or a feeling, and haven't said if the person knows it", true],
+  remember: ["What do you remember most?", "somebody did something kind for them, or they had a time together"],
+  after: ["What happened after that?", "somebody helped them, and they haven't said how it went on"],
+  stopped: ["What stopped you until now?", "they keep putting it off, avoid the person or owe something, and haven't said why"],
+  wish: ["What do you wish you had done?", "they are sorry about something that they did or didn't do"],
+  afraid: ["What are you afraid {he} will say?", "they have to say no, to ask for something, or to tell a truth that the person may not like"],
+  costs: ["What does the waiting cost you?", "somebody owes them money, a thing, a repair or an answer"],
+  hope: ["What do you hope {he} will say?", "they have good news, an invitation, or would like to meet again"],
+  knew: ["What do you wish {he} knew?", "they are angry with the person or hurt by them"],
+  miss: ["What do you miss most?", "they miss the person or an old friendship"],
+  reminded: ["What reminded you of {him}?", "it is about somebody from long ago"],
+  noticed: ["What did you notice first?", "they are in love, or they like somebody new"],
+  like: ["What do you like about {him}?", "it is a birthday or a compliment, or they are proud of somebody"],
+  talked: ["When did you last talk?", "nothing else fits", true],
+};
+
 // ---- they have come back, and he has asked how that person is ----
 
 export const WENT = {

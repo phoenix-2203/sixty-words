@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { test } from "node:test";
-import { mayUseAi } from "../public/where.js";
 
 const file = (name) => readFileSync(new URL(`../public/${name}`, import.meta.url), "utf8");
 const page = file("index.html");
@@ -61,9 +60,4 @@ test("nothing is loaded from another place, and there are no scripts or styles i
 
 test("colours live in one file", () => {
   assert.doesNotMatch(file("style.css"), /#[0-9a-f]{3,8}\b(?![\w-]*\s*[{,.:> ])/iu);
-});
-
-test("in Europe he works without Google's AI", () => {
-  for (const zone of ["Europe/Berlin", "Europe/London", "Europe/Zurich", "Atlantic/Reykjavik", "Arctic/Longyearbyen", "Asia/Nicosia"]) assert.equal(mayUseAi(zone), false, zone);
-  for (const zone of ["Africa/Lagos", "America/New_York", "Asia/Tokyo", "Atlantic/Bermuda", "UTC", undefined]) assert.equal(mayUseAi(zone), true, zone);
 });

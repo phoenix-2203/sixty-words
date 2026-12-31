@@ -8,11 +8,9 @@ import { copy } from "./copy.js";
 import { Desk } from "./desk.js";
 import { play } from "./example.js";
 import * as keep from "./keep.js";
-import { byPhrases } from "./shared/danger.js";
 import { hello } from "./shared/hello.js";
 import { hasHisWords } from "./shared/his-words.js";
 import { SHEET, countWords } from "./shared/words.js";
-import { mayUseAi } from "./where.js";
 
 const $ = (selector) => document.querySelector(selector);
 const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map($);
@@ -30,6 +28,9 @@ const REASONS = {
   trouble: "He can't answer right now, and that is not your fault. Your words are safe here: write it, and copy it.",
   safe: "Here are your words again. You write this one without him.",
 };
+
+/** Only needed if the server can't read your message. It is fetched while you talk, so the first page stays small. */
+const phrases = () => import("./shared/danger.js");
 
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
@@ -96,7 +97,8 @@ $("#mine").addEventListener("submit", (event) => {
 
 async function meet(words) {
   now.first = words;
-  const answer = await api.start({ text: words, browser: keep.browserNumber(), ai: mayUseAi(), letter: now.before });
+  phrases().catch(() => {});
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before });
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
@@ -200,9 +202,9 @@ $("#write").addEventListener("submit", async (event) => {
   if (!words) return message.focus();
   if (busy()) return;
   busy(true);
-  // The message is read once more for danger. If the server can't, the page looks for the plainest words, and it is yours to copy.
-  const danger = byPhrases(words, { alone: true });
-  const read = (visit ? visit.finish(words, who.value) : Promise.reject(new Error("nobody is here"))).catch(() => (danger === "fine" ? null : { care: danger }));
+  // The message is read once more for danger. If the server can't, the page looks for the words itself, and it is yours to copy.
+  const byItself = () => phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? null : { care })).catch(() => null);
+  const read = visit ? visit.finish(words, who.value).catch(byItself) : byItself();
   const allowed = read.then((answer) => {
     if (answer?.care || answer?.phase === "write") throw answer;
     return words;
@@ -281,7 +283,11 @@ function help(danger) {
   notice.hidden = true;
   $("#keep-mine").hidden = danger === "self";
   $("#keep-mine").textContent = now.first && camefrom !== "last" ? "I'm safe. Show me my words again" : "I'm safe. Go back";
-  for (const line of document.querySelectorAll("#help .wrote")) line.hidden = !now.first;
+  // Without an AI nobody can be sure. Then the page asks, and says why.
+  const perhaps = danger === "maybe";
+  $("#help h2").textContent = perhaps ? "Are you safe?" : "Let's stop here.";
+  $("#perhaps").hidden = !perhaps;
+  for (const line of document.querySelectorAll("#help .wrote")) line.hidden = !now.first || perhaps;
   desk.show("help");
   remember();
   $("#help h2").focus({ preventScroll: true });

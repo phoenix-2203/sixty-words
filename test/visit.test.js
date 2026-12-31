@@ -33,12 +33,12 @@ test("two questions at most, then he turns them to the real person", () => {
   const visit = talking();
   visit.answer();
   visit.hears("that i still think about the beans");
-  visit.answer({ question: "Does she know?" }, first);
+  visit.answer({ question: "know" }, first);
   assert.equal(visit.phase, "talk");
   visit.hears("no");
-  visit.answer({ question: "Why not?" }, first);
+  visit.answer({ question: "stopped" }, first);
   assert.equal(visit.phase, "write");
-  assert.deepEqual(texts(visit).filter((line) => !line.startsWith(">")), ["What would you say if it was easy?", "Does she know?", "Don't tell me. Tell your aunt."]);
+  assert.deepEqual(texts(visit).filter((line) => !line.startsWith(">")), ["What would you say if it was easy?", "Does she know that?", "Don't tell me. Tell your aunt."]);
 });
 
 test("if he doesn't know who it is for, he asks for the person first", () => {
@@ -168,7 +168,20 @@ test("danger or illness that only shows in an answer ends the jokes too", () => 
   visit.hears("shes having the operation on monday");
   visit.learn({ who: person("aunt"), serious: true });
   visit.answer({}, first);
+  assert.equal(texts(visit).at(-1), "When did you last talk?");
+  visit.hears("at christmas");
+  visit.answer({}, first);
   assert.equal(texts(visit).at(-1), "Tell your aunt that. I'll wait.");
+});
+
+test("if no AI picks a question, he has two that nearly always fit, and never asks what they have told him", () => {
+  const second = (text, answer, more = {}) => { const visit = talking({ text, ...more }); visit.answer(); visit.hears(answer); visit.answer({}, first); return his(visit).at(-1); };
+  assert.equal(second("my aunt helped me move", "she carried everything up 4 floors and never complained"), "Have you ever told her?");
+  assert.equal(second("i nevr thankd my aunt", "that i ate because of her"), "When did you last talk?");
+  assert.equal(second("my aunt", "hi"), "When did you last talk?");
+  assert.equal(second("i should text my old roommate", "actually no its about my mum. she keeps asking when i visit"), "When did you last talk?"); // not "Have you ever told them?"
+  assert.equal(second("my aunt is ill", "that im scared too", { serious: true }), "When did you last talk?");
+  assert.equal(second("we havent talked since the house was sold. i never told my aunt why", "that i was wrong"), "Don't tell me. Tell your aunt.");
 });
 
 test("somebody who has died is asked about gently, and nobody has to write", () => {
@@ -323,6 +336,9 @@ test("a visit survives being written down and read again", () => {
   assert.deepEqual([again.left, again.phase, again.talk], [visit.left, visit.phase, visit.talk]);
   again.hears("ok");
   again.answer({}, first);
+  assert.equal(again.questions, 2);
+  again.hears("ok");
+  again.answer({}, first);
   assert.equal(again.phase, "write");
 });
 
@@ -330,4 +346,22 @@ test("what they type is cleaned, and never longer than the page allows", () => {
   assert.equal(clean("  hi\u0000\tthere\r\n\nyou \u202e "), "hi there\n\nyou");
   assert.equal(clean("x".repeat(5000)).length, LONGEST_TEXT);
   for (const nothing of [undefined, null, 7, {}, "   \n "]) assert.equal(clean(nothing), "");
+});
+
+test("about a death or an illness he asks only the gentle ones, whatever an AI picks", () => {
+  const visit = talking({ text: "my friend lost her baby", serious: true });
+  visit.answer();
+  visit.hears("that im here");
+  visit.answer({ question: "remember" }, first);
+  assert.equal(his(visit).at(-1), "When did you last talk?");
+  const again = Visit.from({ ...JSON.parse(JSON.stringify(visit)), lines: visit.lines.slice(0, -1), used: visit.used.slice(0, -1), questions: 1 });
+  again.answer({ question: "know" }, first);
+  assert.equal(his(again).at(-1), "Does she know that?");
+});
+
+test("his questions fit one person and more than one", () => {
+  const asks = (text, who, question) => { const visit = talking({ text, who }); visit.answer(); visit.hears("hm"); visit.answer({ question }, first); return his(visit).at(-1); };
+  assert.equal(asks("i never thanked my parents", person("parents"), "know"), "Do they know that?");
+  assert.equal(asks("i owe femi 40k", person("Femi", "he"), "afraid"), "What are you afraid he will say?");
+  assert.equal(asks("i owe femi 40k", person("Femi", "he"), "a question that nobody wrote"), "When did you last talk?");
 });

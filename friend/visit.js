@@ -21,11 +21,18 @@ export const MOST_QUESTIONS = 2;
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALONE, CANT_THINK, EASY, KEEPS_THEM, MORE, NOTHING, OTHER, REFUSALS, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALONE, CANT_THINK, EASY, KEEPS_THEM, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "i never told her", "didnt say", "nevr thankd": then he doesn't ask if they have told her. */
+const TOLD_ALREADY = /\b(?:ne?ve?r|did ?n'?t|have ?n'?t|not|no|without|ever|already)\b.{0,24}\b(?:t[eo]ld?|sa[iy]d?|than\w*|greet\w*|ask\w*|admit\w*|confess\w*)/u;
+const TALKED_ALREADY = /\b(?:talk\w*|spok\w*|speak\w*|seen|saw|met|call\w*|reply|replie[sd]|wrote|write|last (?:time|week|month|year|night)|yesterday|today)\b/u;
+
+/** "that she saved me", "sorry for the noise": an answer to "What would you say if it was easy?" */
+const WOULD_SAY = /^\W*(?:that|thank\w*|th?t|sorr?y|i|i'm|im|you|he|she|they|we|it|its|it's|how|please|pls|just)\b/u;
 
 const NO = ["no", "nope", "nah", "none", "nothing", "not", "all", "done", "bye", "goodbye", "thanks", "thank", "i'm", "im"];
 const AROUND_NO = [...NO, "now", "today", "really", "that's", "thats", "it", "good", "fine", "you", "else", "for", "ok", "okay"];
@@ -44,7 +51,8 @@ export class Visit {
   gone = null; // somebody who has died: { label, word }
   kind = "say"; // say, nothing, alone, other
   serious = false; // death, danger or illness. Then he makes no jokes. It never goes back to false
-  unsure = false; // no AI has read it. Then he makes no jokes either
+  unsure = false; // no AI knows if it is serious. Then he makes no jokes either
+  unread = false; // no AI has read it for danger. Then the link to real people stands right above the box
   phase = "talk";
   questions = 0;
   refused = 0;
@@ -64,7 +72,7 @@ export class Visit {
   fill(line, { toTheNext = false } = {}) {
     const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
     const who = toTheNext ? label.replace(/^your /u, "their ") : label;
-    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
+    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
     const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
     return text.replace("{n}", String(this.left - countWords(text)));
   }
@@ -94,7 +102,7 @@ export class Visit {
   }
 
   /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
-  learn({ who = null, gone = null, cannot = [], kind, serious, unsure = false }) {
+  learn({ who = null, gone = null, cannot = [], kind, serious, unsure = false, unread = false }) {
     const last = (this.lines.findLast(({ you }) => you)?.you ?? "").toLowerCase();
     const mustNot = ({ label }) => cannot.some((name) => sameName(name, label));
     this.gone = gone ?? this.gone;
@@ -103,7 +111,7 @@ export class Visit {
     if (who && !mustNot(who) && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
     if (this.questions === 0 && kind) this.kind = kind;
     this.serious ||= Boolean(serious);
-    this.unsure = unsure;
+    Object.assign(this, { unsure, unread });
   }
 
   get mayJoke() {
@@ -161,9 +169,23 @@ export class Visit {
     return FOR_A_NAME.some((line) => this.used.includes(line));
   }
 
-  /** Is there room for a question that an AI finds for exactly this talk? */
+  /** Is there room for a second question, one that an AI picks for exactly this talk? */
   get wantsAnother() {
     return Boolean(this.who) && !this.plainQuestion && this.questions < MOST_QUESTIONS;
+  }
+
+  /**
+   * The second question: the one that an AI has picked, if it may be asked today. Otherwise one that nearly always fits.
+   * Null if they have told him that already.
+   */
+  secondQuestion(picked) {
+    const [line, , gentle] = SECOND[picked] ?? [];
+    if (line && (gentle || !this.serious)) return line;
+    const typed = this.lines.slice(this.from).filter(({ you }) => you).map(({ you }) => you.toLowerCase());
+    const has = (words) => typed.some((text) => words.test(text));
+    const whatTheyWouldSay = this.used.at(-1) === EASY && countWords(typed.at(-1) ?? "") > 2 && WOULD_SAY.test(typed.at(-1));
+    if (whatTheyWouldSay && !this.serious && !has(TOLD_ALREADY)) return SECOND.told[0];
+    return has(TALKED_ALREADY) ? null : SECOND.talked[0];
   }
 
   ask(question) {
@@ -174,7 +196,7 @@ export class Visit {
 
   /**
    * What he says after he has heard something.
-   * wantsHimTo: they asked him to write it. question: one that an AI found for exactly this talk.
+   * wantsHimTo: they asked him to write it. question: the name of the one in SECOND that an AI has picked.
    * thinks: false if the AI is down or too slow
    */
   answer({ wantsHimTo = false, question = null, thinks = true } = {}, random = Math.random) {
@@ -188,8 +210,8 @@ export class Visit {
       if (this.who && this.questions > 0) return void (this.phase = "write"); // he has said no, and the paper is theirs
     }
     if (this.plainQuestion && this.ask(this.plainQuestion)) return;
-    if (this.wantsAnother && question && this.ask(question)) return;
     if (this.wantsAnother && !thinks) return void this.cantThink();
+    if (this.wantsAnother && this.ask(this.secondQuestion(question))) return;
     this.turn(random);
   }
 

@@ -6,7 +6,6 @@ import { test } from "node:test";
 import { setTimeout as sleep } from "node:timers/promises";
 import { LocalSprites } from "../dev/local-sprites.js";
 import { PretendAi } from "../dev/pretend-ai.js";
-import { Care } from "../server/care.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
 import { Friends } from "../server/friends.js";
@@ -23,9 +22,8 @@ function open(t, { places = 2, ai = new PretendAi(), ...more } = {}) {
   let later = 0;
   const calls = [];
   const sprites = new LocalSprites();
-  const models = ["one"];
   const visits = new Visits({
-    sprites, places, friends: new Friends({ sprites }), care: new Care({ gemini: ai, models }), mind: new Mind({ gemini: ai, models }),
+    sprites, places, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: ["one"], guards: ["two"] }),
     limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }),
     awake: { hold: () => calls.push("hold"), release: () => calls.push("release") },
     quietMinutes: 10, pollMs: 1, random: () => 0, now: () => Date.now() + later, ...more,
@@ -39,7 +37,7 @@ test("a whole visit: two questions, a no, my message, his letter, and his comput
   const { visits, sprites } = open(t);
   const { id, lines, left, who } = await visits.start(me, { text: AUNT });
   assert.deepEqual([lines, left, who.label], [["What would you say if it was easy?"], 52, "your aunt"]);
-  assert.deepEqual((await visits.tell(id, "that i ate because of her")).lines, ["What did you usually eat?"]);
+  assert.deepEqual((await visits.tell(id, "that i ate because of her")).lines, ["What do you remember most?"]);
   const turn = await visits.tell(id, "beans");
   assert.deepEqual([turn.lines, turn.phase], [["Don't tell me. Tell your aunt."], "write"]);
   const no = await visits.refuse(id);
@@ -50,21 +48,6 @@ test("a whole visit: two questions, a no, my message, his letter, and his comput
   assert.equal((await visits.proof(id)).proof.answer, 404);
   assert.equal(sprites.computers.size, 0);
   assert.equal(visits.status.free, 2);
-});
-
-test("questions that are ready at the very moment when he looks at his notes are not lost", async (t) => {
-  const { visits, sprites } = open(t);
-  const run = sprites.run.bind(sprites);
-  const [looked, arrived] = [Promise.withResolvers(), Promise.withResolvers()];
-  sprites.run = async (name, argv, more) => {
-    if (argv[2] === "prepare") await looked.promise;
-    const answer = await run(name, argv, more);
-    if (argv[2] === "prepare") setTimeout(arrived.resolve, 20);
-    if (argv[2] === "hear") { looked.resolve(); await arrived.promise; }
-    return answer;
-  };
-  const { id } = await visits.start(me, { text: "my aunt fed me for three months" });
-  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["What did you usually eat?"]);
 });
 
 test("what they tell him is on his computer and nowhere else: without that file nobody remembers it", async (t) => {
@@ -189,13 +172,13 @@ test("the next friend has the letter on his computer, and knows nothing else", a
   }
 });
 
-test("somebody comes back and begins with another message: a whole new visit, with an AI's question for it", async (t) => {
+test("somebody comes back and begins with another message: a whole new visit, with a question that fits it", async (t) => {
   const { visits } = open(t);
   const letter = "Ask how Femi is.";
   const { id } = await visits.start(me, { text: "good", letter });
   const first = await visits.tell(id, "i never thanked my aunt for the beans");
   assert.deepEqual([first.lines, first.who.label, first.more, "talk" in first, "room" in first], [["What would you say if it was easy?"], "your aunt", false, false, false]);
-  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["What did you usually eat?"]);
+  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["What do you remember most?"]);
   const atOnce = await visits.start({ ...me, browser: "b" }, { text: "new: i never thanked my aunt", letter });
   assert.deepEqual([atOnce.lines, atOnce.went], [["How is Femi?", "What would you say if it was easy?"], "new"]);
 });
@@ -243,20 +226,12 @@ test("the AI is down: he says so, makes no jokes, and everything else still work
 test("the AI is slow: nobody waits longer than the limit", async (t) => {
   const ai = new PretendAi();
   const ask = ai.ask.bind(ai);
-  ai.ask = async (question) => { if (question.thinking === "high") await sleep(400); return ask(question); };
+  ai.ask = async (question) => { if (/QUESTION: YES/u.test(question.text)) await sleep(400); return ask(question); };
   const { visits } = open(t, { ai, thoughtMs: 60 });
   const { id } = await visits.start(me, { text: AUNT });
   const start = Date.now();
   assert.deepEqual((await visits.tell(id, "thank you")).lines, ["I can't think right now. Write it anyway."]);
   assert.ok(Date.now() - start < 350);
-});
-
-test("where the free AI is not allowed, nothing is sent to it", async (t) => {
-  const { visits, ai } = open(t);
-  const { id } = await visits.start(me, { text: AUNT, ai: false });
-  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["Tell your aunt that. I'll wait."]);
-  await visits.finish(id, { message: "Thank you." });
-  assert.equal(ai.asked.length, 0);
 });
 
 test("no computer can be made: the next step says so, the place is free and the visit does not count", async (t) => {
@@ -345,4 +320,13 @@ test("computers that a restart left behind are deleted", async (t) => {
   await visits.clearOrphans();
   await sleep(50);
   assert.equal(existsSync("friend-left-behind") || sprites.computers.size > 0, false);
+});
+
+test("he has asked for a name as his last question: “my sister” is enough, without a long form", async (t) => {
+  const { visits, ai } = open(t);
+  const { id, lines } = await visits.start(me, { text: "my mum died in may and i never told her i got the job" });
+  assert.deepEqual(lines, ["Tell me about your mum."]);
+  assert.deepEqual((await visits.tell(id, "she sang in the kitchen")).lines, ["Who else would like to hear that?"]);
+  const { who, phase } = await visits.tell(id, "my sister");
+  assert.deepEqual([who.label, phase, ai.asked.at(-1).form.name], ["your sister", "write", "guard"]);
 });
