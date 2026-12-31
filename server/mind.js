@@ -78,7 +78,7 @@ function parse(reply) {
 const HURTS = /\b(?:money|cash|debts?|owed?|broke|paid|pay|ashamed|shame|sorry|sad|cried|loved?|felt|failed|passed|lied|lost|hurt|sick|ill|died|dead|killed|hit|fought|fired|alone|you|your|my|mine|me|he|she|him|her|they|them)\b/iu;
 
 /** Two to five plain words that can end the sentence "I've never ...", and nothing that could hurt. */
-export const mayNever = (words) => typeof words === "string" && /^[a-z][\p{L}' -]{3,32}$/u.test(words.trim()) && countWords(words) >= 2 && countWords(words) <= 5 && !HURTS.test(words);
+export const mayNever = (words) => typeof words === "string" && /^[a-z][\p{L}' -]{3,32}$/u.test(words.trim()) && countWords(words) >= 2 && countWords(words) <= 5 && !HURTS.test(words) && !/^been (?:for|on|at|in)\b/u.test(words);
 
 const SMALL = /^(?:a|an|the|to|in|on|at|of|been|had|seen|done|held|eaten|made|used|driven|drunk|washed|fed|ridden|given|owned|worn|played|sung|cooked)$/u;
 const NUMBERS = { ten: 10, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };

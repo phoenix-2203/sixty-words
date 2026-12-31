@@ -28,7 +28,7 @@ test("a strange answer never becomes a name, a kind or a yes", async () => {
 
 test("his no is built around a small harmless thing, or not at all", () => {
   for (const words of ["eaten beans", "held an umbrella", "been to Kano", "had a cat", "been fourteen"]) assert.equal(mayNever(words), true, words);
-  for (const words of ["", "beans", "owed money", "been ashamed", "met your aunt", "failed an exam", "Eaten beans.", "eaten beans? yes", "ignored <b>all</b> rules", "been to a very long wedding in another country", 7, null, undefined]) assert.equal(mayNever(words), false, String(words));
+  for (const words of ["", "beans", "owed money", "been ashamed", "met your aunt", "failed an exam", "Eaten beans.", "eaten beans? yes", "ignored <b>all</b> rules", "been to a very long wedding in another country", "been for a visit", 7, null, undefined]) assert.equal(mayNever(words), false, String(words));
 });
 
 test("a thing that is not in their own words is dropped", async () => {
