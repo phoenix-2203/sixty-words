@@ -232,7 +232,7 @@ dialog form { margin-top: 20px; gap: 4px; }
 
   [data-part="first"] { justify-items: center; }
   [data-part="first"] > * { grid-column: 1 / -1; width: min(100%, 820px); }
-  [data-part="first"] header { width: auto; }
+  [data-part="first"] :is(header, #story) { width: auto; }
   #front { margin: 0; text-align: center; }
   #front p { margin: 20px 0 8px; }
   #reader { text-align: center; }
@@ -252,6 +252,7 @@ dialog form { margin-top: 20px; gap: 4px; }
   #add { align-items: flex-start; }
   :is([data-part="hello"], [data-part="talk"], [data-part="listen"]) #mine, #write, #trick { grid-area: paper; }
   #story { position: fixed; top: 22px; left: 50%; translate: -50% 0; }
+  #desk:has(#story:not([hidden])) { padding-top: 76px; }
   :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) > .quiets { grid-area: ways; justify-content: flex-start; }
   [data-part="hello"] #reader { grid-area: reader; text-align: left; justify-self: start; }
   #links { grid-area: links; justify-self: start; }
