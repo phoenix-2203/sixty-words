@@ -29,6 +29,7 @@ const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** "i never told her", "didnt say", "nevr thankd": then he doesn't ask if they have told her. */
 const TOLD_ALREADY = /\b(?:ne?ve?r|did ?n'?t|have ?n'?t|not|no|without|ever|already)\b.{0,24}\b(?:t[eo]ld?|sa[iy]d?|than\w*|greet\w*|ask\w*|admit\w*|confess\w*)/u;
+const SAID_WHY = /\b(?:asham\w*|embarrass\w*|scared|afraid|fear|shy|proud|lazy|busy|because|coz|cuz|cos|bcos|forgot|broke|no money|didn'?t know how|angry)\b/u;
 const TALKED_ALREADY = /\b(?:talk\w*|spok\w*|speak\w*|seen|saw|met|call\w*|reply|replie[sd]|wrote|write|last (?:time|week|month|year|night)|yesterday|today)\b/u;
 
 /** "that she saved me", "sorry for the noise": an answer to "What would you say if it was easy?" */
@@ -181,7 +182,7 @@ export class Visit {
   secondQuestion(picked) {
     const typed = this.lines.slice(this.from).filter(({ you }) => you).map(({ you }) => you.toLowerCase());
     const has = (words) => typed.some((text) => words.test(text));
-    const known = { told: has(TOLD_ALREADY), talked: has(TALKED_ALREADY) };
+    const known = { told: has(TOLD_ALREADY), stopped: has(SAID_WHY), talked: has(TALKED_ALREADY) };
     const [line, , gentle] = SECOND[picked] ?? [];
     if (line && !known[picked] && (gentle || !this.serious)) return line;
     const whatTheyWouldSay = this.used.at(-1) === EASY && countWords(typed.at(-1) ?? "") > 2 && WOULD_SAY.test(typed.at(-1));

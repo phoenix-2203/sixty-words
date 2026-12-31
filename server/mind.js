@@ -26,7 +26,7 @@ export class Mind {
     const died = names(found.died);
     return {
       danger: found.danger,
-      who: person(found.who, found.word, talk),
+      who: person(found.who, wordFor(found.word, talk), talk),
       gone: died.length ? person(died[0]) : null,
       cannot: [...died, ...names(found.cannot)],
       kind: found.kind,
@@ -51,6 +51,15 @@ export class Mind {
     return askOneOf(this.ai, this.guards, { form: WENT, text: talk, timeoutMs });
   }
 }
+
+/** "femi ... him": then Femi is a "he", also if the AI has missed it. Not if they write about a she as well. */
+const wordFor = (word, talk) => {
+  if (word === "she" || word === "he") return word;
+  const typed = [...talk.matchAll(/^THEIR [A-Z ]+:\n((?:.+\n?)*)/gmu)].map(([, words]) => words).join(" ");
+  const she = /\b(?:she|her|hers)\b/iu.test(typed);
+  const he = /\b(?:he|him|his)\b/iu.test(typed);
+  return she === he ? "they" : she ? "she" : "he";
+};
 
 const names = (list) => (Array.isArray(list) ? list : []).map((name) => String(name).trim()).filter(Boolean);
 
