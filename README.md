@@ -2,13 +2,13 @@
 
 **An AI friend that helps you finally send it, in your own words. He won't write it for you.**
 
-![Four phone screens of one visit on the real server, with the story of our example. "Which message do you keep putting off?" Then he asks: "How much can you pay now?" Then "Write it for me" is pressed, and he says no. At the end two papers lie side by side: "What you told him" and "What you wrote to Femi". Under them: "He wrote none of this."](docs/one-visit.jpg)
+![Four phone screens of one visit on the real server. "Which message do you keep putting off?" Then he asks: "What stopped you until now?" Then "Write it for me" is pressed, and he says: "I have 31 words left. Femi would know they were mine." At the end two papers lie side by side: "What you told him" and "What you wrote to Femi". Under them: "He wrote none of this."](docs/one-visit.jpg)
 
 You owe Femi 40k. You keep avoiding him, and every week the message gets harder to write.
 
-So you tell a friend first, just as it comes out: *i owe femi 40k and i keep avoiding him*. He asks one or two short questions. Then he turns you round: "Don't tell me. Tell Femi." You write it, you copy it, and you send it yourself.
+So you tell a friend first, just as it comes out: *i owe femi 40k and i keep avoiding him*. He asks two short questions. "What would you say if it was easy?" *sorry i disappeared*. "What stopped you until now?" *i was ashamed*. Then he turns you round: "Don't tell me. Tell Femi." You write it, and by now you know what it says. You copy it, and you send it yourself.
 
-If you press "Write it for me", he says no: "I have 30 words left. Femi would know they were mine."
+If you press "Write it for me", he says no: "I have 31 words left. Femi would know they were mine."
 
 He has only sixty words. Every word he says to you is missing from the letter that he leaves for the next friend, and the room gets a little darker. When you come back, the letter is all that the next friend knows. It says who to ask about, so he begins: "How is Femi?"
 
@@ -41,6 +41,8 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 **What it does that a normal chat can't.** The whole place where you talked can be thrown away. What you say, how many words he has left, what he answers and his letter: all of that happens and is written down on that computer ([friend/main.js](friend/main.js)). Our server reads your words for a moment, to look for danger and to ask an AI for him. It keeps none of them. A [test](test/visits.test.js) deletes his notes in the middle of a visit, and then our server doesn't know what you said.
 
 **You can look.** While you talk to him, "Look into his computer" shows the file with his notes, read from there at that moment. It only ever shows your own visit.
+
+![Two dark papers under the button "Look into his computer". Left, during the visit: the name friend-16c739a8d2, running for 9 seconds, and his notes with "i owe femi 40k and i keep avoiding him". Right, 22 seconds later, after the end: the same name, "404, not found", asked at Fly.io.](docs/his-computer.jpg)
 
 **What really happens when it is deleted.** When you copy your message, the whole computer goes, with him and his notes about you. We ask Fly.io for it until the answer is 404, not found, and the last page says how many seconds that took. What you typed stays in your browser until you close the tab, and his letter stays there until you delete it. The next friend is a new program on a new computer, and gets that letter and nothing else.
 

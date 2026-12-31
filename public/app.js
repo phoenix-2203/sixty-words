@@ -271,7 +271,7 @@ async function looks() {
   paper.textContent = seen.error
     ? { cleared: "That was too long ago. We don't even know the name of his computer any more.", "one-moment": "He is busy. Try again in a moment." }[seen.error] ?? "It doesn't answer right now."
     : seen.there
-      ? `${seen.name}\nread at ${time}, running for ${seen.seconds} s\n\nnotes.json\n${JSON.stringify(JSON.parse(seen.notes), null, 1)}`
+      ? `${seen.name}\nrunning for ${seen.seconds} s\nread at ${time}\n\nnotes.json\n${JSON.stringify(JSON.parse(seen.notes), null, 1)}`
       : `${seen.name}\n404, not found\n${seen.where}, asked at ${time}`;
 }
 
