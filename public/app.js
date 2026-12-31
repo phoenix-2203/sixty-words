@@ -19,7 +19,6 @@ const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map(
 const desk = new Desk();
 
 const EXAMPLES = ["thanks to my teacher", "a no to my boss", "asking my cousin for my money"];
-const PRONOUNS = { he: "him", she: "her", they: "them" };
 
 /** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
 const REASONS = {
@@ -61,7 +60,8 @@ function ask(part, words = say.value) {
   desk.show(part);
   say.value = words;
   say.placeholder = { first: `for example: ${EXAMPLES[0]}`, hello: "how it went", talk: now.easy ? "just as it comes" : "", listen: "take your time" }[part];
-  $("#mine .pill").textContent = part === "first" ? "Tell the AI friend" : "Tell him";
+  // Never "Tell him": the person that you are talking about is often a "him" too.
+  $("#mine .pill").textContent = ["first", "listen"].includes(part) ? "Tell the AI friend" : "Answer";
   fits(say);
   focusOn(say);
 }
@@ -143,10 +143,13 @@ function startWriting() {
   if (desk.part !== "write") paper(now.who);
 }
 
+/** "Femi" or "my brother", if it fits on a button. */
+const short = (label = "") => (label && label.length < 17 ? label.replace(/^your /u, "my ") : "them");
+
 /** The paper for the real person. */
 function paper(person) {
   who.value = person?.label ?? "";
-  $("[data-does=cant]").textContent = `I can't tell ${PRONOUNS[person?.word ?? "they"]}`;
+  $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   desk.show("write");
   fits(message);
   focusOn(message);
@@ -199,7 +202,7 @@ function finish({ words, copied, answer }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = (seconds) => `His computer is deleted. Fly.io confirmed it after ${seconds} seconds.`;
+const IS_GONE = (seconds) => `His computer is deleted, and so are his notes about you. Fly.io, which ran it, confirmed that after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {

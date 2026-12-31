@@ -79,7 +79,7 @@
       <button type="button" class="quiet" data-does="again" data-in="alone">Try him again</button>
     </div>
 
-    <p id="google" class="small" data-in="first hello">Google's AI reads this, and people at Google may too. Leave out secrets and full names. 18+</p>
+    <p id="google" class="small" data-in="first hello">Google's AI reads this, and people at Google may too. Leave out secrets and full names. You must be 18.</p>
     <button type="button" id="real-help" data-does="help" data-in="talk write listen alone">Not safe? People who can help</button>
 
     <!-- the end: two papers, side by side -->
@@ -94,7 +94,7 @@
       <p id="back"><span id="copied" role="status"></span> <span id="next">When you come back, the next friend will ask how it went.</span></p>
       <div class="quiets">
         <button type="button" class="quiet" data-does="copy" id="copy-again">Copy it again</button>
-        <button type="button" class="quiet" data-does="letter">His letter to the next friend</button>
+        <button type="button" class="quiet" data-does="letter">His letter to the next AI friend</button>
         <button type="button" class="quiet" data-does="new">Another message</button>
       </div>
       <p id="proof" class="small"></p>
@@ -134,8 +134,9 @@
   </dialog>
 
   <dialog id="letter" aria-labelledby="letter-title">
-    <h2 id="letter-title" tabindex="-1">For the next friend</h2>
+    <h2 id="letter-title" tabindex="-1">For the next AI friend</h2>
     <p class="hand" id="letter-text"></p>
+    <p class="small">It stays in this browser. When you come back, you meet a new AI friend, and this is all he knows. No other visitor gets it.</p>
     <form method="dialog">
       <button class="pill">Close</button>
       <button class="quiet" value="forget">Don't keep it</button>
