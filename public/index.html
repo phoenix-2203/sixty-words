@@ -81,6 +81,8 @@
 
     <p id="google" class="small" data-in="first hello">He uses Google's AI. People at Google may read this. Leave out secrets and full names. You must be 18.</p>
 
+    <div data-in="first hello"><p class="people" hidden><b></b> <span></span></p></div>
+
     <!-- the end: two papers, side by side -->
     <section id="last" data-in="last">
       <h2 class="for-ears" tabindex="-1">Your message</h2>
@@ -92,10 +94,13 @@
       <button type="button" class="pill" data-does="copy" id="copy" hidden>Copy my message</button>
       <p id="back"><span id="copied" role="status"></span> <span id="next">When you come back, the next friend will ask how it went.</span></p>
       <div class="quiets">
+        <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
+        <button type="button" class="quiet" data-does="card" id="card" hidden>Share a card</button>
         <button type="button" class="quiet" data-does="copy" id="copy-again">Copy it again</button>
         <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
         <button type="button" class="quiet" data-does="new">Another message</button>
       </div>
+      <p class="people" role="status" hidden><b></b> <span></span></p>
       <p id="proof" class="small"></p>
     </section>
 
@@ -145,6 +150,14 @@
     <form method="dialog">
       <button class="pill">Close</button>
       <button class="quiet" value="forget">Don't keep it</button>
+    </form>
+  </dialog>
+
+  <dialog id="share" aria-label="A card to share">
+    <canvas role="img" aria-label="A card. It says: I finally sent it."></canvas>
+    <form method="dialog">
+      <button type="button" class="pill" data-does="share">Share it</button>
+      <button class="quiet">Close</button>
     </form>
   </dialog>
 

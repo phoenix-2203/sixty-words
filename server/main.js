@@ -10,6 +10,7 @@ import { Friends } from "./friends.js";
 import { Gemini } from "./gemini.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
+import { Sent } from "./sent.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
 
@@ -23,6 +24,7 @@ const visits = new Visits({
   care: new Care({ gemini, models }),
   mind: new Mind({ gemini, models }),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
+  sent: new Sent({ folder: config.DATA }),
   awake: new Awake(),
   places: config.PLACES,
   quietMinutes: config.QUIET_MINUTES,

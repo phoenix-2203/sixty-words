@@ -4,6 +4,7 @@
 // He never writes there. See startWriting(), the only place where the box gets a text.
 
 import * as api from "./api.js";
+import * as card from "./card.js";
 import { copy } from "./copy.js";
 import { Desk } from "./desk.js";
 import { play } from "./example.js";
@@ -34,7 +35,7 @@ const REASONS = {
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, ended: null, sent: false });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -209,6 +210,9 @@ function finish({ words, copied, answer }) {
   const friend = visit;
   visit = null;
   now.id = null;
+  now.ended = now.letter && friend.id;
+  now.used = desk.used;
+  $("#sent").hidden = !now.ended;
   remember();
   if (now.letter) proves(friend, now);
 }
@@ -234,11 +238,33 @@ function showTheEnd({ first, message: words, name, met, his = [], letter, gone }
   $("#next").hidden = !letter;
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status;
+  $("#sent").hidden = !now.ended || now.sent;
+  $("#card").hidden = !now.sent;
+  $("#last .people").hidden = true;
   $("#proof").textContent = gone ? IS_GONE(gone) : "";
   notice.hidden = true;
   desk.show("last");
   desk.light.morning(2600);
   $("#last h2").focus({ preventScroll: true });
+}
+
+/** One tap, one more in the number, and nothing else is saved. If the number is 0, nobody sees it. */
+async function iSentIt() {
+  $("#sent").hidden = true;
+  const { sent, counting } = await api.visit(now.ended).sent().catch(() => ({}));
+  now.sent = true;
+  $("#card").hidden = false;
+  people(sent);
+  if (!counting) $("#proof").textContent = "Not counted: this page is still being tested.";
+  remember();
+}
+
+function people(sent) {
+  for (const line of document.querySelectorAll(".people")) {
+    line.querySelector("b").textContent = sent ?? "";
+    line.querySelector("span").textContent = `${sent === 1 ? "person" : "people"} who pressed “I sent it”`;
+    line.hidden = !sent;
+  }
 }
 
 /** You couldn't tell the person, so you told him. His letter is for you, and the next friend won't ask about it. */
@@ -305,6 +331,9 @@ const DOES = {
   other: () => begin({ next: null }),
   new: () => begin(),
   copy: async () => { $("#copied").textContent = (await copy(Promise.resolve(now.message))) ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
+  sent: () => iSentIt(),
+  card: async () => { await card.draw($("#share canvas"), now.used); $("#share").showModal(); },
+  share: () => card.share($("#share canvas")),
   how: () => $("#how").showModal(),
   letter: () => {
     const text = keep.letter.read()?.text ?? now.letter ?? "";
@@ -372,6 +401,7 @@ async function comeBack() {
   }
 }
 
+api.status().then(({ sent }) => people(sent), () => {});
 addEventListener("pagehide", () => visit?.away());
 let example = 0;
 setInterval(() => { if (desk.part === "first" && !watching) say.placeholder = `for example: ${EXAMPLES[++example % EXAMPLES.length]}`; }, 3400);

@@ -27,6 +27,11 @@ export class Desk {
     return this.main.dataset.part;
   }
 
+  /** How many of his sixty words he has said. */
+  get used() {
+    return SHEET - this.#left;
+  }
+
   /** Puts everything on the desk that belongs to this part of the visit, and takes the rest away. */
   show(part) {
     const other = part !== this.part;

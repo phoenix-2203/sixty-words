@@ -29,6 +29,9 @@ async function call(method, path, body, seconds = 12) {
 /** The first words. A friend answers, and his computer starts. */
 export const start = (first) => call("POST", "/visits", first);
 
+/** How many people have pressed "I sent it". */
+export const status = () => call("GET", "/status", undefined, 6);
+
 /** Everything that can happen in one visit. */
 export const visit = (id) => ({
   id,
@@ -39,6 +42,7 @@ export const visit = (id) => ({
   cant: (who) => call("POST", `/visits/${id}/cant`, { who }),
   finish: (message, who) => call("POST", `/visits/${id}/finish`, { message, who }, 8),
   proof: () => call("GET", `/visits/${id}/proof`, undefined, 30),
+  sent: () => call("POST", `/visits/${id}/sent`, {}),
   leave: () => call("POST", `/visits/${id}/leave`, {}),
   away: () => navigator.sendBeacon(`/api/visits/${id}/away`),
 });

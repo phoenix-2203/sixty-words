@@ -15,7 +15,7 @@ import { newName } from "./sprites.js";
 const MINUTE = 60_000;
 const AWAY_MS = 1.5 * MINUTE; // the page was closed. A reload comes back well before this
 const LONGEST_VISIT_MS = 45 * MINUTE; // at some point even the slowest visitor has to leave the place to others
-const REMEMBERED_MS = 5 * MINUTE; // after the end, so that the page can still ask if his computer is really gone
+const REMEMBERED_MS = 30 * MINUTE; // after the end: is his computer really gone? And have they sent it? No text is left by then
 const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
 const MOST_STEPS = 40; // far more than any visit needs
@@ -35,17 +35,18 @@ export class Visits {
   #closedAt = -Infinity;
 
   /** thoughtMs: nobody waits longer than this for a question. */
-  constructor({ sprites, friends, mind, care, limits, awake, places, quietMinutes, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
-    Object.assign(this, { sprites, friends, mind, care, limits, awake, places, thoughtMs, now, pollMs, random });
+  constructor({ sprites, friends, mind, care, limits, sent, awake, places, quietMinutes, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
+    Object.assign(this, { sprites, friends, mind, care, limits, sent, awake, places, thoughtMs, now, pollMs, random });
     this.quietMs = quietMinutes * MINUTE;
   }
 
-  /** Is there a place for somebody new? */
+  /** Is there a place for somebody new? And how many people have pressed "I sent it"? */
   get status() {
     const free = Math.max(0, this.places - this.#computers.size);
-    if (this.now() - this.#closedAt < CLOSED_MS) return { open: false, free, reason: "closed" };
-    if (this.limits.leftToday === 0) return { open: false, free, reason: "day" };
-    return free ? { open: true, free } : { open: false, free, reason: "busy" };
+    const { number: sent } = this.sent;
+    if (this.now() - this.#closedAt < CLOSED_MS) return { open: false, free, reason: "closed", sent };
+    if (this.limits.leftToday === 0) return { open: false, free, reason: "day", sent };
+    return free ? { open: true, free, sent } : { open: false, free, reason: "busy", sent };
   }
 
   // ---- one visit, from the first words to his letter ----
@@ -172,6 +173,14 @@ export class Visits {
     const seat = this.#seats.get(id);
     if (!seat?.deleted) throw new Refusal("not-now");
     return { proof: await seat.deleted };
+  }
+
+  /** "I sent it." Counts once for each finished visit, and keeps nothing but the number. */
+  iSentIt(id) {
+    const seat = this.#seats.get(id);
+    if (!seat?.deleted || seat.sent) throw new Refusal("not-now");
+    seat.sent = true;
+    return { sent: this.sent.add(), counting: this.sent.counting };
   }
 
   /** They want to stop here. His notes go at once. */

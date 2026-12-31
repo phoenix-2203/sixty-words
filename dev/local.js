@@ -14,6 +14,7 @@ import * as config from "../server/config.js";
 import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
+import { Sent } from "../server/sent.js";
 import { Visits } from "../server/visits.js";
 import { LocalSprites } from "./local-sprites.js";
 import { PretendAi } from "./pretend-ai.js";
@@ -30,6 +31,7 @@ const visits = new Visits({
   care: new Care({ gemini, models }),
   mind: new Mind({ gemini, models }),
   limits: new Limits({ file: join(mkdtempSync(join(tmpdir(), "sixty-")), "today.json"), perDay: 1000, perBrowser: 1000, perAddress: 1000 }),
+  sent: new Sent({ folder: process.env.DATA ?? mkdtempSync(join(tmpdir(), "sixty-")) }),
   awake: new Awake({ call: () => {} }),
   places: Number(process.env.PLACES ?? config.PLACES),
   quietMinutes: Number(process.env.QUIET ?? config.QUIET_MINUTES),

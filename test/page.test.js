@@ -63,6 +63,12 @@ test("colours live in one file", () => {
   assert.doesNotMatch(file("style.css"), /#[0-9a-f]{3,8}\b(?![\w-]*\s*[{,.:> ])/iu);
 });
 
+test("the card to share gets a number and nothing else", () => {
+  assert.match(app, /card\.draw\(\$\("#share canvas"\), now\.used\)/u);
+  const code = file("card.js").replace(/\/\/.*|\/\*[\s\S]*?\*\//gu, "");
+  assert.doesNotMatch(code, /message|localStorage|sessionStorage|fetch|querySelector|keep\.js|api\.js/u);
+});
+
 test("in Europe he works without Google's AI", () => {
   for (const zone of ["Europe/Berlin", "Europe/London", "Europe/Zurich", "Atlantic/Reykjavik", "Arctic/Longyearbyen", "Asia/Nicosia"]) assert.equal(mayUseAi(zone), false, zone);
   for (const zone of ["Africa/Lagos", "America/New_York", "Asia/Tokyo", "Atlantic/Bermuda", "UTC", undefined]) assert.equal(mayUseAi(zone), true, zone);

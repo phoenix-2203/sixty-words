@@ -10,6 +10,7 @@ import { Care } from "../server/care.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
 import { Friends } from "../server/friends.js";
+import { Sent } from "../server/sent.js";
 import { Visits } from "../server/visits.js";
 import { countWords } from "../shared/words.js";
 
@@ -20,6 +21,7 @@ function open(t, { places = 2, ai = new PretendAi(), ...more } = {}) {
   const folder = mkdtempSync(join(tmpdir(), "visits-"));
   t.after(() => rmSync(folder, { recursive: true, force: true }));
   t.mock.method(console, "error", () => {});
+  writeFileSync(join(folder, "counting"), "");
   let later = 0;
   const calls = [];
   const sprites = new LocalSprites();
@@ -27,6 +29,7 @@ function open(t, { places = 2, ai = new PretendAi(), ...more } = {}) {
   const visits = new Visits({
     sprites, places, friends: new Friends({ sprites }), care: new Care({ gemini: ai, models }), mind: new Mind({ gemini: ai, models }),
     limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }),
+    sent: new Sent({ folder }),
     awake: { hold: () => calls.push("hold"), release: () => calls.push("release") },
     quietMinutes: 10, pollMs: 1, random: () => 0, now: () => Date.now() + later, ...more,
   });
@@ -266,11 +269,23 @@ test("no computer can be made: the next step says so, the place is free and the 
   await assert.rejects(visits.tell(id, "thank you"), refused("trouble"));
   await sleep(20);
   await assert.rejects(visits.tell(id, "thank you"), refused("trouble")); // also if they take their time
-  assert.deepEqual([visits.status, visits.limits.leftToday], [{ open: true, free: 1 }, 100]);
+  assert.deepEqual([visits.status, visits.limits.leftToday], [{ open: true, free: 1, sent: 0 }, 100]);
   sprites.fail.create = 402; // the free credit is used up
   await visits.start(me, { text: AUNT });
   await sleep(20);
   await assert.rejects(visits.start(me, { text: AUNT }), refused("closed"));
+});
+
+test("“I sent it” counts once for a finished visit, and never for one that isn't", async (t) => {
+  const { visits } = open(t);
+  const { id } = await visits.start(me, { text: AUNT });
+  assert.throws(() => visits.iSentIt(id), refused("not-now"));
+  await visits.write(id);
+  await visits.finish(id, { message: "Thank you, Aunty." });
+  assert.deepEqual(visits.iSentIt(id), { sent: 1, counting: true });
+  assert.throws(() => visits.iSentIt(id), refused("not-now"));
+  assert.throws(() => visits.iSentIt("somebody else"), refused("not-now"));
+  assert.equal(visits.status.sent, 1);
 });
 
 test("two friends at a time, and nobody loses a place to a third", async (t) => {
