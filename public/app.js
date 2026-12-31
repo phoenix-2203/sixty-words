@@ -187,7 +187,7 @@ function finish({ words, copied, answer }) {
   visit = null;
   now.id = null;
   remember();
-  if (now.letter) friend.proof().then(({ proof }) => { if (proof) $("#proof").textContent = `His computer is deleted. After ${proof.seconds} seconds Fly.io answered: not found.`; }, () => {});
+  if (now.letter) friend.proof().then(({ proof }) => { if (proof) $("#proof").textContent = `What you told him is deleted, and so is his computer. Fly.io confirmed it after ${proof.seconds} seconds.`; }, () => {});
 }
 
 /** What you told him and what you wrote, side by side. */

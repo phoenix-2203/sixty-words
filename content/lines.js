@@ -30,19 +30,19 @@ export const TURNS = {
 // ---- "Write it for me" ----
 
 export const REFUSALS = {
-  /** The first no turns them to the real person. */
+  /** The first no has to be clear at once, and it turns them to the real person. */
   light: [
-    "Mine would start with “you don't know me”. Yours won't.",
-    "I'd have to ask your name first. {Who} wouldn't.",
+    "I have {n} words left. {Who} would know they were mine.",
+    "No. I'm a few minutes old. {Who} would notice.",
     "Not me. I'll be gone in a minute. {Who} won't.",
-    "I'm a few minutes old. {Who} would notice.",
     "Not me. I'm new. You and {who} aren't.",
+    "No. Mine would start with “you don't know me”. Yours won't.",
   ],
   /** If they ask again, or if he doesn't know who it is for. */
   again: [
     "I tried it in my head. It began with “Dear Sir”.",
     "I'd get the facts right and everything else wrong.",
-    "I have {n} words left, and they all sound like me.",
+    "No. I only have {n} words, and they all sound like me.",
     "I'm the wrong person. I'm not even a person.",
   ],
   serious: ["I'd only get it wrong. Take your time.", "I shouldn't be the one to write this.", "I can't know this the way you do."],

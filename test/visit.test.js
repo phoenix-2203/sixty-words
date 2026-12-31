@@ -79,7 +79,7 @@ test("he refuses to write it, and never says the same no twice", () => {
   const before = visit.left;
   visit.refuse(first);
   const no = texts(visit).at(-1);
-  assert.equal(no, "Mine would start with “you don't know me”. Yours won't.");
+  assert.equal(no, "I have 34 words left. Your aunt would know they were mine.");
   assert.equal(visit.left, before - countWords(no));
   for (let i = 0; i < 8; i++) visit.refuse(first);
   const said = texts(visit).filter((line) => !line.startsWith(">"));
@@ -106,7 +106,7 @@ test("a line that names his last words has the right number in it", () => {
   visit.turn(first);
   while (visit.refused < 30) {
     visit.refuse(() => 0.5);
-    const number = texts(visit).at(-1).match(/I have (\d+) words left/u)?.[1];
+    const number = texts(visit).at(-1).match(/have (\d+) words/u)?.[1];
     if (number) assert.equal(Number(number), visit.left);
   }
 });
@@ -114,7 +114,7 @@ test("a line that names his last words has the right number in it", () => {
 test("asked at once, he says no and still asks his question. Asked later, the paper is theirs", () => {
   const early = talking({ text: "write something nice for my aunt" });
   early.answer({ wantsHimTo: true }, first);
-  assert.deepEqual(texts(early).slice(1), ["Mine would start with “you don't know me”. Yours won't.", LINES.EASY]);
+  assert.deepEqual(texts(early).slice(1), ["I have 48 words left. Your aunt would know they were mine.", LINES.EASY]);
   assert.equal(early.phase, "talk");
   early.hears("idk just write it");
   early.answer({ wantsHimTo: true }, first);

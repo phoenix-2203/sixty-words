@@ -2,11 +2,11 @@
 
 **An AI friend that helps you finally send it, in your own words. He won't write it for you.**
 
-![Four phone screens of one visit. "Which message do you keep putting off?" Then he asks: "What would you say if it was easy?" Then "Write it for me" is pressed, and he says: "I'd have to ask your name first. Femi wouldn't." At the end two papers lie side by side: what you told him, and what you wrote to Femi. Under them: "He wrote none of this."](docs/one-visit.jpg)
+![Four phone screens of one visit. "Which message do you keep putting off?" Then he asks: "What would you say if it was easy?" Then "Write it for me" is pressed, and he says: "I have 36 words left. Femi would know they were mine." At the end two papers lie side by side: what you told him, and what you wrote to Femi. Under them: "He wrote none of this."](docs/one-visit.jpg)
 
 You type the message that you keep putting off, just as it comes out: *i owe femi 40k and i keep avoiding him*. He asks one or two short questions. Then he turns you round: "Don't tell me. Tell Femi." You write it and copy it, and you send it yourself.
 
-If you ask him to write it, he says no. Femi would notice.
+If you ask him to write it, he says no: "I have 36 words left. Femi would know they were mine."
 
 He has sixty words. Every word he says to you is one less in the letter that he leaves for the next friend, and the room gets a little darker. When you come back, the next friend knows one thing. He asks: "How is Femi?"
 
@@ -29,7 +29,7 @@ He has sixty words. Every word he says to you is one less in the letter that he 
 Every friend gets a computer of his own, a [Fly Sprite](https://sprites.dev), and it does one job: **it is the only place where your visit is kept.**
 
 - What you tell him, what he says and the questions that he has ready are files on that computer. For each step our server reads them, changes them and forgets them ([notes.js](server/notes.js)). A [test](test/visits.test.js) deletes the file in the middle of a visit, and then nobody knows what you said.
-- In a normal chat, your words usually lie in one big store with everybody else's. "Delete" is a promise that you can't check. Here there is one small computer with only your words on it. When you copy your message, the whole computer is deleted, and the last page shows what Fly.io answers when we ask for it: not found.
+- In a normal chat, your words usually lie in one big store with everybody else's. "Delete" is a promise that you can't check. Here there is one small computer with only your words on it. When you copy your message, the whole computer is deleted. We ask Fly.io for it until the answer is 404, not found, and the last page says how long that took.
 - So he can't remember you. The next friend gets a new computer and the letter, which stays in your browser until you delete it.
 
 What it does **not** do:

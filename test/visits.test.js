@@ -43,9 +43,9 @@ test("a whole visit: two questions, a no, my message, his letter, and his comput
   const turn = await visits.tell(id, "beans");
   assert.deepEqual([turn.lines, turn.phase], [["Don't tell me. Tell your aunt."], "write"]);
   const no = await visits.refuse(id);
-  assert.deepEqual([no.lines, no.left], [["Mine would start with “you don't know me”. Yours won't."], 31]);
+  assert.deepEqual([no.lines, no.left, no.refused], [["I have 29 words left. Your aunt would know they were mine."], 29, true]);
   const end = await visits.finish(id, { message: "Aunty, I still think about the beans. Thank you." });
-  assert.deepEqual([end.phase, end.hisWords, countWords(end.letter)], ["done", false, 31]);
+  assert.deepEqual([end.phase, end.hisWords, countWords(end.letter)], ["done", false, 29]);
   assert.match(end.letter, /ask how the aunt is/iu);
   assert.equal((await visits.proof(id)).proof.answer, 404);
   assert.equal(sprites.computers.size, 0);

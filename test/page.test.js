@@ -29,8 +29,9 @@ test("the example is true: his words are counted, and the message is not his", a
   const femi = Object.assign(new Visit(), { who: { label: "Femi", word: "he" } });
   assert.equal(line("question"), EASY);
   assert.ok(TURNS.light.map((text) => femi.fill(text)).includes(line("turn")));
-  assert.ok(REFUSALS.light.map((text) => femi.fill(text)).includes(line("no")));
-  for (const name of ["question", "turn", "no"]) femi.lines.push({ he: line(name) });
+  for (const name of ["question", "turn"]) femi.lines.push({ he: line(name) });
+  assert.ok(REFUSALS.light.map((text) => femi.fill(text)).includes(line("no"))); // also the number in it is right
+  femi.lines.push({ he: line("no") });
   assert.equal(femi.left, 60 - countWords(`${line("question")} ${line("turn")} ${line("no")}`));
   assert.equal(femi.hasHisWords(line("message")), false);
 });
