@@ -112,6 +112,17 @@ test("danger later on ends the visit, and his notes go at once", async (t) => {
   await assert.rejects(visits.look(one.id), refused("cleared"));
 });
 
+test("who wants to stop can stop, and his notes go at once", async (t) => {
+  const { visits, sprites } = open(t);
+  const { id } = await visits.start(me, { text: AUNT });
+  await visits.cant(id);
+  visits.leave(id);
+  visits.leave(id); // twice is fine
+  await sleep(50);
+  assert.equal(sprites.computers.size, 0);
+  await assert.rejects(visits.tell(id, "still there?"), refused("cleared"));
+});
+
 test("a cruel message stays with him, and they can write another one", async (t) => {
   const { visits } = open(t);
   const { id } = await visits.start(me, { text: AUNT });

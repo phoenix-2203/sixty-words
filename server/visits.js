@@ -157,6 +157,12 @@ export class Visits {
     return { proof: await seat.deleted };
   }
 
+  /** They want to stop here. His notes go at once. */
+  leave(id) {
+    const seat = this.#seats.get(id);
+    if (seat && !seat.deleted && !seat.lost) this.#leave(seat);
+  }
+
   /** The page was closed. If nobody comes back soon, he goes. */
   away(id) {
     const seat = this.#seats.get(id);

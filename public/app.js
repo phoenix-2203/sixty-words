@@ -219,6 +219,7 @@ function keepsLetter(letter) {
 }
 
 function help(danger) {
+  if (danger === "asked") visit?.leave().catch(() => {}); // his notes go at once, as after any danger
   visit = null;
   now.id = null;
   notice.hidden = true;
@@ -291,16 +292,19 @@ say.addEventListener("keydown", (event) => {
 who.addEventListener("input", () => { if (who.value !== now.who?.label) $("[data-does=cant]").textContent = "I can't tell them"; });
 who.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); message.focus(); } });
 
-/** The box grows with the text. Near the end the page says how much room is left. */
+/** The box grows with the text. Near the end the paper says how much room is left. */
 function fits(box) {
   box.style.height = "auto";
   box.style.height = `${box.scrollHeight}px`;
+  const room = box.maxLength - box.value.length;
+  box.closest(".paper").dataset.room = room > 100 ? "" : room ? `${room} letters fit on this paper` : "The paper is full";
 }
 
 // ---- a page that was loaded again, or closed ----
 
 async function comeBack() {
   const before = keep.unfinished.read();
+  if (before?.part === "help") return begin();
   if (!before?.first) return begin({ words: before?.say ?? "" });
   desk.fresh();
   now = { ...blank(), ...before };
