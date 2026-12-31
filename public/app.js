@@ -25,7 +25,7 @@ const IS_COPY = "copy" in document.documentElement.dataset;
 
 /** The phone's own menu: WhatsApp, SMS and the rest. */
 const CAN_SEND = "share" in navigator;
-for (const id of ["#send", "#share"]) $(id).hidden = !CAN_SEND;
+$("#send").hidden = !CAN_SEND;
 $("#take").classList.toggle("second", CAN_SEND);
 
 /** Our own tests open the page with "?test". They never count for "I sent it". */
@@ -264,10 +264,12 @@ function startWriting() {
 
 const AGAIN = "Ask him again"; // he has said no
 
-/** What you told him is often about them: "she carried everything". On this paper you talk to them: "you carried everything". */
+/**
+ * What you told him is often about them: "she carried everything". On this paper you talk to them: "you carried everything".
+ * With the name, because the AI friend is a "him" too.
+ */
 const sayIt = (person) => {
-  const word = { she: "her", he: "him" }[person?.word] ?? (person && !/^(?:your|the) /u.test(person.label) ? person.label : "them");
-  $("#to-them").textContent = `Now say it to ${word}.`;
+  $("#to-them").textContent = `Now say it to ${person?.label ?? "them"}.`;
 };
 
 /** "Femi" or "my brother", if it fits on a button. */
@@ -388,7 +390,7 @@ function finish({ words, copied, shared, answer, status }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = ({ where, seconds }) => `His computer is gone, with his notes about you. ${where} confirmed it after ${seconds} seconds.`;
+const IS_GONE = ({ where, seconds }) => `The AI friend's computer is gone, with his notes about you. ${where} confirmed it after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {
@@ -430,6 +432,8 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#to").textContent = name || "them";
   $("#none").hidden = !met || wrote > 0; // only if it is true
   $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
+  $("#share").hidden = !CAN_SEND || !now.shared; // only the one that you have used, so there are fewer things to press
+  $("#copy").hidden = CAN_SEND && now.shared;
   $("#sent").hidden = !now.letter || now.sent || Boolean(now.story);
   $("#last .people").hidden = true;
   asksToRemind();
