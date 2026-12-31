@@ -90,6 +90,7 @@ function marksStory() {
 const exampleText = () => (story().trick && !now.gaveUp ? "" : story().message);
 
 async function chooses(id) {
+  if (IS_COPY) return watch(id, "He can't come to this copy of the page. ");
   ({ STORIES } = await import("./shared/stories.js"));
   begin({ next: null, words: STORIES[id].first, story: id });
 }

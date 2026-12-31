@@ -330,10 +330,13 @@ export class Visits {
 
   /** Makes his computer and moves him in, with the notes of his first minute. */
   async #moveIn(seat, visitor, visit) {
+    const began = this.now();
     try {
       await this.sprites.create(seat.computer);
       if (!this.#seats.has(seat.id)) return void this.#clear(seat.computer); // they left while it was starting
-      return await this.friends.moveIn(seat.computer, visit);
+      const home = await this.friends.moveIn(seat.computer, visit);
+      console.log(`a friend's computer was ready after ${this.now() - began} ms`);
+      return home;
     } catch (error) {
       console.error("start:", error.message);
       this.limits.giveBack(visitor);

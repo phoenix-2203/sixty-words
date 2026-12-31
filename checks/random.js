@@ -10,6 +10,7 @@ import { LocalSprites } from "../dev/local-sprites.js";
 import { PretendAi } from "../dev/pretend-ai.js";
 import { Friends } from "../server/friends.js";
 import { Limits } from "../server/limits.js";
+import { Sent } from "../server/sent.js";
 import { Mind } from "../server/mind.js";
 import { Refusal, Visits } from "../server/visits.js";
 import { countWords } from "../shared/words.js";
@@ -34,7 +35,7 @@ const run = sprites.run.bind(sprites);
 sprites.run = (...what) => (random() < 0.01 ? Promise.reject(Object.assign(new Error("no answer"), { status: 503 })) : run(...what));
 const visits = new Visits({
   sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: ["one"], guards: ["one"] }),
-  limits: new Limits({ file: join(folder, "today.json"), perDay: 1e9, perBrowser: 1e9, perAddress: 1e9 }),
+  limits: new Limits({ file: join(folder, "today.json"), perDay: 1e9, perBrowser: 1e9, perAddress: 1e9 }), sent: new Sent({ file: join(folder, "sent.json") }),
   awake: { hold() {}, release() {} }, places: 30, quietMinutes: 10, pollMs: 1, random,
 });
 
@@ -69,10 +70,11 @@ async function visitor(number) {
   if (!first) return;
   if (first.care) return void (ends.help = (ends.help ?? 0) + 1);
   check(first);
+  const typed = [text];
   let phase = first.phase;
   for (let i = 0; i < 12; i++) {
     const words = oneOf(TEXTS);
-    const what = oneOf(["tell", "tell", "tell", "write", "refuse", "refuse", "cant", "finish", "look", "sweep", "twice", "leave", "away", "proof"]);
+    const what = oneOf(["tell", "tell", "tell", "write", "refuse", "refuse", "trick", "cant", "check", "check", "finish", "sent", "look", "sweep", "twice", "leave", "away", "proof"]);
     if (what === "sweep") { await visits.sweep(); continue; }
     if (what === "leave" && random() < 0.7) continue;
     if (what === "away") { visits.away(first.id); continue; }
@@ -89,12 +91,20 @@ async function visitor(number) {
       tell: () => visits.tell(first.id, words),
       write: () => visits.write(first.id),
       refuse: () => visits.refuse(first.id, oneOf(NAMES)),
+      trick: () => visits.refuse(first.id, oneOf(NAMES), words),
+      sent: async () => visits.iSentIt(first.id),
+      check: () => visits.check(first.id, { message: oneOf([words, `${typed[0]} ${words}`, "sorry i disappeared"]), who: oneOf(NAMES) }),
       cant: () => visits.cant(first.id, oneOf(NAMES)),
       finish: () => visits.finish(first.id, { message: words, who: oneOf(NAMES) }),
       look: () => visits.look(first.id),
       proof: () => visits.proof(first.id),
     })[what]());
+    if (["tell", "trick"].includes(what) && answer) typed.push(words);
     if (!answer || what === "proof") continue;
+    must(what !== "sent", "“I sent it” before the end");
+    for (const line of answer.list ?? []) must(typed.some((one) => one.replace(/\s+/gu, " ").includes(line.words)), `nobody typed: ${line.words}`);
+    must(!answer.missing || answer.list.some((line) => !line.there && line.words === answer.missing), `he asks about ${answer.missing}`);
+    if (what === "check" && !answer.care && !answer.lines) continue; // he says nothing
     if (what === "look") { must(answer.left === 60 - said, `after a reload he has ${answer.left} words`); continue; }
     if (answer.care) return void (ends.help = (ends.help ?? 0) + 1);
     if (answer.phase === "done") {
