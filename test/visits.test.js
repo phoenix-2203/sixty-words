@@ -9,6 +9,7 @@ import { PretendAi } from "../dev/pretend-ai.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
 import { Friends } from "../server/friends.js";
+import { Sent } from "../server/sent.js";
 import { Visits } from "../server/visits.js";
 import { countWords } from "../shared/words.js";
 
@@ -25,6 +26,7 @@ function open(t, { places = 2, ai = new PretendAi(), ...more } = {}) {
   const visits = new Visits({
     sprites, places, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: ["one"], guards: ["two"] }),
     limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }),
+    sent: new Sent({ file: join(folder, "sent.json") }),
     awake: { hold: () => calls.push("hold"), release: () => calls.push("release") },
     quietMinutes: 10, pollMs: 1, random: () => 0, now: () => Date.now() + later, ...more,
   });
@@ -264,7 +266,7 @@ test("no computer can be made: the next step says so, the place is free and the 
   await assert.rejects(visits.tell(id, "thank you"), refused("trouble"));
   await sleep(20);
   await assert.rejects(visits.tell(id, "thank you"), refused("trouble")); // also if they take their time
-  assert.deepEqual([visits.status, visits.limits.leftToday], [{ open: true, free: 1 }, 100]);
+  assert.deepEqual([visits.status, visits.limits.leftToday], [{ open: true, free: 1, sent: 0 }, 100]);
   sprites.fail.create = 402; // the free credit is used up
   await visits.start(me, { text: AUNT });
   await sleep(20);
@@ -375,4 +377,21 @@ test("our own AI reads the new words of every step. If it breaks, the list of wo
   assert.deepEqual(heard, [AUNT, "beans, every day"]);
   visits.own = { reads: async () => { throw new Error("made to fail"); } };
   assert.equal((await visits.start({ ...me, browser: "b" }, { text: "every night i hope nobody will find me again, they are all better alone" })).care, "maybe");
+});
+
+test("“I sent it” counts once for a finished visit, never for one that isn't, and never for our own tests", async (t) => {
+  const { visits } = open(t);
+  const whole = async (test) => {
+    const { id } = await visits.start(me, { text: AUNT, test });
+    assert.throws(() => visits.iSentIt(id), refused("not-now"));
+    await visits.write(id);
+    await visits.finish(id, { message: "Thank you, Aunty." });
+    return id;
+  };
+  assert.deepEqual(visits.iSentIt(await whole(true)), { sent: 0 });
+  const id = await whole(false);
+  assert.deepEqual(visits.iSentIt(id), { sent: 1 });
+  assert.throws(() => visits.iSentIt(id), refused("not-now"));
+  assert.throws(() => visits.iSentIt("somebody else"), refused("not-now"));
+  assert.equal(visits.status.sent, 1);
 });

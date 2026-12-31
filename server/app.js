@@ -63,7 +63,7 @@ export function createApp({ visits, folders, voice = null }) {
     "GET /api/status": () => visits.status,
     "POST /api/visits": (_, body, request) => visits.start(
       { address: addressOf(request), browser: text(body.browser).slice(0, 60) },
-      { text: text(body.text), letter: text(body.letter) },
+      { text: text(body.text), letter: text(body.letter), test: body.test === true },
     ),
     "GET /api/visits/:id": (id) => visits.look(id),
     "POST /api/visits/:id/tell": (id, body) => visits.tell(id, text(body.text)),
@@ -73,6 +73,7 @@ export function createApp({ visits, folders, voice = null }) {
     "POST /api/visits/:id/finish": (id, body) => visits.finish(id, { message: text(body.message), who: text(body.who) }),
     "GET /api/visits/:id/proof": (id) => visits.proof(id),
     "GET /api/visits/:id/computer": (id) => visits.computer(id),
+    "POST /api/visits/:id/sent": (id) => visits.iSentIt(id),
     "POST /api/visits/:id/leave": (id) => visits.leave(id),
     "POST /api/visits/:id/away": (id) => visits.away(id),
     "POST /api/voice": (_, body) => voice?.say(text(body.line), text(body.ticket), Number(body.part) || 0),

@@ -85,6 +85,8 @@
 
     <p id="reader" class="small" data-in="first hello">An AI at Groq reads this. It isn't used for training. 18+.</p>
 
+    <div data-in="first hello"><p class="people small" hidden></p></div>
+
     <!-- the end: two papers, side by side -->
     <section id="last" data-in="last">
       <h2 class="for-ears" tabindex="-1">Your message</h2>
@@ -95,7 +97,9 @@
       <p id="none">He wrote none of this.</p>
       <button type="button" class="pill" data-does="copy" id="copy" hidden>Copy my message</button>
       <p id="back"><span id="copied" role="status"></span> <span id="next">When you come back, the next AI friend will ask how it went.</span></p>
+      <p class="people" role="status" hidden></p>
       <div class="quiets">
+        <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
         <button type="button" class="quiet" data-does="copy" id="copy-again">Copy it again</button>
         <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
         <button type="button" class="quiet" data-does="new" id="meet">Meet the next friend</button>

@@ -10,6 +10,7 @@ import { Groq } from "./groq.js";
 import { Limits } from "./limits.js";
 import { Mind } from "./mind.js";
 import { OwnAi } from "./own-ai.js";
+import { Sent } from "./sent.js";
 import { Sprites } from "./sprites.js";
 import { Visits } from "./visits.js";
 import { Voice, recordings } from "./voice.js";
@@ -23,6 +24,7 @@ const visits = new Visits({
   mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS }),
   own: ownAi(),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
+  sent: new Sent({ file: `${config.DATA}/sent.json` }),
   awake: new Awake(),
   places: config.PLACES,
   quietMinutes: config.QUIET_MINUTES,

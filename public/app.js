@@ -20,6 +20,9 @@ const desk = new Desk();
 /** The free copy on GitHub Pages has no server (bin/copy.js). Nobody can come there, and nothing is sent. */
 const IS_COPY = "copy" in document.documentElement.dataset;
 
+/** Our own tests open the page with "?test". They never count for "I sent it". */
+const OURS = new URLSearchParams(location.search).has("test");
+
 const EXAMPLES = ["thanks to my aunt", "a no to my boss", "asking my cousin for my money"];
 
 /** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
@@ -40,7 +43,7 @@ const phrases = () => import("./shared/danger.js");
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, over: 0, computer: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, over: 0, computer: null, sent: false });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -115,7 +118,7 @@ async function writesAlone(words) {
 async function meet(words) {
   now.first = words;
   phrases().catch(() => {});
-  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before });
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before, test: OURS });
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
@@ -302,6 +305,8 @@ function showTheEnd({ first, message: words, name, met, his = [], letter, gone }
   $("#to").textContent = name || "them";
   $("#done").textContent = words;
   $("#none").hidden = !met || hasHisWords(words, his); // only if it is true
+  $("#sent").hidden = !now.letter || now.sent;
+  $("#last .people").hidden = true;
   $("#next").hidden = !letter;
   $("#meet").textContent = letter ? "Meet the next friend" : "Another message";
   $("#last [data-does=letter]").hidden = !letter;
@@ -311,6 +316,22 @@ function showTheEnd({ first, message: words, name, met, his = [], letter, gone }
   desk.show("last");
   desk.light.morning(2600);
   $("#last h2").focus({ preventScroll: true });
+}
+
+/** "I sent it": one more in the public number, and nothing else is kept. */
+async function iSentIt() {
+  now.sent = true;
+  $("#sent").hidden = true;
+  remember();
+  people((await api.visit(now.computer).sent().catch(() => ({}))).sent);
+}
+
+/** The number, as long as it isn't 0. */
+function people(sent) {
+  for (const line of document.querySelectorAll(".people")) {
+    line.textContent = `${sent === 1 ? "1 person has" : `${sent} people have`} pressed “I sent it”.`;
+    line.hidden = !sent;
+  }
 }
 
 /** You couldn't tell the person, so you told him. His letter is for you, and the next friend won't ask about it. */
@@ -385,6 +406,7 @@ const DOES = {
   copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
   how: () => { $("#look").hidden = !now.computer; $("#computer").hidden = true; $("#how").showModal(); },
   look: () => looks(),
+  sent: () => iSentIt(),
   voice: () => { his.isOn() ? his.stop() : his.start(now.said); voiceButtons(); },
   read: () => { if (!his.isOn()) DOES.voice(); else his.say(now.said); },
   letter: () => {
@@ -473,6 +495,7 @@ async function comeBack() {
 }
 
 addEventListener("pagehide", () => visit?.away());
+if (!IS_COPY) api.status().then(({ sent }) => people(sent), () => {});
 let example = 0;
 setInterval(() => { if (desk.part === "first" && !watching) say.placeholder = `for example: ${EXAMPLES[++example % EXAMPLES.length]}`; }, 3400);
 comeBack();

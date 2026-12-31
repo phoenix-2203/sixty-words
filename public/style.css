@@ -27,7 +27,7 @@ a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
 
 /* The light lies on everything that belongs to the desk. Words that lie on the desk itself stay above it. */
 #light { position: fixed; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; z-index: 5; }
-header, #front, #his, .pill, .quiets, #links, .small, #none, #back, #yours h2 { position: relative; z-index: 10; }
+header, #front, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yours h2 { position: relative; z-index: 10; }
 
 /* ---- the desk: one column on a phone ---- */
 
@@ -148,6 +148,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #back { margin: 0 0 10px; text-align: center; text-wrap: balance; }
 #last .pill { margin-bottom: 14px; }
 #copied { font-weight: 640; }
+.people { margin: 0 0 12px; text-align: center; }
 #proof { min-height: 1.4em; margin-top: 13px; text-align: center; text-wrap: balance; font-size: 14px; }
 
 #yours { display: flex; flex-direction: column; gap: 18px; margin: auto 0; }
