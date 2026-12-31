@@ -364,4 +364,5 @@ test("his questions fit one person and more than one", () => {
   assert.equal(asks("i never thanked my parents", person("parents"), "know"), "Do they know that?");
   assert.equal(asks("i owe femi 40k", person("Femi", "he"), "afraid"), "What are you afraid he will say?");
   assert.equal(asks("i owe femi 40k", person("Femi", "he"), "a question that nobody wrote"), "When did you last talk?");
+  assert.equal(asks("i never told my mum that i left the job", person("mum"), "told"), "When did you last talk?"); // they have just said it
 });

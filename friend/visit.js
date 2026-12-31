@@ -179,13 +179,14 @@ export class Visit {
    * Null if they have told him that already.
    */
   secondQuestion(picked) {
-    const [line, , gentle] = SECOND[picked] ?? [];
-    if (line && (gentle || !this.serious)) return line;
     const typed = this.lines.slice(this.from).filter(({ you }) => you).map(({ you }) => you.toLowerCase());
     const has = (words) => typed.some((text) => words.test(text));
+    const known = { told: has(TOLD_ALREADY), talked: has(TALKED_ALREADY) };
+    const [line, , gentle] = SECOND[picked] ?? [];
+    if (line && !known[picked] && (gentle || !this.serious)) return line;
     const whatTheyWouldSay = this.used.at(-1) === EASY && countWords(typed.at(-1) ?? "") > 2 && WOULD_SAY.test(typed.at(-1));
-    if (whatTheyWouldSay && !this.serious && !has(TOLD_ALREADY)) return SECOND.told[0];
-    return has(TALKED_ALREADY) ? null : SECOND.talked[0];
+    if (whatTheyWouldSay && !this.serious && !known.told) return SECOND.told[0];
+    return known.talked ? null : SECOND.talked[0];
   }
 
   ask(question) {
