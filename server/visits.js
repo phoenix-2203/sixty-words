@@ -93,13 +93,13 @@ export class Visits {
 
   /** The visitor's answer, or what they can't tell the person. */
   tell(id, text) {
-    return this.#step(id, ["talk", "listen"], async (visit, seat) => {
+    return this.#step(id, ["talk", "listen"], async (visit, seat, until) => {
       const words = clean(text);
       if (!words) throw new Refusal("empty");
       const listens = visit.phase === "listen";
       const before = visit.who?.label;
       const wants = !listens && visit.wantsAnother;
-      const [{ danger, wantsHimTo }, thought] = await Promise.all([this.#hear(visit, words, seat.ai), wants ? this.#choose(seat, visit) : {}]);
+      const [{ danger, wantsHimTo }, thought] = await Promise.all([this.#hear(visit, words, seat.ai), wants ? this.#choose(seat, visit, until) : {}]);
       if (danger) return this.#stop(seat, danger);
       if (listens) visit.thanks(this.random);
       else visit.answer({ wantsHimTo, ...(visit.who?.label === before ? thought : {}) }, this.random); // a question about somebody else doesn't fit any more
@@ -209,14 +209,14 @@ export class Visits {
   }
 
   /** The best second question. Never waits long: if he can't think, he says so. */
-  async #choose(seat, visit) {
+  async #choose(seat, visit, until) {
     if (!seat.ai) return {};
     const choosing = (async () => {
       await seat.questions;
       return { question: await this.mind.choose(visit.talk, (await this.notes.read(seat.computer, "questions")) ?? []) };
     })();
     choosing.catch((error) => console.error("choose:", error.message));
-    return Promise.race([choosing, sleep(this.thoughtMs).then(() => ({ thinks: false }))]).catch(() => ({ thinks: false }));
+    return Promise.race([choosing, sleep(Math.max(0, until - this.now())).then(() => ({ thinks: false }))]).catch(() => ({ thinks: false }));
   }
 
   /** Makes his computer and writes the first page of his notes. */
@@ -243,12 +243,13 @@ export class Visits {
     Object.assign(seat, { busy: true, awaySince: null });
     this.awake.hold();
     try {
+      const until = this.now() + this.thoughtMs;
       await seat.ready;
       const visit = Visit.from(await this.#read(seat));
       if (phases && !phases.includes(visit.phase)) throw new Refusal("not-now");
       const { length } = visit.lines;
       const { refused } = visit;
-      const end = await action(visit, seat);
+      const end = await action(visit, seat, until);
       if (end) return end;
       await this.notes.write(seat.computer, "visit", visit).catch((error) => this.#lost(seat, error));
       return view(visit, length, refused);
