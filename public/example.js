@@ -14,8 +14,8 @@ const STORY = {
   question: "What would you say if it was easy?",
   answer: "sorry i disappeared. i was ashamed",
   turn: "Don't tell me. Tell Femi.",
-  no: "I have 36 words left. Femi would know they were mine.",
-  message: "Femi, I'm sorry I disappeared. I was ashamed about the 40k. Can I pay you 10 a month?",
+  no: "No. I'd have to ask your name first. Femi wouldn't.",
+  message: "Femi, I'm sorry I disappeared. I was ashamed about the 40k. Can I pay you 10k a month?",
 };
 
 /**

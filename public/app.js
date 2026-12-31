@@ -8,7 +8,9 @@ import { copy } from "./copy.js";
 import { Desk } from "./desk.js";
 import { play } from "./example.js";
 import * as keep from "./keep.js";
+import { byPhrases } from "./shared/danger.js";
 import { hello } from "./shared/hello.js";
+import { hasHisWords } from "./shared/his-words.js";
 import { countWords } from "./shared/words.js";
 import { mayUseAi } from "./where.js";
 
@@ -16,7 +18,7 @@ const $ = (selector) => document.querySelector(selector);
 const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map($);
 const desk = new Desk();
 
-const EXAMPLES = ["thanks to my aunt", "a no to my boss", "asking my cousin for my money"];
+const EXAMPLES = ["thanks to my teacher", "a no to my boss", "asking my cousin for my money"];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 
 /** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
@@ -33,7 +35,7 @@ const REASONS = {
 let now = {};
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", hisWords: false, met: false });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], who: null, easy: false, own: "", message: "", his: [], met: false });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -46,7 +48,11 @@ function begin({ next = keep.letter.read(), words = "" } = {}) {
   message.value = "";
   desk.fresh();
   now.next = next?.who ?? null;
-  if (now.next) desk.speak([hello(now.next)], 60 - countWords(hello(now.next)));
+  now.before = next?.text ?? "";
+  if (now.next) {
+    now.his.push(hello(now.next));
+    desk.speak(now.his, 60 - countWords(now.his[0]));
+  }
   ask(now.next ? "hello" : "first", words);
 }
 
@@ -76,7 +82,7 @@ $("#mine").addEventListener("submit", (event) => {
 
 async function meet(words) {
   now.first = words;
-  const answer = await api.start({ text: words, browser: keep.browserNumber(), ai: mayUseAi(), next: now.next && { who: now.next.label, word: now.next.word } });
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), ai: mayUseAi(), next: now.next && { who: now.next.label, word: now.next.word, letter: now.before } });
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
@@ -114,6 +120,7 @@ async function step(action, words) {
 
 function hear({ lines, left, phase, who: person, easy }) {
   Object.assign(now, { who: person, easy });
+  now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
   if (phase === "write") return startWriting();
@@ -161,8 +168,9 @@ $("#write").addEventListener("submit", async (event) => {
   if (!words) return message.focus();
   if (busy()) return;
   busy(true);
-  // The message is read once more for danger. If that can't happen, it is still yours to copy.
-  const read = visit ? visit.finish(words, who.value).catch(() => null) : Promise.resolve(null);
+  // The message is read once more for danger. If the server can't, the page looks for the plainest words, and it is yours to copy.
+  const danger = byPhrases(words, { alone: true });
+  const read = (visit ? visit.finish(words, who.value) : Promise.reject(new Error("nobody is here"))).catch(() => (danger === "fine" ? null : { care: danger }));
   const allowed = read.then((answer) => {
     if (answer?.care || answer?.phase === "write") throw answer;
     return words;
@@ -179,7 +187,7 @@ $("#write").addEventListener("submit", async (event) => {
 // ---- the end ----
 
 function finish({ words, copied, answer }) {
-  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), hisWords: answer?.hisWords ?? false, letter: answer?.letter ?? null });
+  Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null });
   if (now.letter) keep.letter.write({ text: now.letter, who: answer.who });
   showTheEnd(now, copied ? "Copied." : "");
   $("#copy").hidden = copied; // some browsers want a second tap
@@ -188,16 +196,16 @@ function finish({ words, copied, answer }) {
   visit = null;
   now.id = null;
   remember();
-  if (now.letter) friend.proof().then(({ proof }) => { if (proof) $("#proof").textContent = `What you told him is deleted, and so is his computer. Fly.io confirmed it after ${proof.seconds} seconds.`; }, () => {});
+  if (now.letter) friend.proof().then(({ proof }) => { $("#proof").textContent = proof ? `The computer with his notes is deleted. Fly.io confirmed it after ${proof.seconds} seconds.` : "The computer with his notes is being deleted. Fly.io hasn't confirmed it yet."; }, () => {});
 }
 
 /** What you told him and what you wrote, side by side. */
-function showTheEnd({ first, message: words, name, met, hisWords = false, letter }, status = "") {
+function showTheEnd({ first, message: words, name, met, his = [], letter }, status = "") {
   $("#rough").textContent = first;
   $(".rough h3").textContent = met ? "What you told him" : "What you typed first";
   $("#to").textContent = name || "them";
   $("#done").textContent = words;
-  $("#none").hidden = !met || hisWords; // only if it is true
+  $("#none").hidden = !met || hasHisWords(words, his); // only if it is true
   $("#next").hidden = !letter;
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status;
@@ -310,6 +318,7 @@ async function comeBack() {
   if (!before?.first) return begin({ words: before?.say ?? "" });
   desk.fresh();
   now = { ...blank(), ...before };
+  if (before.id) now.his = []; // they come again from his notes
   message.value = before.message ?? "";
   if (before.part === "last") return showTheEnd(now);
   now.slips.slice(-2).forEach((words) => desk.slip(words));
@@ -320,6 +329,7 @@ async function comeBack() {
     const { talk, left, phase, who: person, easy } = await visit.look();
     desk.set(left);
     const last = talk.findLastIndex(({ you }) => you);
+    now.his = talk.slice(0, last + 1).filter(({ he }) => he).map(({ he }) => he);
     const lines = talk.slice(last + 1).map(({ he }) => he);
     hear({ lines, left, phase, who: person, easy });
   } catch (error) {

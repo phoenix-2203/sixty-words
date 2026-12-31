@@ -9,16 +9,23 @@ const app = file("app.js");
 const scripts = readdirSync(new URL("../public/", import.meta.url)).filter((name) => name.endsWith(".js"));
 const example = file("example.js");
 
+/** Every place in the page's code that can put a text into this box. */
+const puts = (code, box) => [...code.matchAll(new RegExp(`(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(?:value|textContent|innerHTML|innerText|defaultValue)\\s*([+*/?&|-]*=)(?!=)\\s*([^;\\n]+)|(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(setRangeText|append|prepend|replaceChildren|insertAdjacent\\w+|setAttribute)`, "gu"))].map(([, how, value, other]) => (other ? other : how === "=" ? value.trim() : `${how} ${value}`));
+
 test("his words can never get into your message box: the page only puts your own words there", () => {
-  const puts = scripts.flatMap((name) => [...file(name).matchAll(/message\.value\s*(?<![=!])=(?!=)\s*([^;]+);/gu)].map(([, value]) => value.trim()));
-  assert.deepEqual(puts.sort(), ['""', 'before.message ?? ""', "now.own"].sort()); // empty, what you typed before a reload, what you told him
-  const own = [...app.matchAll(/now\.own\s*=(?!=)\s*([^;]+);/gu)].map(([, value]) => value.trim());
-  assert.deepEqual([...new Set(own)].sort(), ['""', "words"]);
-  assert.doesNotMatch(app, /#message[^;]*\.(?:textContent|innerHTML|setRangeText|append)/u);
-  // The example types by itself. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.
-  for (const name of scripts) if (name !== "example.js") assert.doesNotMatch(file(name), /box\.value\s*\+?=/u, name);
+  const allowed = ['""', 'before.message ?? ""', "now.own"]; // nothing, what you typed before a reload, what you told him
+  const found = scripts.filter((name) => name !== "example.js").flatMap((name) => puts(file(name), "message"));
+  assert.deepEqual([...new Set(found)].sort(), [...allowed].sort());
+  assert.deepEqual([...new Set(puts(app, "now").concat([...app.matchAll(/now\.own\s*([+?&|]*=)(?!=)\s*([^;]+);/gu)].map(([, how, value]) => (how === "=" ? value.trim() : how))))].sort(), ['""', "words"]);
+  // The check itself has to notice it if somebody lets him write.
+  for (const trick of ['message.value = now.line;', '$("#message").value = now.line;', "message.value += line;", 'message.setRangeText(line);', "message.textContent = line;"]) assert.ok(puts(trick, "message").some((value) => !allowed.includes(value)), trick);
+  // The example types its own story. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.
   assert.match(app, /desk\.main\.inert = true;[\s\S]*await play\(/u);
   assert.doesNotMatch(example, /fetch|api\.js|copy\.js|clipboard|keep\.js/u);
+});
+
+test("a link to real people is on every step where somebody writes", () => {
+  assert.match(page, /data-does="help" data-in="talk write listen alone"/u);
 });
 
 test("the example is true: his words are counted, and the message is not his", async () => {
