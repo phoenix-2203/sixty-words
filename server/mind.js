@@ -24,10 +24,7 @@ export class Mind {
     this.models = models;
   }
 
-  /**
-   * never: the end of "I've never ...", for example "eaten beans". His no is built around it, but never in a sore story.
-   * @returns {Promise<{who, gone, cannot: string[], kind: string, serious: boolean, asksHim: boolean, never: string}>}
-   */
+  /** @returns {Promise<{who, gone, cannot: string[], kind: string, serious: boolean, asksHim: boolean}>} */
   async about(talk, { timeoutMs = 4_500 } = {}) {
     const reply = await this.#ask({ system: ABOUT, text: talk, timeoutMs });
     const found = parse(reply);
@@ -41,7 +38,6 @@ export class Mind {
       kind: KINDS.includes(found.kind) ? found.kind : "say",
       serious: found.serious !== false || died.length > 0 || isSerious(talk),
       asksHim: found.asks_you_to_write === true,
-      never: found.sore === false && mayNever(found.never) && isIn(talk, found.never) ? found.never.trim() : "",
     };
   }
 
@@ -73,20 +69,6 @@ export class Mind {
 
 function parse(reply) {
   try { return JSON.parse(reply.match(/\{.*\}/su)?.[0] ?? "null"); } catch { return null; }
-}
-
-const HURTS = /\b(?:money|cash|debts?|owed?|broke|paid|pay|ashamed|shame|sorry|sad|cried|loved?|felt|failed|passed|lied|lost|hurt|sick|ill|died|dead|killed|hit|fought|fired|alone|you|your|my|mine|me|he|she|him|her|they|them)\b/iu;
-
-/** Two to five plain words that can end the sentence "I've never ...", and nothing that could hurt. */
-export const mayNever = (words) => typeof words === "string" && /^[a-z][\p{L}' -]{3,32}$/u.test(words.trim()) && countWords(words) >= 2 && countWords(words) <= 5 && !HURTS.test(words) && !/^been (?:for|on|at|in)\b/u.test(words);
-
-const SMALL = /^(?:a|an|the|to|in|on|at|of|been|had|seen|done|held|eaten|made|used|driven|drunk|washed|fed|ridden|given|owned|worn|played|sung|cooked)$/u;
-const NUMBERS = { ten: 10, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
-
-/** The thing has to be in their own words. An AI sometimes makes one up. */
-function isIn(talk, never) {
-  const theirs = [...talk.matchAll(/^THEIR [A-Z ]+:\n(.*(?:\n(?!\n).*)*)/gmu)].map(([, words]) => words).join(" ").toLowerCase();
-  return never.toLowerCase().split(/\s+/u).filter((word) => !SMALL.test(word)).some((word) => new RegExp(`\\b${word.slice(0, Math.max(3, Math.min(5, word.length - 1)))}|\\b${NUMBERS[word] ?? "nothing like it"}`, "u").test(theirs));
 }
 
 /** One line, a few words, and really a question. */

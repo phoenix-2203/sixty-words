@@ -188,15 +188,17 @@ dialog form { margin-top: 20px; gap: 4px; }
   .count { width: auto; margin-top: 10px; font-size: 17px; text-align: right; }
   .count b { display: inline; font-size: 40px; }
 
-  [data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"] { grid-template-areas: "sheet his" "sheet slips" "sheet paper" "sheet ways" "sheet google"; }
-  [data-part="alone"] { grid-template-areas: "notice paper" "slips paper" "ways paper" "google paper"; }
+  [data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"] { grid-template-areas: "sheet his" "sheet slips" "sheet paper" "sheet ways" "sheet google" "sheet links"; }
+  [data-part="alone"] { grid-template-areas: "notice paper" "slips paper" "ways paper" "links paper"; }
   #sheet { grid-area: sheet; align-self: center; }
   #his { grid-area: his; min-height: 150px; }
   #notice { grid-area: notice; }
   #slips { grid-area: slips; }
   :is([data-part="hello"], [data-part="talk"], [data-part="listen"]) #mine, #write { grid-area: paper; }
   :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) > .quiets { grid-area: ways; justify-content: flex-start; }
-  [data-part="hello"] #google, #links { grid-area: google; text-align: left; justify-self: start; }
+  [data-part="hello"] #google { grid-area: google; text-align: left; justify-self: start; }
+  #links { grid-area: links; justify-self: start; }
+  :is([data-part="first"], [data-part="last"], [data-part="yours"]) #links { grid-area: auto; grid-column: 1 / -1; justify-self: center; }
   .strip { padding: 20px 24px 19px; }
   .pill { font-size: 22px; max-width: 430px; }
   [data-part="first"] .pill { align-self: center; }

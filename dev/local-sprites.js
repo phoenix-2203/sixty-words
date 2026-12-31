@@ -11,6 +11,7 @@ import { SpritesError } from "../server/sprites.js";
 const HOME = "/home/sprite";
 
 export class LocalSprites {
+  where = "This test version (no Fly.io here)";
   computers = new Map();
   made = 0;
 

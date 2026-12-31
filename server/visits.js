@@ -9,6 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
 import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
+import { whoIn } from "../shared/hello.js";
 import { newName } from "./sprites.js";
 
 const MINUTE = 60_000;
@@ -55,10 +56,10 @@ export class Visits {
    * @param {object} visitor  their address and browser, for the daily limits only
    * @param {object} first
    * @param {string} first.text
-   * @param {{who: string, word: string, letter: string}} [first.next]  the last friend's letter, and who it is about
+   * @param {string} [first.letter]  from the last friend. It is all that he gets, and it says who to ask about
    * @param {boolean} [first.ai]  false where Google's free AI is not allowed: then he has only his own lines
    */
-  async start(visitor, { text, next, ai = true }) {
+  async start(visitor, { text, letter, ai = true }) {
     const words = clean(text);
     if (!words) throw new Refusal("empty");
     if (this.now() - this.#closedAt < CLOSED_MS) throw new Refusal("closed");
@@ -69,7 +70,7 @@ export class Visits {
     const seat = { id: randomUUID(), computer: newName(), ai, steps: 0, began: this.now(), touched: this.now(), awaySince: null, busy: false, home: null, thinking: null, lost: false, deleted: null };
     this.#computers.add(seat.computer); // keeps the place, even before the computer is there
     const visit = new Visit();
-    if (next) visit.arrivesWith(next.letter, person(next.who, next.word));
+    if (letter) visit.arrivesWith(letter, person(whoIn(letter)));
     visit.hears(words);
     const { talk } = visit;
 
@@ -323,7 +324,7 @@ export class Visits {
     while (this.now() - start < GIVE_UP_DELETING_MS) {
       if (!(await this.sprites.exists(name))) {
         this.#computers.delete(name);
-        return { answer: 404, seconds: Math.round((this.now() - start) / 100) / 10, at: new Date(this.now()).toISOString() };
+        return { where: this.sprites.where, answer: 404, seconds: Math.round((this.now() - start) / 100) / 10, at: new Date(this.now()).toISOString() };
       }
       await sleep(this.pollMs);
     }

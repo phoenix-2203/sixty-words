@@ -20,9 +20,9 @@ const MINUTE = 60_000;
 /** Phone and account numbers, dates of birth, mails, links and @names. An amount like 40,000 stays: it has only a few digits. */
 export const mask = (text) => text
   .replace(/\S+@\S+\.\S+/gu, "(mail)")
-  .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z\d-]+(?:\.[a-z\d-]+)*\.(?:com|org|net|ng|ly|io|co|me|app|dev|gg|tv|be|gl|link|page|site|xyz)\/\S*/giu, "(link)")
+  .replace(/\b(?:https?:\/\/|www\.)\S+|\b[a-z\d-]+(?:\.[a-z\d-]+)*\.(?:com|org|net|ng|ly|io|co|me|app|dev|gg|tv|be|gl|link|page|site|xyz)\/\S*|\b[a-z\d-]{3,}\.(?:com|org|net|ng|io|app|dev)\b/giu, "(link)")
   .replace(/(?<![\p{L}\p{N}])@[\p{L}\p{N}_.]{2,}/gu, "(name)")
-  .replace(/\+?\d(?:[\s().-]?\d){6,}/gu, "(number)");
+  .replace(/\+?\d(?:[\s().-]{0,3}\d){6,}/gu, "(number)");
 
 /** Google starts a new free day at midnight in California: 8:00 UTC in winter. */
 export function nextFreeDay(now) {

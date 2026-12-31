@@ -17,6 +17,7 @@ test("numbers, mails and links never leave this server", async () => {
   await gemini.ask({ ...question, text: `call +234 803 123 4567 or 0803-123-4567, mail ada${"@"}work.example, see https://x.example/a?b=1 and www.y.example. acct 0123456789` });
   assert.equal(sent[0].body.contents[0].parts[0].text, "call (number) or (number), mail (mail) see (link) and (link) acct (number)");
   assert.equal(mask(`call 555-0199, instagram.com/ada.b or bit.ly/3xYz or ${"@"}ada_b, born 12.03.1990`), "call (number), (link) or (link) or (name), born (number)");
+  assert.equal(mask("0803 - 123 - 4567, or (0803) 123 4567, on example.com"), "(number), or ((number), on (link)");
   for (const text of ["i owe femi 40,000 since 2019", "since may 1990", "3 months, 2 kids, 10 am"]) assert.equal(mask(text), text);
 });
 

@@ -80,10 +80,6 @@
     </div>
 
     <p id="google" class="small" data-in="first hello">He uses Google's AI. People at Google may read this. Leave out secrets and full names. You must be 18.</p>
-    <p id="links">
-      <button type="button" data-does="how" data-in="talk write listen">How it works</button>
-      <button type="button" id="real-help" data-does="help" data-in="talk write listen alone">In danger? Real people can help</button>
-    </p>
 
     <!-- the end: two papers, side by side -->
     <section id="last" data-in="last">
@@ -110,12 +106,17 @@
       <button type="button" class="pill" data-does="new">Back to the start</button>
     </section>
 
+    <p id="links">
+      <button type="button" data-does="how" data-in="talk write listen">How it works</button>
+      <button type="button" id="real-help" data-does="help" data-in="first hello talk write listen alone last yours">In danger? Real people can help</button>
+    </p>
+
     <section id="help" class="paper" data-in="help">
       <h2 tabindex="-1">Let's stop here.</h2>
-      <p>Thank you for writing that down. It matters more than any page, and you deserve a real person to talk to about it, not a computer.</p>
+      <p><span class="wrote">Thank you for writing that down. It matters more than any page.</span> You deserve a real person to talk to, not a computer.</p>
       <p><a href="https://findahelpline.com" rel="noreferrer">findahelpline.com</a> can show you who you can call, text or chat with in your country.</p>
       <p>If you might be in danger right now, please call your local emergency number, or go to someone you trust and tell them.</p>
-      <p>We did not keep what you wrote.</p>
+      <p class="wrote">We did not keep what you wrote.</p>
       <button type="button" class="quiet" data-does="mine" id="keep-mine" hidden>I'm safe. Show me my words again</button>
     </section>
   </main>
@@ -129,7 +130,7 @@
     <h2 id="how-title" tabindex="-1">How it works</h2>
     <p>He is an AI with sixty words. Every word he says to you is missing from the letter that he leaves for the next friend. Only his words count, not yours, and there is no clock.</p>
     <p>He never writes your message. You do, and you send it yourself.</p>
-    <p>He lives on a small computer that is made just for him. We keep what you tell him there and nowhere else. When you finish, that computer is deleted. Your message and his letter stay in your browser.</p>
+    <p>He lives on a small computer that is made just for him. We keep what you tell him only there. When you finish, that computer is deleted. What you typed stays in this tab until you close it, and his letter stays in this browser.</p>
     <p>He thinks with Google's free AI. Google may keep what it reads, and we can't delete that. We take out phone numbers, links and mail addresses first. If your browser says that you are in Europe, he works without Google and has only his own lines.</p>
     <p>For people who are 18 or older. If you may be in danger, he stops and shows you where to find real people. He can miss it. The link to real people is always there.</p>
     <p><a href="https://github.com/phoenix-2203/sixty-words">The code is public.</a></p>
@@ -139,7 +140,8 @@
   <dialog id="letter" aria-labelledby="letter-title">
     <h2 id="letter-title" tabindex="-1">For the next AI friend</h2>
     <p class="hand" id="letter-text"></p>
-    <p class="small">It stays in this browser. When you come back, you meet a new AI friend, and this is all he knows. No other visitor gets it.</p>
+    <p id="missing"></p>
+    <p class="small">The letter stays in this browser, and no other visitor gets it. When you come back, you meet a new AI friend, and this is all he knows.</p>
     <form method="dialog">
       <button class="pill">Close</button>
       <button class="quiet" value="forget">Don't keep it</button>

@@ -20,6 +20,8 @@ export class SpritesError extends Error {
 }
 
 export class Sprites {
+  /** Who says that a computer is really gone. The last page names them. */
+  where = "Fly.io";
   #token;
   #fetch;
 

@@ -101,17 +101,10 @@ test("the first no turns them to the real person, and the third one is short", (
   }
 });
 
-test("his first no fits their story if there is a harmless thing in it, and only then", () => {
-  const says = (about) => { const visit = talking(about); visit.answer(); visit.turn(first); visit.refuse(first); return texts(visit).at(-1); };
-  assert.equal(says({ never: "held an umbrella" }), "No. I've never held an umbrella. Your aunt would notice.");
-  assert.doesNotMatch(says({ never: "held an umbrella", serious: true }), /umbrella/u);
-  assert.doesNotMatch(says({ never: "held an umbrella", unsure: true }), /umbrella/u);
-  assert.doesNotMatch(says({ never: "held an umbrella", who: null }), /umbrella/u);
-  const visit = talking({ never: "had a cat" });
-  visit.hears("beans");
-  visit.learn({ who: person("aunt"), never: "eaten beans" });
-  visit.learn({ who: person("aunt") });
-  assert.equal(visit.never, "eaten beans"); // the newest thing counts
+test("no line of his is ever made out of their story: a thank you can be a goodbye", () => {
+  const all = JSON.stringify([LINES.REFUSALS, LINES.TURNS, LINES.WENT]);
+  assert.deepEqual([...new Set([...all.matchAll(/\{(\w+)\}/gu)].map(([, name]) => name))].sort(), ["Who", "n", "who"]);
+  assert.doesNotMatch(all, /gone in|goodbye|last (?:word|day)/iu);
 });
 
 test("a line that names his last words has the right number in it", () => {

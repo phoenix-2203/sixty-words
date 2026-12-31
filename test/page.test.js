@@ -24,8 +24,10 @@ test("his words can never get into your message box: the page only puts your own
   assert.doesNotMatch(example, /fetch|api\.js|copy\.js|clipboard|keep\.js/u);
 });
 
-test("a link to real people is on every step where somebody writes", () => {
-  assert.match(page, /data-does="help" data-in="talk write listen alone"/u);
+test("a link to real people is on every part of the page", () => {
+  const [, parts] = page.match(/data-does="help" data-in="([^"]+)"/u);
+  const all = new Set([...page.matchAll(/data-in="([^"]+)"/gu)].flatMap(([, list]) => list.split(" ")));
+  for (const part of all) if (part !== "help") assert.ok(parts.split(" ").includes(part), part);
 });
 
 test("the example is true: his words are counted, and the message is not his", async () => {

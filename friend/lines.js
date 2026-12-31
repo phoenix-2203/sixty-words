@@ -42,15 +42,17 @@ export const TURNS = {
 // ---- "Write it for me" ----
 
 export const REFUSALS = {
-  /** The best no fits their story. An AI finds one small thing in it that he has never done, and the rest is fixed. */
-  never: ["No. I've never {never}. {Who} would notice."],
-  /** Every first no has to be clear at once, and it turns them to the real person. */
+  /**
+   * Every first no has to be clear at once, and it turns them to the real person. It is about him and never about
+   * their story: a thank you can be a goodbye, and then every joke about it would be terrible.
+   */
   light: [
     "No. I'd have to ask your name first. {Who} wouldn't.",
     "I have {n} words left. {Who} would know they were mine.",
     "No. I'm a few minutes old. {Who} would notice.",
-    "Not me. I'll be gone in a minute. {Who} won't.",
     "No. Mine would start with “you don't know me”. Yours won't.",
+    "No. You'd have to explain me to {who} first.",
+    "I'd sound like somebody who has never met {who}. I haven't.",
   ],
   /** If they ask again, or if he doesn't know who it is for. */
   again: [

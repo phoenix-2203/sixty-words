@@ -11,7 +11,7 @@ import * as keep from "./keep.js";
 import { byPhrases } from "./shared/danger.js";
 import { hello } from "./shared/hello.js";
 import { hasHisWords } from "./shared/his-words.js";
-import { countWords } from "./shared/words.js";
+import { SHEET, countWords } from "./shared/words.js";
 import { mayUseAi } from "./where.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -88,12 +88,12 @@ $("#mine").addEventListener("submit", (event) => {
 
 async function meet(words) {
   now.first = words;
-  const answer = await api.start({ text: words, browser: keep.browserNumber(), ai: mayUseAi(), next: now.next && { who: now.next.label, word: now.next.word, letter: now.before } });
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), ai: mayUseAi(), letter: now.before });
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
     visit = api.visit(answer.id);
-    if (now.next && answer.lines[0] === hello(now.next)) answer.lines.shift(); // he has said that already
+    if (answer.went) answer.lines.shift(); // "How is Femi?" stands there already. He has found it in the letter too
   }
   return answer;
 }
@@ -213,14 +213,14 @@ function finish({ words, copied, answer }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = (seconds) => `His computer is deleted, with his notes about you. Only his letter is left, in this browser. Fly.io confirmed it after ${seconds} seconds.`;
+const IS_GONE = ({ where, seconds }) => `His computer is deleted, with his notes about you. Only his letter is left, in this browser. ${where} confirmed it after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {
   const { proof } = await friend.proof().catch(() => ({ proof: undefined }));
   if (proof === undefined || now !== mine) return; // nobody knows, or you are at your next message
-  mine.gone = proof?.seconds;
-  $("#proof").textContent = proof ? IS_GONE(proof.seconds) : "His computer is being deleted. Fly.io hasn't confirmed it yet.";
+  mine.gone = proof;
+  $("#proof").textContent = proof ? IS_GONE(proof) : "His computer is being deleted. That isn't confirmed yet.";
   remember();
 }
 
@@ -252,12 +252,17 @@ function keepsLetter(letter) {
   $("#yours h2").focus({ preventScroll: true });
 }
 
+let camefrom = "";
+
 function help(danger) {
+  camefrom = desk.part;
   if (danger === "asked") visit?.leave().catch(() => {}); // his notes go at once, as after any danger
   visit = null;
   now.id = null;
   notice.hidden = true;
   $("#keep-mine").hidden = danger === "self";
+  $("#keep-mine").textContent = now.first && camefrom !== "last" ? "I'm safe. Show me my words again" : "I'm safe. Go back";
+  for (const line of document.querySelectorAll("#help .wrote")) line.hidden = !now.first;
   desk.show("help");
   remember();
   $("#help h2").focus({ preventScroll: true });
@@ -295,13 +300,18 @@ const DOES = {
   cant: () => step(() => visit.cant(who.value)),
   all: () => step(() => visit.finish("", "")),
   help: () => help("asked"),
-  mine: () => alone("safe"),
+  mine: () => (camefrom === "last" ? showTheEnd(now) : now.first ? alone("safe") : begin({ words: say.value })),
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
   new: () => begin(),
   copy: async () => { $("#copied").textContent = (await copy(Promise.resolve(now.message))) ? "Copied." : "Copying is blocked here. Hold your finger on the text to copy it."; },
   how: () => $("#how").showModal(),
-  letter: () => { $("#letter-text").textContent = keep.letter.read()?.text ?? now.letter ?? ""; $("#letter").showModal(); },
+  letter: () => {
+    const text = keep.letter.read()?.text ?? now.letter ?? "";
+    $("#letter-text").textContent = text;
+    $("#missing").textContent = `${SHEET - countWords(text)} of his sixty words are missing here. He said them to you.`;
+    $("#letter").showModal();
+  },
 };
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-does]");
