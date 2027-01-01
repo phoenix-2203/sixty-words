@@ -12,7 +12,6 @@ export const STARTS = {
 
 /** The beginning of a question, and what somebody could answer. */
 const ANSWERS = [
-  [/^What would you say/u, "sorry that i never called back"],
   [/^Who would you like|^I only do one/u, "my sister"],
   [/^Who is on your mind/u, "my old teacher"],
   [/^Who was kind/u, "the woman at the bakery"],
@@ -20,13 +19,13 @@ const ANSWERS = [
   [/^Who else/u, "my cousin"],
   [/know that\?$/u, "no, i never said it"],
   [/^Have you ever told/u, "once, but only as a joke"],
-  [/^What do you remember/u, "the rice on sunday nights"],
+  [/^What do you remember/u, "the songs we sang in the car"],
   [/^What happened after/u, "i found a job and moved out"],
-  [/^What stopped you/u, "i was ashamed"],
+  [/^What stopped you/u, "i didn't know how to begin"],
   [/^What do you wish you/u, "i wish i had called"],
   [/^What are you afraid/u, "that it's too late"],
   [/^What does the waiting/u, "i can't pay my own rent"],
-  [/^What do you hope/u, "that it's ok"],
+  [/^What do you hope/u, "that we are still friends"],
   [/^What do you wish/u, "that it hurt me"],
   [/^What do you miss/u, "our walks after work"],
   [/^What reminded you/u, "a song on the radio"],
@@ -34,7 +33,16 @@ const ANSWERS = [
   [/^What do you like/u, "she never gives up"],
   [/^When did you last/u, "at a wedding, two years ago"],
 ];
-export const exampleFor = (question = "") => ANSWERS.find(([begins]) => begins.test(question))?.[1] ?? "";
+/** His first question fits everybody, so its example goes by what you have told him. */
+const SAYS = [
+  [/thank|grateful|help(?:ed|s)? me/iu, "thank you for picking me up that night"],
+  [/\b(?:owe|owes|money|pay|paid|borrow|borrowed|lent|cash)\b|\d+k\b/iu, "sorry, i can pay half of it now"],
+  [/can'?t|cannot|quit|say no|don'?t want/iu, "i can't do it this week"],
+  [/\bmiss\b|moved|called|talked/iu, "i think about you a lot"],
+];
+export const exampleFor = (question = "", told = "") => (/^What would you say/u.test(question)
+  ? SAYS.find(([about]) => about.test(told))?.[1] ?? "sorry that i took so long"
+  : ANSWERS.find(([begins]) => begins.test(question))?.[1] ?? "");
 
 const FIRST = ["First, just tell the AI friend: who is it for, and what happened?", "Not the message yet. For example: my aunt let me stay with her for a year, and i never said thank you", "who, and what happened"];
 
@@ -42,12 +50,12 @@ const FIRST = ["First, just tell the AI friend: who is it for, and what happened
  * The line above the box, a smaller one below it, and what stands in the box as long as it is empty.
  * Never just "him" for the AI friend: the person that it is about is often a "him" too.
  * @param {string} part  first, hello, talk or listen
- * @param {{question?: string, start?: string, name?: string, more?: boolean}} now  his last line, the easy start, the person, and if something new begins
+ * @param {{question?: string, told?: string, start?: string, name?: string, more?: boolean}} now  his last line, what you have told him, the easy start, the person, and if something new begins
  */
-export function what(part, { question = "", start = "", name = "", more = false } = {}) {
+export function what(part, { question = "", told = "", start = "", name = "", more = false } = {}) {
   if (part === "first" || more) return STARTS[start] ? ["Now finish the sentence: who, and why?", `Not the message yet. For example: ${STARTS[start].text}${STARTS[start].like}`, FIRST[2]] : FIRST;
   if (part === "hello") return ["How did it go? Tell the AI friend", "For example: he laughed. we are fine again", "how it went"];
   if (part === "listen") return ["Tell the AI friend what you can't tell them", "Take your time. Nobody else gets it", "take your time"];
-  const like = exampleFor(question);
+  const like = exampleFor(question, told);
   return ["Your answer to the AI friend", [`Nothing is sent${name && ` to ${name}`}`, like && `For example: ${like}`].filter(Boolean).join(". "), "your answer"];
 }

@@ -27,7 +27,7 @@ const IS_COPY = "copy" in document.documentElement.dataset;
 /** The phone's own menu: WhatsApp, SMS and the rest. */
 const CAN_SEND = "share" in navigator;
 $("#send").hidden = !CAN_SEND;
-if (!CAN_SEND) $("#how-to-send").textContent = "Then you paste it into your chat. We never send anything for you.";
+if (!CAN_SEND) $("#how-to-send").textContent = "Then you paste it into your chat. Only you can send it.";
 $("#take").classList.toggle("second", CAN_SEND);
 
 /** Our own tests open the page with "?test". They never count for "I sent it". */
@@ -144,7 +144,7 @@ const HERE_ALONE = ["Who is it for, and what happened?", "The AI friend can't co
 const FILLED_IN = ["Filled in for this example. Just tap the button", "You can change every word", "your words"];
 /** What to write here, above the box. */
 function asksFor(part, start = "") {
-  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, question: now.his.at(-1), name: now.who ? them(now.who.label) : "" });
+  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, question: now.his.at(-1), told: now.slips.join(" "), name: now.who ? them(now.who.label) : "" });
   $("#asked-for").textContent = label;
   $("#like").textContent = like;
   say.placeholder = empty;
@@ -269,9 +269,9 @@ function said(lines = [], tickets = null) {
   his.say(now.said);
 }
 
-/** "Hear him", or "Mute him" */
+/** "Hear his voice", or "Mute him" */
 function voiceButtons() {
-  for (const button of document.querySelectorAll("[data-does=voice]")) button.textContent = his.isOn() ? "Mute him" : "Hear him";
+  for (const button of document.querySelectorAll("[data-does=voice]")) button.textContent = his.isOn() ? "Mute him" : "Hear his voice";
 }
 
 function busy(is) {
@@ -296,8 +296,12 @@ const AGAIN = "Ask him again"; // he has said no
  * What you told him is often about them: "she carried everything". On this paper you talk to them: "you carried everything".
  * With the name, because the AI friend is a "him" too.
  */
-const sayIt = (person) => {
-  $("#to-them").textContent = message.value && message.value === now.own ? "These are your own words from before. Go on from here." : `Write it the way you talk to ${them(person?.label)}.`;
+const sayIt = (person = now.who) => {
+  const read = desk.stage === "ready";
+  $(".for label").textContent = read ? "Your message to" : "Now write to";
+  $("#to-them").textContent = read ? "You can still change it."
+    : message.value && message.value === now.own ? "These are your own words from before. Tap here and go on."
+    : `Write it the way you talk to ${them(person?.label)}.`;
 };
 
 /** "Femi" or "your brother", when the page talks to you about them. */
@@ -309,7 +313,7 @@ const short = (label = "") => (label && label.length < 17 ? label.replace(/^your
 /** The paper for the real person. */
 function paper(person) {
   who.value = person?.label ?? "";
-  $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Write it for me";
+  $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Ask him to write it";
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   sayIt(person);
   desk.show("write");
@@ -355,6 +359,7 @@ $("#write").addEventListener("submit", async (event) => {
   if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
   if (answer.list?.length) return shows(answer);
   desk.stage = "ready";
+  sayIt();
   goesTo("#ready button");
 });
 const DONE = "I'm done";
@@ -364,6 +369,7 @@ async function shows({ list, missing = "", lines = [], tickets, left }) {
   now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
   now.his.push(...lines);
   desk.stage = missing ? "asks" : "ready";
+  sayIt();
   $("#in-it").hidden = Boolean(missing);
   goesTo(missing ? "#add button" : "#ready button");
   scrollTo({ top: 0, behavior: "instant" });
@@ -388,6 +394,7 @@ function adds() {
 function goesOn() {
   desk.stage = "";
   desk.stage = "ready";
+  sayIt();
   goesTo("#ready button");
   desk.aside("", "");
   remember();
@@ -404,10 +411,12 @@ async function takes(send) {
   busy(false);
   if (answer?.care) return help(answer.care);
   if (answer?.phase === "write") return hear(answer);
-  finish({ words, copied, shared: send, answer, status: copied ? pasteIt() : send ? "" : BLOCKED });
+  finish({ words, copied, shared: send, answer, status: copied ? pasteIt() : send ? didYou() : BLOCKED });
 }
 const BLOCKED = "Copying is blocked here. Hold your finger on the text to copy it.";
 const pasteIt = () => `Copied. Now open your chat with ${them(now.name || who.value.trim())} and paste it.`;
+/** Your phone's menu was open. What you did there, we can't see. */
+const didYou = () => (story() ? "This was an example, so nothing is sent." : `Did you send it to ${them(now.name || who.value.trim())}? Only you can know.`);
 
 /** The phone's own menu, with your message in it. You choose the app and the person. Nobody tells us what you did there. */
 const shares = (words) => navigator.share({ text: words }).then(() => false, ({ name }) => (name === "AbortError" ? false : copy(Promise.resolve(words))));
@@ -426,7 +435,7 @@ function finish({ words, copied, shared, answer, status }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = ({ where, seconds }) => `The AI friend's computer is gone, with his notes about you. ${where} confirmed it after ${seconds} seconds.`;
+const IS_GONE = ({ where, seconds }) => `We deleted the AI friend's computer, with everything you told him. ${where} confirmed it after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {
@@ -468,13 +477,14 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#to").textContent = name || "them";
   $("#none").hidden = !met || wrote > 0; // only if it is true
   $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
+  $("#share").textContent = "Choose an app again";
   $("#share").hidden = !CAN_SEND || !now.shared; // after a copy it would only be one more thing to press
   $("#sent").hidden = !now.letter || now.sent || Boolean(now.story);
   $("#last .people").hidden = true;
   asksToRemind();
   $("#meet").textContent = letter ? "Meet the next friend" : "Another message";
   $("#last [data-does=letter]").hidden = !letter;
-  $("#copied").textContent = status;
+  $("#copied").textContent = status || (now.sent ? SENT : letter && !watching ? didYou() : ""); // after a reload too
   $("#proof").textContent = gone ? IS_GONE(gone) : "";
   notice.hidden = true;
   desk.show("last");
@@ -482,10 +492,12 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#last h2").focus({ preventScroll: true });
 }
 
+const SENT = "Good. That was the hard part.";
 /** "I sent it": one more in the public number, and nothing else is kept. */
 async function iSentIt() {
   now.sent = true;
   $("#sent").hidden = true;
+  $("#copied").textContent = SENT;
   remember();
   people((await api.visit(now.computer).sent().catch(() => ({}))).sent);
 }
@@ -656,7 +668,7 @@ $("#letter").addEventListener("close", () => {
 // ---- typing ----
 
 for (const box of [say, message, $("#ask-him")]) box.addEventListener("input", () => { fits(box); remember(); });
-message.addEventListener("input", () => { if (desk.stage) desk.stage = ""; }); // a new text, so he hasn't read it yet
+message.addEventListener("input", () => { if (desk.stage) desk.stage = ""; sayIt(); }); // a new text, so he hasn't read it yet
 say.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();

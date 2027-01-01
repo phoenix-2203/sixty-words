@@ -51,7 +51,7 @@
     <!-- his side -->
     <div id="sheet" data-in="hello talk write listen">
       <div class="dots" aria-hidden="true"></div>
-      <p class="count"><span>He has</span> <b>60</b> <span class="unit">words left</span></p>
+      <p class="count"><span>He has</span> <b>60</b> <span class="unit">of his 60 words left</span></p>
     </div>
     <div id="his" data-in="hello talk write listen" aria-live="polite"></div>
     <p id="notice" class="paper" role="status" hidden></p>
@@ -100,12 +100,12 @@
         <textarea id="message" rows="4" maxlength="1000" autocomplete="off"></textarea>
         <p class="rule">He won't write it for you. It should sound like you.</p>
       </div>
-      <p class="small under" id="then" data-in="write">Nothing is sent yet. First the AI friend reads it once, next to what you told him.</p>
+      <p class="small under" id="then" data-in="write">Nothing is sent yet. First the AI friend compares it with what you told him.</p>
       <button type="submit" class="pill">I'm done</button>
       <div id="ready">
         <button type="button" class="pill" data-does="send" id="send">Send it</button>
         <button type="button" class="pill second" data-does="take" id="take">Copy</button>
-        <p class="small under" id="how-to-send">You choose the app and the person. We never send anything for you.</p>
+        <p class="small under" id="how-to-send">“Send it” opens your own apps. There you choose the person, and only you can send it.</p>
       </div>
     </form>
 
@@ -113,8 +113,8 @@
       <button type="button" class="quiet" data-does="watch" data-in="first">Watch an example first (30 seconds)</button>
       <button type="button" class="quiet" data-does="stories" data-in="first" id="try">Try a ready story</button>
       <button type="button" class="quiet" data-does="now" data-in="talk">Skip to my message</button>
-      <button type="button" class="quiet" data-does="voice" data-in="talk">Hear him</button>
-      <button type="button" class="quiet" data-does="refuse" data-in="write">Write it for me</button>
+      <button type="button" class="quiet" data-does="voice" data-in="talk">Hear his voice</button>
+      <button type="button" class="quiet" data-does="refuse" data-in="write">Ask him to write it</button>
       <button type="button" class="quiet" data-does="cant" data-in="write">I can't tell them</button>
       <button type="button" class="quiet" data-does="all" data-in="listen">That was all</button>
       <button type="button" class="quiet" data-does="other" data-in="hello">Another message</button>
@@ -122,14 +122,19 @@
       <button type="button" class="quiet" data-does="again" data-in="alone">Try him again</button>
     </div>
 
-    <p id="reader" class="small" data-in="first hello">An AI at Groq reads this. It isn't used for training. 18+.</p>
+    <p id="reader" class="small" data-in="first hello">An AI reads this, at the company Groq. It isn't stored or used for training. 18+.</p>
 
     <div data-in="first hello"><p class="people small" hidden></p></div>
 
     <!-- the end: two papers, side by side -->
     <section id="last" data-in="last">
       <h2 class="for-ears" tabindex="-1">Your message</h2>
-      <p id="copied" role="status"></p>
+      <!-- first of all: is it sent? We can't see that, so the page says it, and you can tell us -->
+      <div id="state">
+        <p id="copied" role="status"></p>
+        <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
+        <p class="people" role="status" hidden></p>
+      </div>
       <div class="both">
         <div class="paper rough"><h3>What you told him</h3><div id="rough"></div></div>
         <div class="paper done"><h3>What you wrote to <span id="to"></span></h3><p id="done"></p><p id="stamp"></p></div>
@@ -138,19 +143,17 @@
       <p id="proof" class="small"></p>
       <p id="back"><span id="next">When you come back, the next AI friend will ask how it went.</span></p>
       <div id="remind" hidden>
-        <p>Should the next AI friend ask how it went?</p>
+        <p>Should the next AI friend ask you how it went?</p>
         <div class="quiets">
-          <button type="button" class="quiet" data-does="remind" value="minute">In 1 minute</button>
+          <button type="button" class="quiet" data-does="remind" value="minute">In 1 minute (to try it)</button>
           <button type="button" class="quiet" data-does="remind" value="day">Tomorrow</button>
           <button type="button" class="quiet" data-does="remind" value="days">In 3 days</button>
           <button type="button" class="quiet" data-does="remind" value="">No</button>
         </div>
-        <p class="small">For that we keep your browser's address until his message is out. No name, no words.</p>
+        <p class="small">You get one notification. Until then we keep the address of this browser, and nothing else.</p>
       </div>
       <p id="comes" role="status"></p>
-      <p class="people" role="status" hidden></p>
       <div class="quiets">
-        <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
         <button type="button" class="quiet" data-does="share" id="share">Send it</button>
         <button type="button" class="quiet" data-does="copy" id="copy">Copy it again</button>
         <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
@@ -162,12 +165,12 @@
     <section id="yours" data-in="yours">
       <h2 tabindex="-1">He left this for you.</h2>
       <p class="paper hand" id="letter-for-you"></p>
-      <button type="button" class="quiet" data-does="voice" data-in="yours">Hear him</button>
+      <button type="button" class="quiet" data-does="voice" data-in="yours">Hear his voice</button>
       <button type="button" class="pill" data-does="new">Back to the start</button>
     </section>
 
     <p id="links">
-      <button type="button" data-does="voice" data-in="write listen">Hear him</button>
+      <button type="button" data-does="voice" data-in="write listen">Hear his voice</button>
       <button type="button" data-does="how" data-in="talk write listen last">How it works</button>
       <button type="button" id="real-help" data-does="help" data-in="first hello talk write listen alone last yours">In danger? Real people can help</button>
     </p>
@@ -209,7 +212,7 @@
       <pre id="computer" tabindex="0" aria-live="polite" hidden></pre>
     </div>
     <p>An AI at Groq, a company in the USA, reads what you type and picks what he says next. By contract, your words aren't used for training, and we have switched off Groq's storage. We take out phone numbers, links and mail addresses first.</p>
-    <p>If you tap "Hear him", he also says his lines. Deepgram, a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. It doesn't keep them.</p>
+    <p>If you tap "Hear his voice", he also says his lines. Deepgram, a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. It doesn't keep them.</p>
     <p>For people who are 18 or older. If you may be in danger, he stops and shows you where to find real people. He can miss it. The link to real people is always there.</p>
     <p>Made by ph0enix for Fly.io's Hack-mas. <a href="https://github.com/phoenix-2203/sixty-words">The code is public.</a></p>
     <form method="dialog"><button class="pill">Close</button></form>

@@ -1,4 +1,4 @@
-// His voice. Off until you tap "Hear him". He says his own lines and his letter, never what you typed.
+// His voice. Off until you tap "Hear his voice". He says his own lines and his letter, never what you typed.
 
 const audio = new Audio(); // one for everything: a browser lets it speak later if it has made a sound in a tap
 let on = false;

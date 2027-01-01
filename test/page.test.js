@@ -89,7 +89,7 @@ test("the free copy for GitHub Pages has every file that it asks for, and says t
   const copy = inCopy("index.html");
   assert.match(copy, /<html lang="en" data-copy>/u);
   assert.match(copy, /The AI friend can't come here, and nothing that you type is sent/u);
-  assert.doesNotMatch(copy, /sprites\.app|An AI at Groq reads this\./u);
+  assert.doesNotMatch(copy, /sprites\.app|An AI reads this, at the company Groq/u);
   const asked = [...copy.matchAll(/(?:src|href)="([^"#:]+)"/gu)].map(([, name]) => name);
   for (const css of ["tokens.css", "style.css"]) asked.push(...[...inCopy(css).matchAll(/url\(["']?([^)"']+)["']?\)/gu)].map(([, name]) => name).filter((name) => !name.startsWith("data:")));
   for (const script of [...scripts, ...readdirSync(join(folder, "shared")).map((name) => `shared/${name}`)]) asked.push(...[...inCopy(script).matchAll(/(?:from |import\()"(\.[^"]+)"/gu)].map(([, name]) => join(script, "..", name)));
