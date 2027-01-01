@@ -83,6 +83,7 @@ async function visitor(number) {
       must(both.filter(Boolean).length <= 1, "two steps at the same time");
       check(both.find(Boolean));
       if (both.some((answer) => answer?.care)) return void (ends.help = (ends.help ?? 0) + 1);
+      if (both.some(Boolean)) typed.push(words);
       phase = both.find(Boolean)?.phase ?? phase;
       continue;
     }
