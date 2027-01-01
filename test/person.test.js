@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { asksHim, howItWent, isSerious, mayAskHim, nameAtOnce, nameIn, notSent, person, personIn } from "../server/person.js";
 import { hello } from "../shared/hello.js";
+import { isSurelySerious } from "../shared/serious.js";
 
 test("he names a person the way a friend would", () => {
   const names = {
@@ -57,6 +58,31 @@ test("my friend tolu is Tolu, and my friend so much is nobody new", () => {
   assert.deepEqual(personIn("my sister amaka is getting married").word, "she");
 });
 
+test("people that he didn't know before 1 January, without an AI", () => {
+  const found = (text) => personIn(text)?.label ?? null;
+  const people = {
+    "i need to tell my landlord the rent will be late": "your landlord", "sorry i'm late, tell my sister": "your sister", "my friend lost her baby and i haven't said anything": "your friend", "i want to ask my crush out": "your crush",
+    "my team leader took credit for my work": "your team leader", "i wan tell my guy say i no fit come": "your guy", "my brother in law is in prison": "your brother in law", "i ruined my best friends surprise party": "your best friend",
+    "the girl i met on the train": "the girl", "i was mean to a girl in school": "the girl", ada: "Ada", "Tolu.": "Tolu",
+  };
+  for (const [text, label] of Object.entries(people)) assert.equal(found(text), label, text);
+  for (const text of ["my late dad", "i lost my mum", "test", "money", "sorry", "hello", "help", "idk", "debt", "this is my one chance"]) assert.equal(found(text), null, text);
+});
+
+test("a reason, a thing, a verb or a helpful friend is never the person", () => {
+  const found = (text) => personIn(text)?.label ?? null;
+  const people = {
+    "my ex boyfriend still texts me and i want him to stop": "your ex boyfriend", "im not going to my cousins wedding bc of my ex": "your cousin", "i laughed when my friend fell and now he's hurt": "your friend",
+    "i broke my friend phone and i haven't told him": "your friend", "our neighbour's dog barks all night": "your neighbour", "one of my friends borrowed my camera": "your friend", "a friend from school keeps asking me for money": "your friend",
+    "the barber messed up my hair": "the barber", "need to remind a client to pay the invoice": "your client", "want to thank the stranger who found my wallet": "the stranger", "i ghosted a girl i was dating": "the girl",
+    "say no to my friend's business idea": "your friend", "i never thanked the nurses who took care of my dad": "your nurses", "mum im sorry i didnt call": "your mum", "Hey Tunde, sorry for yesterday": "Tunde", "write to my old school friend marta": "Marta",
+    "my teenage daughter wont speak to me": "your daughter", "i said i'd help my friend move and i forgot": "your friend", "telling a friend i can't be her bridesmaid": "your friend", "i want to say hi to an old friend from school": "your old friend", "my son is being bullied and i want to write to his teacher": "his teacher",
+    "my friend's mother died": "your friend", "i miss my baby sister": "your baby sister", "i want to tell my mentor that i got promoted": "your mentor", "wan tell my babe say i no fit come": "your babe", "i'm stressed because of my boss": "your boss",
+  };
+  for (const [text, label] of Object.entries(people)) assert.equal(found(text), label, text);
+  for (const text of ["hey there, sorry", "hi guys, can you help", "hello friend, i have a problem", "a friend told me to be honest", "the teacher said i should write", "my mother died", "we lost touch after she got married"]) assert.equal(found(text), null, text);
+});
+
 test("somebody asked them out, and they don't say who: then it is that person", () => {
   const found = (text) => personIn(text)?.label ?? null;
   const said = { "a guy asked me out and i want to say no": "the guy", "this guy at work asked me out": "the guy", "someone asked me out": "that person", "i want to say no to a proposal": "that person", "he wants to date me and i don't": "that person", "a boy in my class likes me but i don't like him back": "the boy", "i want to reject a proposal from tunde": "Tunde" };
@@ -90,6 +116,9 @@ test("an AI alone can't decide that they asked him: there has to be a word for i
 test("death, danger and illness are serious even if an AI says they are not", () => {
   for (const text of ["my dad died", "she has cancer", "hes in hospital", "he hits me", "im so alone", "she had a stroke", "the funeral is friday", "he is in a coma", "dad had a heart attack", "she lost the baby", "my diabetes"]) assert.equal(isSerious(text), true, text);
   for (const text of ["i owe femi 40k", "i missed her birthday", "my boss wants me on saturday", "the diet is killing the mood", ""]) assert.equal(isSerious(text), text.includes("killing"), text);
+  // Nobody writes "ill" here, and it is about that all the same.
+  for (const text of ["my grandfather doesn't have much time and i want to visit", "i’m scared to see him weak", "my doctor asked me to call back", "the doctors gave her two months", "she only has weeks to live", "he is on life support", "my nan doesn't recognise me"]) assert.equal(isSurelySerious(text), true, text);
+  for (const text of ["my boss doesn't have much time for me", "he doesn't have time", "i lived there for two months", "he needs a place to live", "i want to see him", "call me back", "i've never been good at this"]) assert.equal(isSurelySerious(text), false, text);
 });
 
 test("what they would say is not a name", () => {

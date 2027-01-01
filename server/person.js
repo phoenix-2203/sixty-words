@@ -3,11 +3,13 @@
 
 import { isSerious } from "../shared/serious.js";
 
-const SHE = "aunt|aunty|auntie|mum|mom|mummy|mommy|mama|mumsy|mother|sister|sis|grandma|gran|granny|nana|grandmother|wife|daughter|girlfriend|gf|niece|landlady|stepmother|stepmum|stepmom|mother.in.law|sister.in.law|daughter.in.law|godmother|madam";
-const HE = "dad|daddy|popsie|father|papa|brother|bro|uncle|grandpa|grandad|granddad|grandfather|husband|hubby|son|boyfriend|bf|nephew|stepfather|stepdad|father.in.law|brother.in.law|son.in.law|godfather";
-const THEY = "parents|grandparents|in.laws|kids|children|siblings|cousins?|friends?|mate|bestie|twin|partner|fianc[eé]e?|ex|oga|boss|manager|supervisor|colleagues?|co.?workers?|team|neighbou?rs?|flatmates?|roommates?|housemates?|landlord|teachers?|lecturer|professor|tutor|coach|pastor|imam|priest|doctor|nurse|therapist|client|customer|tenant|classmates?|students?|child|baby|family";
-const SOMEBODY = "girl|woman|lady|guy|man|boy|kid|person|one|driver|cleaner|tailor|barber|hairdresser|postman|guard|gateman|lawyer|plumber|mechanic|waiter|waitress|cook|chef|trainer|instructor|agent|seller|nanny|babysitter";
-const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|younger|elder|eldest|only|dear|late|new|ex|\\p{L}+(?:'s|s'))[ -])*";
+const SHE = "aunt|aunty|auntie|mum|mom|mummy|mommy|mama|mumsy|mother|sister|sis|grandma|gran|granny|nana|grandmother|wife|daughter|girlfriend|gf|niece|landlady|stepmother|stepmum|stepmom|stepsister|goddaughter|stepdaughter|mother.in.law|sister.in.law|daughter.in.law|godmother|madam";
+const HE = "dad|daddy|popsie|father|papa|brother|bro|uncle|grandpa|grandad|granddad|grandfather|husband|hubby|son|boyfriend|bf|nephew|stepfather|stepdad|stepbrother|godson|stepson|father.in.law|brother.in.law|son.in.law|godfather";
+const THEY = "team lead(?:er)?|mentor|dentist|pharmacist|accountant|team.?mates?|employer|employee|intern|assistant|buddy|bff|pal|line manager|head of department|headmaster|headmistress|principal|crush|parents|grandparents|in.laws|kids|children|siblings|cousins?|friends?|mate|bestie|twin|partner|fianc[eé]e?|ex|oga|boss|manager|supervisor|colleagues?|co.?workers?|team|neighbou?rs?|flatmates?|roommates?|housemates?|landlord|teachers?|lecturer|professor|tutor|coach|pastor|imam|priest|doctors?|nurses?|therapist|clients?|customers?|tenants?|classmates?|students?|child|baby|babe|boo|sweetheart|darling|spouse|family";
+const SOMEBODY = "girl|woman|lady|guy|man|boy|kid|person|one|driver|cleaner|tailor|barber|hairdresser|postman|guard|gateman|lawyer|plumber|mechanic|waiter|waitress|cook|chef|trainer|instructor|agent|seller|nanny|babysitter|stranger";
+/** "my guy", "my tailor". Not "my one chance" */
+const MY_OWN = "girl|lady|guy|man|driver|cleaner|tailor|barber|hairdresser|lawyer|plumber|mechanic|trainer|instructor|nanny|babysitter";
+const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|younger|elder|eldest|only|dear|late|new|ex|baby|twin|half|step|foster|family|childhood|school|work|church|gym|uni|university|college|primary|secondary|high|music|football|maths?|english|science|history|driving|class|form|room|online|guy|girl|male|female|\\p{L}+(?:'s|s'))[ -])*";
 
 const RELATION = new RegExp(`^(?:${BEFORE}|(?:[\\p{L}-]+ ){1,2})(?:${SHE}|${HE}|${THEY})$`, "iu"); // also "old maths teacher"
 const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
@@ -53,7 +55,7 @@ const small = (who) => who.split(" ").map((part) => (/^\p{Lu}.*'s$/u.test(part) 
 
 // ---- without any AI ----
 
-const ENDED = /\b(?:died|dead|death|dying|dies|passed (?:away|on)|late|lost|funeral|burial|buried|grave|blocked|not to (?:write|call|text))\b/iu;
+const ENDED = new RegExp(`\\b(?:died|dead|death|dying|dies|passed (?:away|on)|(?:my|the|her|his|our|their) late|(?:lost|losing) (?:my|our|her|his|their|a|the) (?:${SHE}|${HE}|${THEY}|pregnancy)|funeral|burial|buried|grave|blocked|not to (?:write|call|text))\\b`, "iu");
 export { isSerious, isSurelySerious } from "../shared/serious.js";
 
 const PRONOUN = /^(?:he|she|him|her|his|hers|they|them|their|theirs)$/u;
@@ -102,13 +104,27 @@ export const nameIn = (text) => {
 
 /** "her mum died": then the message isn't for her mum. */
 const THEIR_LOSS = new RegExp(`\\b(?:her|his|their) (?:${SHE}|${HE}|${THEY}) (?:has |just |suddenly )*(?:died|passed (?:away|on)|is dead|was buried)\\b`, "giu");
+/** "my friend lost her baby": then it is for the friend */
+const SHE_LOST = new RegExp(`\\b(?:has |had |just |suddenly )*(?:lost|losing) (?:her|his|their) (?:${SHE}|${HE}|${THEY}|pregnancy)\\b`, "giu");
+/** "my friend's mother died": then it is for the friend, too */
+/** "my friend's business idea": a message about it is for the friend, if it isn't about a person again */
+const OWNS = new RegExp(`\\b(?:my|our) (${BEFORE}(?:${SHE}|${HE}|${THEY}))'s (?!(?:\\p{L}+ )?(?:${SHE}|${HE}|${THEY}|${SOMEBODY})\\b)\\p{L}+`, "iu");
+/** They begin to write at once: "mum im sorry i didnt call", "Hey Tunde, sorry for yesterday" */
+const CALLS = new RegExp(`^\\W*(?:(?:hey|hi|hello|dear|yo|ok|please|pls|good (?:morning|evening|afternoon)),? )?(?:my )?(${SHE}|${HE}|boss|oga)(?:[,!.]+ ?| )(?=(?:i|i'm|im|i've|ive|sorry|thank|thanks|please|can|could|how|we|you|happy|merry|it)\\b)`, "iu");
+/** "my son is being bullied and i want to write to his teacher" */
+const TO_HIS = new RegExp(`\\b(?:write|talk|speak|complain|apologi[sz]e|say (?:sorry|thanks|thank you|hi|hello)) to ((?:his|her|their) (?:${SHE}|${HE}|${THEY}))\\b`, "iu");
+/** "my teenage daughter": a word that he doesn't know stands between. The label goes without it, because it could be a rude one. */
+const WITH_A_WORD = new RegExp(`\\b(?:my|our) (?!(?:and|or|to|for|from|with|by|of|in|on|at|is|was|that|the)\\b)[\\p{L}-]{3,} (${SHE}|${HE}|${THEY})(?![\\p{L}'])`, "iu");
+const CALLS_A_NAME = /^\W*(?:hey|hi|hello|dear) (\p{L}{3,14})(?:[,!.]+ | (?=(?:i|i'm|im|sorry|thank|thanks)\b))/iu;
+const OF_A_FRIEND = new RegExp(`\\b(?:my|our) ((?:\\p{L}+ )?(?:${SHE}|${HE}|${THEY}))(?:'s|s) (?:${SHE}|${HE}|${THEY}) (?:has |just |suddenly |recently )*(?:died|passed (?:away|on)|is dead|was buried)\\b`, "iu");
 const AFTER_IT = /\b(?:the |a )?(?:funeral|burial|death)\b/giu;
 const TITLE = "(?:(?:mrs?|ms|miss|dr|aunt|aunty|auntie|uncle|sister|brother|pastor|coach|chief|madam)\\.? )?";
 /** Words that only stand before the person whom they want to tell: "say sorry to kasia", "i owe femi 40k", "tell the coach that". */
 const TO_WHOM = [
   /\b(?:sorry|thanks|thank you|no|yes|hello|hi|congrat\w*|happy birthday|apologi[sz]e|confess|talk|speak|write|apology) to (WHO)(?=[\s.,;!?]|$)/iu,
-  /\btell (WHO)(?= (?:that|i|im|i'm|i've|ive|about|how|why|the truth|what|to|sorry|he|she|they)\b|[.,;!?]|$)/iu,
+  /\btell(?:ing)? (WHO)(?= (?:that|i|im|i'm|i've|ive|about|how|why|the truth|what|to|sorry|he|she|they)\b|[.,;!?]|$)/iu,
   /\bask (WHO)(?= (?:if|for|to|out|about|whether|why)\b|[.,;!?]|$)/iu,
+  /\bremind (WHO)(?= (?:that|to|about|of)\b|[.,;!?]|$)/iu,
   /\bthank(?:ed|ing)? (WHO)(?= (?:for|because|and|properly|yet)\b|[.,;!?]|$)/iu,
   /\bowe (WHO)(?= (?:[\d#$₦€£]|an? |some|money|so |lots|my |for))/iu,
   /\b(?:proposal|invitation|offer|gift|present|message|letter|request) from (WHO)(?=[\s.,;!?]|$)/iu,
@@ -119,7 +135,7 @@ const NOT_WHOM = new Set("him her them me us you it that this these those the a 
 /** Without "my" before it: a name, or "the coach". */
 function whomIn(plain) {
   for (const pattern of TO_WHOM) {
-    const [, the] = plain.match(new RegExp(pattern.source.replace("WHO", `the (?:${SHE}|${HE}|${THEY}|${SOMEBODY})`), "iu")) ?? [];
+    const [, the] = plain.match(new RegExp(pattern.source.replace("WHO", `(?:the|a|an) ${BEFORE}(?:${SHE}|${HE}|${THEY}|${SOMEBODY})`), "iu")) ?? [];
     if (the) return the;
     const [, name] = plain.match(new RegExp(pattern.source.replace("WHO", `${TITLE}\\p{L}{3,}`), "iu")) ?? [];
     if (name && !NO_NAME.has(name.toLowerCase()) && !NOT_WHOM.has(name.toLowerCase()) && !A_SENTENCE.test(name)) return name;
@@ -128,20 +144,26 @@ function whomIn(plain) {
 }
 
 /** "my mum's birthday", "my sister's phone": a message about it is for her. */
-const THEIRS = new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?:'s|s) (?:\\d+(?:st|nd|rd|th) )?(?:birthday|bday|wedding|party|graduation|engagement|invitation|dinner|phone|car|laptop|camera|book|bike|guitar|jacket|dress|shoes?|charger|umbrella|mug|plate|window|key|money|calls?|messages?|texts?|cooking|food|cake|joke|house|flat|dog|cat|plants?)\\b`, "iu");
+const THEIRS = new RegExp(`\\b(?:my|our) (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?:'s|s) (?:\\d+(?:st|nd|rd|th) )?(?:surprise |old |new |favou?rite |first |last )?(?:birthday|bday|wedding|party|graduation|engagement|invitation|dinner|phone|car|laptop|camera|book|bike|guitar|jacket|dress|shoes?|charger|umbrella|mug|plate|window|key|money|calls?|messages?|texts?|cooking|food|cake|joke|house|flat|dog|cat|plants?|music|noise|tv|generator|gen|garden|tree|parking)\\b`, "iu");
 /** "the nurse who looked after my baby": then it isn't for the baby. */
-const WHO_DID = new RegExp(`\\b(?:thank(?:ed|ing)?|tell|ask|sorry to|thanks to|miss|find) (the (?:[\\p{L}-]+ )?(?:${SHE}|${HE}|${THEY}|${SOMEBODY})) (?:who|that)\\b`, "iu");
+const WHO_DID = new RegExp(`\\b(?:thank(?:ed|ing)?|tell|ask|sorry to|thanks to|miss|find) (the (?:[\\p{L}-]+ )?(?:${SHE}|${HE}|${THEY}|${SOMEBODY})s?) (?:who|that)\\b`, "iu");
 
 /** "my friend tolu", "from my cousin Ada in june": then it is Tolu. Only if the word after it can't be anything else. */
-const WITH_A_NAME = new RegExp(`\\bmy (?:${BEFORE})(?:friend|bestie|cousin|brother|sister|colleague|co.?worker|classmate|roommate|flatmate|neighbou?r|boss|manager|boyfriend|girlfriend|husband|wife|son|daughter|ex),? (?!and\\b)(\\p{L}{3,14})(?=$|[.,;!?\\n]|\\s+(?:and|but|so|since|because|who|from|in|on|at|for|when|after|before|about|a|an|the|some|money|last|this|that|is|was|has|had|does|did|owes?|owed|borrowed|moved|helped|gave|paid|lent|told|said|asked|left|stopped|called|never|always|got|keeps?|still|works|lives|wants|needs|again|now|[\\d#$₦€£])(?![\\p{L}]))`, "iu");
+const WITH_A_NAME = new RegExp(`(?<!\\b(?:help(?:ed|ing)?|let|make|made|see|saw|watch(?:ed)?|hear|heard|have|had) )\\bmy (?:${BEFORE})(?:friend|bestie|cousin|brother|sister|colleague|co.?worker|classmate|roommate|flatmate|neighbou?r|boss|manager|boyfriend|girlfriend|husband|wife|son|daughter|ex),? (?!and\\b)(\\p{L}{3,14})(?=$|[.,;!?\\n]|\\s+(?:and|but|so|since|because|who|from|in|on|at|for|when|after|before|about|a|an|the|some|money|last|this|that|is|was|has|had|does|did|owes?|owed|borrowed|moved|helped|gave|paid|lent|told|said|asked|left|stopped|called|never|always|got|keeps?|still|works|lives|wants|needs|again|now|[\\d#$₦€£])(?![\\p{L}]))`, "iu");
 const FITS_AFTER = new Set("a about after again ago all am an and are at be been being by for in is of on so to almost alone alot already also although always another any anymore anyway around as asap away back bad because before big birthday both but by bye call calls can cash congrats congratulations could dearly did does dollars done down each else enough even ever every everyday everything except face far fast first food forever forgive free from full gave get gist give goodbye good got had happy hard has hate have hello help her here him his home hope how hug if instead into job just know last late lately later laugh left less lent like likes long lost lots love loves luck many married may maybe meet merry might miss moved much must myself naira never new news next nice not nothing now off often once only or our out over own owe owes paid past pay please plenty pounds quick quit rather real really rent right sad safe said same saw say says school see sent she should sick since sleep some something sometimes soon sorry still stop stuff such support talk tell text than thank thanks that the their them then there they things think this though thought through time today together told tomorrow tonight too took true truth two under until upset vex very via visit wait want wants was welcome well went were what whenever where while who whole why will wish with without work works would write wrong yesterday yet you young your".split(" "));
+for (const verb of "began became broke bought brought built chose cut drank drove ate fell felt fought flew forgot forgave found grew hid hit held hurt kept knew led left lent lost met put ran rang read sang sat shook shot shut slept sold spent spoke stole stood stuck swore taught threw understood woke won wore wrote dey don wan sef abeg group circle move clean cook study drink drive walk run learn play read sing dance travel marry win lose find fix build pack smoke".split(" ")) FITS_AFTER.add(verb);
 const NAMES_LIKE_WORDS = new Set("ahmed mohammed mohamed muhammed fred ted jared saeed waheed rasheed majeed hamed hameed khaled waleed alfred emily sally molly billy lily kelly carly holly polly ally willy nelly beverly kimberly sterling james chris thomas dennis agnes charles lucas marcus nicholas tobias elias matthias jonas andreas iris alexis travis curtis louis lewis francis frances doris gladys idris yunus abbas silas".split(" "));
 function withAName(plain) {
   const [, name] = plain.match(WITH_A_NAME) ?? [];
   const word = name?.toLowerCase();
-  if (!word || FITS_AFTER.has(word) || NO_NAME.has(word) || NOT_WHOM.has(word) || A_SENTENCE.test(word)) return null;
+  if (!word || FITS_AFTER.has(word) || NO_NAME.has(word) || NOT_WHOM.has(word) || NO_PERSON.has(word) || A_SENTENCE.test(word) || RELATION.test(word)) return null; // "my ex boyfriend still"
   return NAMES_LIKE_WORDS.has(word) || !/(?:ly|ing|ed|s)$/u.test(word) ? name : null;
 }
+
+/** The text begins with them: "a friend from school keeps asking me for money", "the barber messed up my hair". Not "a friend told me that". */
+const BEGINS_WITH = /^\W*(?:the|this|that|a|an|one) ((?:[\p{L}-]+ )?(?:friend|colleague|co.?worker|classmate|roommate|flatmate|neighbou?r|client|customer|tenant|landlord|teacher|lecturer|professor|tutor|coach|pastor|nurse|student|stranger|driver|cleaner|tailor|barber|hairdresser|postman|guard|gateman|lawyer|plumber|mechanic|waiter|waitress|cook|chef|trainer|instructor|agent|seller|nanny|babysitter))(?= \p{L})(?! (?:just |once |always )?(?:told|tells|said|says|thinks|thought|advised|suggested|recommended)\b)/iu;
+/** "the girl i met on the train", "i was mean to a girl in school": then it is the girl */
+const THAT_ONE = new RegExp(`^\\W*(?:the|this|that|a) ((?:[\\p{L}-]+ )?(?:girl|woman|lady|guy|man|boy)) (?:i|from|who|that|at|in|on|next)\\b|\\b(?:to|with|about|(?:i|i've) (?:\\p{L}+ )?(?:ghosted|hurt|ignored|blocked|insulted|dumped|rejected|upset|disappointed|like|love|miss)) (?:the|this|that|a) ((?:[\\p{L}-]+ )?(?:girl|woman|lady|guy|man|boy))\\b`, "iu");
 
 /** Somebody has asked them out, proposed or offered something, and they don't say who: "a guy asked me out". Then it is "the guy", or "that person". */
 const ASKED_THEM = new RegExp(`\\b(?:(someone|somebody|a person|he|she|they)|(?:a|an|this|that|the|some|one) ((?:[\\p{L}-]+ )?(?:${SOMEBODY}|friend|colleague|neighbou?r|classmate|co-?worker)))(?: (?:who|that|from [\\p{L} ]{2,20}|in [\\p{L} ]{2,20}|at [\\p{L} ]{2,20}))?(?: (?:just|really|has|have|keeps?|kept|always|still|again))* (?:asked me (?:out|to (?:marry|be|go out|date))|asking me out|propos\\w+|(?:wants?|wanted) (?:to (?:marry|date|be with|go out with|kiss|see)|me)\\b|likes? me|loves? me|fell for me|has a crush|have a crush|flirts?)`, "iu");
@@ -154,26 +176,51 @@ export function whoAsked(text) {
   return (somebody && person(somebody, word, plain)) || { label: "that person", word };
 }
 
+/** "ada", and nothing else */
+function justAName(plain) {
+  const word = plain.trim().replace(/[.!?]+$/u, "").toLowerCase();
+  if (!/^\p{L}{3,14}$/u.test(word) || FITS_AFTER.has(word) || NO_NAME.has(word) || NOT_WHOM.has(word) || NO_PERSON.has(word) || A_SENTENCE.test(word)) return null;
+  return NAMES_LIKE_WORDS.has(word) || !/(?:ly|ing|ed|s)$/u.test(word) ? person(word) : null;
+}
+const NO_PERSON = new Set("hey yo sup test testing debt loan fees salary exam birthday wedding divorce breakup break secret truth lie fight message letter text email reply answer question story idea dunno nah nope yep sure cool lol haha hmm guys man bro robot friend friends computer claude chatgpt start begin send write bored sad angry lonely tired drunk sick gay pregnant scared afraid broke shy nobody everyone someone anyone family friendship job boredom guilt shame regret apology confession proposal invitation christmas party trip holiday travel phone laptop car house shoe shoes shirt dress bag book bike money wallet watch jacket charger umbrella key keys plate pot food office room door window number picture pictures dog cat gift present place wife's husband's".split(" "));
+
+/** "i'm not going to my cousins wedding bc of my ex": then it isn't for the ex. */
+const A_REASON = /\b(?:because|bc|bcs|bcos|cos|coz|cuz) of (?:my|the|an?|his|her|their) (?:\p{L}+ )?\p{L}+/giu;
+const ONE_OF = /\bone of my ((?:\p{L}+ )?(?:friend|colleague|co.?worker|cousin|classmate|brother|sister|teacher|neighbou?r|student|aunt|uncle|client|customer|roommate|flatmate|niece|nephew|son|daughter))s\b/giu;
+
 /** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death: then he asks. */
 export function personIn(text) {
-  const all = typed(String(text).replace(/[’`]/gu, "'"));
-  const without = all.replace(THEIR_LOSS, "");
+  const words = String(text).replace(ONE_OF, "my $1");
+  const without = words.replace(A_REASON, "");
+  return without === words || ENDED.test(words) ? find(words) : find(without) ?? find(words);
+}
+
+function find(text) {
+  const all = typed(text.replace(/[’`]/gu, "'"));
+  const without = all.replace(THEIR_LOSS, "").replace(SHE_LOST, "");
   const plain = without === all ? all : without.replace(AFTER_IT, "");
+  const [, friend] = plain.match(OF_A_FRIEND) ?? [];
+  if (friend) return person(friend, undefined, plain);
   if (ENDED.test(plain)) return null;
-  const [, did] = plain.match(WHO_DID) ?? [];
+  const [, did] = plain.match(WHO_DID) ?? plain.match(TO_HIS) ?? [];
   if (did) return person(did, undefined, plain);
   const found = new Map();
-  for (const [, who] of plain.matchAll(new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?![\\p{L}'])`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);
+  for (const [, who] of plain.matchAll(new RegExp(`\\b(?:my|our) (${BEFORE}(?:${SHE}|${HE}|${THEY}|${MY_OWN}))(?![\\p{L}']|[ -]in[ -]law)`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);
   const [, theirs] = plain.match(THEIRS) ?? [];
   if (theirs) found.delete(`${theirs.toLowerCase().split(" ").at(-1)}s`); // "my best friends birthday" is about one friend
   if (found.size + (theirs ? 1 : 0) > 1) return null;
   const whom = theirs ?? (found.size ? null : whomIn(plain));
-  if (!found.size && !whom) return whoAsked(plain);
+  if (!found.size && !whom) {
+    const [, one, two] = plain.match(THAT_ONE) ?? plain.match(BEGINS_WITH) ?? plain.match(OWNS) ?? plain.match(WITH_A_WORD) ?? plain.match(CALLS) ?? [];
+    const [, name] = one || two ? [] : plain.match(CALLS_A_NAME) ?? [];
+    if (name && !FITS_AFTER.has(name.toLowerCase()) && !NO_NAME.has(name.toLowerCase()) && !NOT_WHOM.has(name.toLowerCase()) && !NO_PERSON.has(name.toLowerCase())) return person(name);
+    return whoAsked(plain) ?? (one || two ? person(one ?? two, undefined, plain) : justAName(plain));
+  }
   const she = /\b(?:she|her|hers)\b/iu.test(plain);
   const he = /\b(?:he|him|his)\b/iu.test(plain);
   const word = she === he ? undefined : she ? "she" : "he";
   const named = !theirs && found.size ? withAName(plain) : null;
-  return named ? person(named, word ?? person([...found.values()][0])?.word) : person(whom ?? [...found.values()][0], word);
+  return named ? person(named, word ?? person([...found.values()][0])?.word) : person(whom ?? [...found.values()][0], word, plain);
 }
 
 /** Without an AI: is the last message still not sent? */

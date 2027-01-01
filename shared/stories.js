@@ -26,5 +26,5 @@ export const STORIES = {
   },
 };
 
-/** Is this visit one of the examples? They never count for "I sent it", and not for the four visits a day. */
+/** Is this visit one of the examples? They never count for "I sent it", and not for the visits of a day. */
 export const isExample = (first) => Object.values(STORIES).some((story) => story.first === first);
