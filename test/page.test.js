@@ -58,7 +58,7 @@ test("the visits that can be watched are whole: his words are counted, the texts
     assert.ok(seconds > 0 && all("next")[0].label, id);
     assert.equal(hisWordsIn(story.message, all("he").flat()), 0, id);
   }
-  assert.deepEqual(RUNS.owe.find((step) => step.done).done.missing, "i was ashamed");
+  assert.deepEqual(RUNS.owe.find((step) => step.done).done.list.map(({ words }) => words), ["i owe femi 40k", "sorry i disappeared"]);
   assert.equal(RUNS.thanks.find((step) => step.done).done.lines[0], "It's all there.");
 });
 

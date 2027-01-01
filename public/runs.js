@@ -62,25 +62,18 @@ export const RUNS = {
      {
       "words": "sorry i disappeared",
       "there": true
-     },
-     {
-      "words": "i was ashamed",
-      "there": false
      }
     ],
-    "lines": [
-     "You told me:",
-     "Does Femi know?"
-    ],
-    "left": 25,
-    "missing": "i was ashamed"
+    "lines": [],
+    "left": 31,
+    "missing": ""
    }
   },
   {
    "end": {
     "name": "Femi",
-    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. Please ask how Femi is. That's all.",
-    "seconds": 1.5
+    "letter": "Hello, you. It gets easier after the first minute. I had sixty words and spent them like a tourist. Don't spend them all on hello. I did. Ask how Femi is.",
+    "seconds": 1.2
    }
   },
   {
@@ -147,8 +140,8 @@ export const RUNS = {
   {
    "end": {
     "name": "your aunt",
-    "letter": "Here's everything I've learned. It won't take long. Ask first, and talk later. I did it the other way round. Please ask how their aunt is. I've been here a few minutes and I have opinions already. Bye.",
-    "seconds": 0.9
+    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. It's better from the one who was there. Please ask how their aunt is. I had a good minute here.",
+    "seconds": 1.9
    }
   },
   {
@@ -208,9 +201,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I'm the wrong person. I'm not even a person."
+    "I'd sound like somebody who has never met your boss. I haven't."
    ],
-   "left": 18,
+   "left": 15,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -223,7 +216,7 @@ export const RUNS = {
    "he": [
     "Still you."
    ],
-   "left": 16,
+   "left": 13,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -243,15 +236,15 @@ export const RUNS = {
     "lines": [
      "It's all there."
     ],
-    "left": 13,
+    "left": 10,
     "missing": ""
    }
   },
   {
    "end": {
     "name": "your boss",
-    "letter": "It's better from the one who was there. Ask how their boss is.",
-    "seconds": 1.2
+    "letter": "Hello, you. Please ask how their boss is. Good luck.",
+    "seconds": 1.7
    }
   },
   {
