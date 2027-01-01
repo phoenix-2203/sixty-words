@@ -13,6 +13,7 @@ import { Groq } from "../server/groq.js";
 import { Known, keyOf } from "../server/known.js";
 import { Limits } from "../server/limits.js";
 import { Mind } from "../server/mind.js";
+import { OwnAi } from "../server/own-ai.js";
 import { Sent } from "../server/sent.js";
 import { Visits } from "../server/visits.js";
 import { STORIES } from "../shared/stories.js";
@@ -38,7 +39,7 @@ const sprites = new LocalSprites();
 const visits = new Visits({
   sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, judges: config.JUDGES, known }),
   limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }), sent: new Sent({ file: join(folder, "sent.json") }),
-  awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10, asks: config.ASKS,
+  awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10, asks: config.ASKS, own: new OwnAi(),
 });
 
 for (const [id, story] of Object.entries(STORIES)) {

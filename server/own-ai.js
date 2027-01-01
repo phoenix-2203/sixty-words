@@ -14,8 +14,8 @@ const PAGE = 65_536;
 
 /** Above this it is "maybe". On practice texts that were written to fool it, that stops about 1 of 10 ordinary ones. */
 const LIMIT = 0.9;
-/** Between these and the limit it is "unsure". Ordinary stories stay far below 0.25, short answers can't be read that well. */
-const UNSURE = { story: 0.25, answer: 0.5 };
+/** Between these and the limit it is "unsure". Ordinary stories stay far below 0.25. An answer needs six words, or it can't be read that well. */
+const UNSURE = { story: { from: 0.25, words: 4 }, answer: { from: 0.8, words: 6 } };
 
 export class OwnAi {
   #memory;
@@ -33,9 +33,11 @@ export class OwnAi {
    * @returns {Promise<"fine" | "unsure" | "maybe">} One, two or three words can't tell us anything.
    */
   async reads(text, { story = false } = {}) {
-    if (plain(text).trim().split(" ").length < 4) return "fine";
+    const { length } = plain(text).trim().split(" ");
+    if (length < 4) return "fine";
     const danger = await this.danger(text);
-    return danger > LIMIT ? "maybe" : danger > UNSURE[story ? "story" : "answer"] ? "unsure" : "fine";
+    const unsure = UNSURE[story ? "story" : "answer"];
+    return danger > LIMIT ? "maybe" : danger > unsure.from && length >= unsure.words ? "unsure" : "fine";
   }
 
   /** How likely is danger in this text, from 0 to 1? In a long text the worst part counts. */
