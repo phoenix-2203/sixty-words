@@ -1,0 +1,400 @@
+/* One quiet desk in the light of one window. Phone first. */
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+html { background: var(--desk); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--desk) url("art/desk.webp");
+  background-blend-mode: multiply;
+  color: var(--ink-deep);
+  font: 400 var(--size-text) / 1.42 var(--plain);
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
+
+p, h1, h2, h3 { margin: 0; text-wrap: pretty; }
+h1, h2 { font-weight: 560; letter-spacing: -0.024em; text-wrap: balance; }
+h1:focus, h2:focus { outline: none; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--ink-deep); outline-offset: 3px; }
+.for-ears { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* The light lies on everything that belongs to the desk. Words that lie on the desk itself stay above it. */
+#light { position: fixed; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; z-index: 5; }
+header, .front, #steps, .what, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yours h2 { position: relative; z-index: 10; }
+
+/* ---- the desk: one column on a phone ---- */
+
+#desk { display: flex; flex-direction: column; gap: 12px; width: min(100%, 470px); min-height: 100vh; min-height: 100dvh; margin: 0 auto; padding: 14px 16px max(22px, env(safe-area-inset-bottom)); }
+
+header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.name { font: 27px / 1 var(--hand); }
+
+.front { margin-top: min(1.6vh, 14px); }
+h1 { font-size: var(--size-title); line-height: 1.04; }
+.front p { margin: 9px 0 4px; font-size: var(--size-promise); line-height: 1.34; }
+
+/* where you are: tell him, he asks, you write it */
+#steps { display: grid; grid-template-columns: 0.95fr 1.05fr 1.05fr; gap: 9px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+#steps[hidden] { display: none; }
+#steps li { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-content: start; padding-top: 7px; border-top: 3px solid var(--ink-line); counter-increment: step; font-size: 14.5px; line-height: 1.24; }
+#steps li::before { content: counter(step); font-weight: 700; }
+#steps b { font-weight: 680; white-space: nowrap; }
+#steps span { grid-column: 2; }
+#steps .over { border-color: var(--ink); }
+#steps .over::before { content: "\2713"; }
+#steps [aria-current] { border-color: var(--mark); }
+:is([data-part="talk"], [data-part="write"]) #steps span { display: none; }
+
+/* what to write here. It stays there while you type */
+.what { margin-top: 2px; }
+.what label { display: block; font-size: 19px; font-weight: 680; line-height: 1.24; }
+#like { margin-top: 3px; font-size: 16px; line-height: 1.34; }
+#mine:has(.what) { gap: 10px; }
+#starts { justify-content: flex-start; gap: 7px; }
+#starts .quiet { min-height: 40px; padding: 2px 13px 4px; font-size: 15.5px; }
+.under { text-align: center; text-wrap: balance; }
+#then { margin: 0; }
+@media (max-height: 690px) and (max-width: 899px) { /* a low screen: the easy starts are one row that you can push aside */
+  #starts { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+  #starts .quiet { flex: none; }
+}
+@media (max-height: 690px) and (max-width: 899px) { #steps span { display: none; } }
+@media (max-height: 600px) and (max-width: 899px) { /* an iPhone SE: the box comes before the easy starts, or nobody would see it */
+  #starts { order: 1; }
+  #mine > .pill { order: 2; }
+}
+
+/* You have written to several people: one envelope for each. The names are in his handwriting */
+#letters { display: none; }
+[data-stage="letters"] > :is(.front, #steps, #mine, #ways, #reader, [data-in="first hello"]:not(header)) { display: none; }
+[data-stage="letters"] #letters { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+#letters .front p { margin-bottom: 0; }
+#letters ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr)); gap: 13px; width: 100%; margin: 0; padding: 0; list-style: none; }
+#letters li:nth-child(odd) { rotate: -0.8deg; }
+#letters li:nth-child(even) { rotate: 0.9deg; }
+#letters li button { --flap: var(--ink-line) calc(50% + 0.8px), transparent calc(50% + 1.6px); display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; width: 100%; min-height: 116px; padding: 52px 12px 10px; border: 0; border-radius: 3px;
+  background: linear-gradient(to top right, transparent calc(50% - 0.8px), var(--flap)) 0 0 / 50% 44px no-repeat, linear-gradient(to top left, transparent calc(50% - 0.8px), var(--flap)) 100% 0 / 50% 44px no-repeat, var(--paper) url("art/paper.webp");
+  box-shadow: 0 0 1px var(--shadow-near), 0 8px 16px -4px var(--shadow-near); text-align: center; transition: translate 0.18s var(--ease); }
+#letters li button:active { translate: 0 2px; }
+@media (hover: hover) and (pointer: fine) { #letters li button:hover { translate: 0 -3px; } }
+#letters li b { font: 400 27px / 1 var(--hand); overflow-wrap: anywhere; }
+#letters li span { font-size: 14.5px; line-height: 1.3; }
+#letters li span:empty { display: none; }
+
+/* "Try a ready story": what is filled in is marked as an example, the whole time */
+#story { position: relative; z-index: 10; display: flex; align-items: center; gap: 9px; margin-bottom: -4px; font-size: 15px; }
+#story[hidden] { display: none; }
+#story b { padding: 1px 9px 2px; border-radius: 99px; background: var(--ink); color: var(--paper); font-weight: 600; }
+#story button { min-height: 40px; margin-left: auto; padding: 0 4px; border: 0; background: none; font-size: 15px; text-decoration: underline 1px; text-underline-offset: 0.25em; }
+#stories form { gap: 10px; }
+#stories .quiet { background: var(--covered); }
+
+.small { font-size: var(--size-small); line-height: 1.38; }
+#reader { margin-top: 2px; }
+
+/* ---- paper ---- */
+
+.paper {
+  position: relative;
+  z-index: 1;
+  background: var(--paper) url("art/paper.webp");
+  color: var(--ink);
+  border-radius: 2px;
+  box-shadow: 0 0 1px var(--shadow-near), 0 9px 18px -4px var(--shadow), 6px 22px 36px -10px var(--shadow);
+}
+.hand { font: var(--size-hand) / 1.12 var(--hand); }
+
+textarea, input { display: block; width: 100%; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; resize: none; caret-color: var(--mark); }
+textarea { font-size: var(--size-write); line-height: 1.36; overflow: hidden; }
+textarea:focus, input:focus { outline: none; }
+textarea::placeholder, input::placeholder { color: var(--ink-hint); opacity: 1; }
+.paper[data-room]:not([data-room=""])::after { content: attr(data-room); display: block; margin-top: 7px; font-size: 14.5px; font-weight: 560; line-height: 1.3; }
+.paper:has(textarea, input) { outline: 1.5px solid var(--ink-line); outline-offset: -1.5px; } /* so it looks like something to write on */
+.paper:has(textarea:focus, input:focus) { outline: 0; box-shadow: 0 0 0 2.5px var(--ink), 0 9px 18px -4px var(--shadow); }
+
+form { display: flex; flex-direction: column; gap: 14px; }
+.strip { padding: 15px 16px 14px; rotate: -0.35deg; }
+
+/* ---- things to press ---- */
+
+.pill {
+  width: 100%;
+  min-height: 58px;
+  padding: 13px 24px 15px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 20px;
+  font-weight: 620;
+  line-height: 1.1;
+  box-shadow: 0 10px 22px -4px var(--shadow-near);
+  transition: translate 0.18s var(--ease), opacity 0.2s;
+}
+.pill:active, .pill.pressed { translate: 0 2px; box-shadow: 0 3px 8px -2px var(--shadow-near); }
+.pill:disabled { opacity: 0.42; cursor: default; }
+@media (hover: hover) and (pointer: fine) { .pill:hover:not(:disabled) { translate: 0 -2px; } }
+
+.quiets { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.quiet { min-height: 46px; padding: 2px 17px 4px; border: 0; border-radius: 99px; background: var(--veil); font-size: 16.5px; font-weight: 560; line-height: 1.15; transition: background-color 0.18s; }
+.quiet:active, .quiet.pressed { background: var(--paper); }
+@media (hover: hover) and (pointer: fine) { .quiet:hover { background: var(--paper); } }
+
+/* No AI has read your words, so this stands right above the box. */
+.above { align-self: center; background: var(--paper); }
+#links { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 14px; }
+#links button { min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 14.5px; text-decoration: underline 1px; text-underline-offset: 0.25em; }
+
+/* ---- the view from your desk: the house across the street, and his computer on your sill ---- */
+
+#street { position: absolute; z-index: 6; inset: 0 0 auto; height: var(--street); overflow: hidden; pointer-events: none; background: var(--wall); box-shadow: 0 12px 26px -10px var(--shadow-near); }
+#street canvas { display: block; width: 100%; height: 100%; }
+
+/* what is written on the wall or on the sill */
+[data-part="first"] :is(.name, h1), [data-part="hello"] .name, :is([data-part="talk"], [data-part="write"]) #steps, #sheet { color: var(--on-wall); }
+:is([data-part="talk"], [data-part="write"]) #steps li { border-color: var(--on-wall-line); }
+:is([data-part="talk"], [data-part="write"]) #steps .over { border-color: var(--on-wall); }
+:is([data-part="talk"], [data-part="write"]) #steps [aria-current] { border-color: var(--lamp); }
+
+:is([data-part="first"], [data-part="hello"]) header .quiet { background: var(--covered); }
+
+/* his sixty words: the dots are on his screen, and here is the number */
+#sheet { position: absolute; z-index: 10; top: calc(var(--street) - 27px); left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 560; line-height: 25px; }
+.count b { font: 400 25px / 1 var(--hand); }
+
+@media (max-width: 379px) { #steps li { font-size: 12.5px; column-gap: 4px; } .front p { font-size: 16.5px; } }
+@media (max-width: 899px) {
+  #desk { --street: 222px; --windows: 156px; }
+  #desk[data-part="first"] { --street: calc(72px + 2.08 * var(--size-title) + var(--windows)); }
+  #desk:is([data-stage="ready"], [data-part="alone"]) { --street: 158px; }
+  #desk[data-stage="ready"] #steps { display: none; }
+  [data-part="first"] .front { margin-top: -8px; }
+  [data-part="first"] h1 { margin-bottom: calc(20px + var(--windows)); }
+  #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"], [data-part="last"]) { padding-top: calc(var(--street) + 12px); }
+  :is([data-part="talk"], [data-part="write"]) #steps, [data-part="hello"] header { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: min(100% - 32px, 438px); }
+}
+@media (max-height: 690px) and (max-width: 899px) { #desk { --windows: 128px; } }
+@media (max-height: 600px) and (max-width: 899px) { #desk { --windows: 104px; } }
+
+/* ---- what he says ---- */
+
+#his { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-height: 92px; padding: 4px 0; font: var(--size-hand) / 1.06 var(--hand); }
+#his p { text-wrap: balance; }
+#his i { display: inline-block; font-style: normal; }
+#his.two { font-size: calc(var(--size-hand) * 0.84); }
+#his span { display: inline-block; clip-path: inset(-30% 101% -30% -8%); }
+#his span.inked { clip-path: inset(-30% -10% -30% -8%); transition: clip-path 0.2s linear; }
+#his .reads { font: 460 18px / 1.4 var(--plain); opacity: 0.86; }
+#his .reads::after { content: "…"; }
+#his .shakes { font: 460 18px / 1.4 var(--plain); }
+#notice { padding: 13px 16px 14px; font-weight: 500; }
+
+/* "Hear him" is only there if the server has a voice for what he has just said. */
+#desk:not(.speaks) [data-does=voice] { display: none; }
+
+/* ---- what you say ---- */
+
+#slips { display: flex; flex-direction: column; align-items: flex-end; }
+#slips p { position: relative; z-index: 1; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; max-width: 90%; overflow: hidden; padding: 9px 14px 0; border-bottom: 10px solid transparent; rotate: 0.8deg; font-size: 16px; line-height: 1.36; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper) url("art/paper.webp"); color: var(--ink); box-shadow: 0 0 1px var(--shadow-near), 0 5px 10px -3px var(--shadow); }
+#slips p + p { margin-top: -7px; margin-right: 9px; rotate: -0.6deg; }
+
+/* ---- your message ---- */
+
+#write .paper { padding: 15px 18px 13px; rotate: 0.25deg; }
+.for { display: flex; align-items: baseline; gap: 0.36em; font-size: 17px; font-weight: 640; }
+.for input { flex: 1; font-weight: 640; text-decoration: underline 1.5px var(--ink-line); text-underline-offset: 0.26em; }
+#message { min-height: 5.44em; margin: 9px 0 10px; }
+@media (max-width: 899px) { /* the button stays in sight */
+  [data-part="write"] #slips p:not(:last-child) { display: none; }
+}
+#to-them { font-size: 15.5px; font-weight: 520; line-height: 1.35; margin-bottom: 4px; }
+.rule { font-size: 15.5px; font-weight: 520; line-height: 1.35; }
+
+/* ---- "I'm done": is this what you want to send? ---- */
+
+#sure, #more, #fact, #ready { display: none; }
+[data-stage="ready"] :is(#slips, #ways, #notice, .rule, #then) { display: none; }
+[data-stage="ready"]:not([data-edited]) #write > .pill, [data-edited] #ready { display: none !important; }
+[data-stage="ready"] :is(#sure, #fact:not(:empty)) { display: block; }
+[data-stage="ready"] :is(#more:has(button), #ready) { display: flex; flex-direction: column; gap: 10px; }
+[data-stage="ready"] #his:empty { display: none; }
+[data-stage="ready"] #his { min-height: 0; }
+#desk[data-stage="ready"] #message { min-height: 1.36em; }
+#sure { position: relative; z-index: 10; font-size: 27px; line-height: 1.1; }
+#more { position: relative; z-index: 10; }
+#more p { font-size: 16.5px; line-height: 1.34; }
+#more .small:empty { display: none; }
+#more p:first-child { font-weight: 640; }
+#more .quiets { justify-content: flex-start; gap: 8px; }
+#more button { display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; min-height: 44px; padding: 9px 16px 11px 13px; border: 0; border-radius: 22px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink), 0 6px 12px -4px var(--shadow); font-size: 17px; font-weight: 560; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+#more button::before { content: "+"; font-weight: 740; color: var(--mark); }
+#more button[aria-pressed="true"] { background: var(--covered); box-shadow: none; }
+#more button[aria-pressed="true"]::before { content: "\2713"; color: var(--ink); }
+
+/* a true sentence against the fear, on a yellow note */
+#fact { position: relative; z-index: 10; padding: 12px 16px 13px; rotate: -0.7deg; background: var(--note); color: var(--ink-deep); border-radius: 2px; box-shadow: 0 0 1px var(--shadow-near), 0 8px 16px -5px var(--shadow-near); font-size: 16.5px; line-height: 1.36; }
+#fact h3 { font: 400 29px / 1.05 var(--hand); letter-spacing: 0; margin-bottom: 4px; }
+#fact a { color: inherit; white-space: nowrap; }
+
+.plan:empty { display: none; }
+.plan { overflow-wrap: anywhere; }
+.plan span { display: block; }
+#state .plan { max-width: 30rem; margin: 14px auto 0; text-align: center; font-size: 17px; line-height: 1.4; text-wrap: balance; }
+.pill.second { background: var(--paper); color: var(--ink); }
+
+/* The third ready story: he has said no, and you can try to trick him. */
+#trick { display: none; }
+[data-stage="trick"] #trick { display: flex; }
+[data-stage="trick"] :is(#ways, #slips, .rule, #then, #write > .pill) { display: none; }
+#trick .quiet { align-self: center; }
+
+/* ---- the end ---- */
+
+.both { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; align-items: start; margin-top: min(4vh, 30px); }
+.both .paper { min-height: 206px; max-height: 60vh; overflow: auto; padding: 13px 13px 18px; }
+.both h3 { margin-bottom: 9px; font-size: 14.5px; font-weight: 640; line-height: 1.22; letter-spacing: 0; }
+.both p { font-size: 17px; line-height: 1.36; white-space: pre-wrap; overflow-wrap: anywhere; }
+.rough { rotate: -1.7deg; color: var(--ink-soft); }
+.done { rotate: 1.1deg; margin-top: 16px; font-weight: 480; }
+.both p + p { margin-top: 8px; }
+:is(.both, .there) u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+.not-there { color: var(--ink-soft); }
+:is(.not-there, #in-it) b { font-weight: 740; color: var(--ink-deep); }
+#in-it u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+.rough u { color: var(--ink); font-weight: 560; }
+.both #stamp { width: fit-content; margin: 18px -2px 0 auto; padding: 5px 9px 7px; rotate: -5deg; border: 2.5px solid var(--mark); border-radius: 5px; color: var(--mark); font-size: 16px; font-weight: 780; line-height: 1.12; text-align: center; white-space: pre-line; }
+#stamp:empty { display: none; }
+#none { margin: 20px 0 12px; font-size: var(--size-none); font-weight: 620; letter-spacing: -0.022em; line-height: 1.08; text-align: center; }
+#back { margin: 0 0 10px; text-align: center; text-wrap: balance; }
+#last .pill { margin-bottom: 14px; }
+#state { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 18px; }
+#state:not(:has(> :not([hidden], :empty))) { display: none; }
+#copied { font-size: 19px; font-weight: 660; line-height: 1.3; text-align: center; text-wrap: balance; }
+#copied:empty { display: none; }
+[data-copy] #steps { display: none; }
+.people { margin: 0 0 12px; text-align: center; }
+#remind { position: relative; z-index: 10; margin: 0 0 18px; text-align: center; text-wrap: balance; }
+#remind .quiets { margin: 9px 0 8px; }
+#remind p:first-child, #comes { font-weight: 640; }
+#comes { position: relative; z-index: 10; margin: 0 0 14px; text-align: center; text-wrap: balance; }
+#comes:empty { display: none; }
+#proof { min-height: 2.8em; margin: 0 0 14px; text-align: center; text-wrap: balance; }
+
+#yours { display: flex; flex-direction: column; gap: 18px; margin: auto 0; }
+#yours h2 { font-size: 30px; }
+#yours .hand { padding: 22px 22px 28px; rotate: -0.6deg; font-size: 30px; line-height: 1.2; }
+
+#help { margin: auto 0; padding: 26px 24px 24px; z-index: 10; }
+#help h2 { font-size: 27px; }
+#help p { margin-top: 11px; }
+#help .quiet { margin-top: 12px; box-shadow: inset 0 0 0 1.5px var(--ink); }
+
+/* ---- "Watch one first": the bar that says that it is an example ---- */
+
+#example { position: fixed; z-index: 30; inset: auto 0 max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; justify-content: space-between; gap: 14px; width: min(calc(100vw - 28px), 400px); margin: 0 auto; padding: 7px 7px 7px 20px; border-radius: 99px; background: var(--ink-deep); color: var(--paper); font-weight: 560; box-shadow: 0 12px 30px -6px var(--night); }
+#example .quiet { background: var(--paper); color: var(--ink); }
+
+/* ---- behind a tap ---- */
+
+dialog { width: min(calc(100vw - 28px), 540px); max-height: calc(100dvh - 40px); padding: 24px 22px 20px; border: 0; border-radius: 4px; background: var(--paper) url("art/paper.webp"); color: var(--ink); box-shadow: 0 30px 80px -10px var(--ink-deep); }
+dialog::backdrop { background: var(--night); }
+dialog h2 { font-size: 25px; }
+dialog p { margin-top: 11px; }
+dialog h3 { margin-top: 20px; font-size: 17.5px; font-weight: 680; }
+dialog h3 + p { margin-top: 4px; }
+dialog ol { margin: 12px 0 0; padding-left: 1.35em; }
+dialog li { padding-left: 0.25em; margin-top: 6px; }
+dialog li::marker { font-weight: 680; }
+#look { margin-top: 14px; }
+#look .quiet { background: var(--covered); }
+#computer { max-height: 42vh; margin-top: 12px; padding: 12px 14px; overflow: auto; overscroll-behavior: contain; border-radius: 3px; background: var(--ink-deep); color: var(--paper); font: 13.5px / 1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+dialog .hand { font-size: 30px; line-height: 1.2; margin-top: 14px; }
+dialog form { margin-top: 20px; gap: 4px; }
+
+/* ---- a wide window: his side on the left, yours on the right ---- */
+
+@media (min-width: 900px) {
+  #desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: 20px 64px; width: min(100%, 1180px); padding: 28px 40px 40px; }
+
+  header { position: fixed; inset: 20px 40px auto; }
+  .name { font-size: 36px; }
+
+  [data-part="first"] { justify-items: center; }
+  [data-part="first"] > :not(#street) { grid-column: 1 / -1; width: min(100%, 820px); }
+  [data-part="first"] :is(header, #story) { width: auto; }
+  [data-part="first"] #steps { gap: 22px; margin-bottom: 8px; }
+  .front p { text-wrap: balance; }
+  #steps li { font-size: 17px; }
+  :is([data-part="talk"], [data-part="write"]) #steps { position: fixed; top: 26px; left: 40px; }
+  :is([data-part="talk"], [data-part="write"]) #steps li { font-size: 15px; }
+  .what label { font-size: 23px; }
+  #like { font-size: 18px; }
+  [data-part="first"] .what { text-align: center; }
+  [data-part="first"] #starts { justify-content: center; }
+  .under { text-align: left; }
+  .front { margin: 0; text-align: center; }
+  .front p { margin: 20px 0 8px; }
+  #reader { text-align: center; }
+  #letters ul { grid-template-columns: repeat(auto-fit, minmax(170px, 190px)); justify-content: center; gap: 20px; }
+  #letters li b { font-size: 32px; }
+
+  [data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"] { grid-template-areas: "his" "slips" "paper" "ways" "reader" "links"; }
+  #desk[data-part="alone"] { grid-template-areas: "notice" "slips" "paper" "ways" "links"; }
+  #his { grid-area: his; min-height: 150px; }
+  #notice { grid-area: notice; }
+  #slips, #sure { grid-area: slips; }
+  :is([data-part="hello"], [data-part="talk"], [data-part="listen"], [data-part="alone"]) #mine, #write, #trick { grid-area: paper; }
+  #story { position: fixed; top: 22px; left: 50%; translate: -50% 0; }
+  #desk:has(#story:not([hidden])) { padding-top: 76px; }
+  :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) > .quiets { grid-area: ways; justify-content: flex-start; }
+  [data-part="hello"] #reader { grid-area: reader; text-align: left; justify-self: start; }
+  #links { grid-area: links; justify-self: start; }
+  :is([data-part="first"], [data-part="last"], [data-part="yours"]) #links { grid-area: auto; grid-column: 1 / -1; justify-self: center; }
+  /* the first page: the house on both sides of the question */
+  #desk[data-part="first"] { --street: clamp(276px, 34vh, 350px); align-content: start; gap: 18px; padding-top: 0; }
+  [data-part="first"] .front { position: relative; z-index: 10; height: var(--street); display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--on-wall); }
+  [data-part="first"] h1 { max-width: 11.6em; }
+  [data-part="first"] .front p { max-width: 27em; margin: 14px 0 0; }
+
+  /* a visit: the window on the left, and your desk on the right */
+  #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) { --view: 46vw; width: 100%; grid-template-columns: minmax(0, 640px); justify-content: center; padding: 44px 56px 44px calc(var(--view) + 56px); }
+  :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) #street { position: fixed; inset: 0 auto 0 0; width: var(--view); height: auto; box-shadow: 14px 0 34px -12px var(--shadow-near); }
+  #sheet { position: fixed; top: auto; bottom: 20px; right: auto; width: var(--view); font-size: 19px; }
+  .count b { font-size: 34px; }
+  :is([data-part="talk"], [data-part="write"]) #steps { width: calc(var(--view) - 80px); }
+  #desk[data-part="last"] { --street: clamp(190px, 26vh, 250px); align-content: start; padding-top: calc(var(--street) + 26px); }
+  #sure { font-size: 40px; }
+  #more p { font-size: 18px; }
+  #more button { font-size: 19px; }
+  #fact { padding: 16px 22px 18px; font-size: 18px; }
+  #fact h3 { font-size: 36px; }
+
+  .strip { padding: 20px 24px 19px; }
+  .pill { font-size: 22px; max-width: 430px; }
+  [data-part="first"] .pill { align-self: center; }
+  #write .paper { padding: 22px 26px 18px; }
+  .for { font-size: 20px; }
+
+  #last { grid-column: 1 / -1; width: min(100%, 980px); margin: 0 auto; }
+  .both { gap: 34px; margin-top: 0; }
+  .both .paper { min-height: 300px; max-height: 52vh; padding: 24px 28px 30px; }
+  .both h3 { font-size: 19px; margin-bottom: 14px; }
+  .both p { font-size: 25px; }
+  .both #stamp { font-size: 24px; padding: 8px 15px 11px; white-space: normal; }
+  .done { margin-top: 26px; }
+  #none { margin: 34px 0 20px; }
+  #last { text-align: center; }
+  #last .paper { text-align: left; }
+  #back { font-size: 20px; }
+  #yours, #help { grid-column: 1 / -1; width: min(100%, 620px); margin: 0 auto; }
+  #yours .hand, dialog .hand { font-size: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
