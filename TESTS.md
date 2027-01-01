@@ -54,11 +54,11 @@ Measured by hand, with small scripts that are not in the repo.
 
 | | First test, 31 December | Second test, 1 January, other stories and stricter rules |
 | - | - | - |
-| Something is missing, and he asks about it | 16 of 20 | 4 of 7 (the other 13 wait for free answers) |
+| Something is missing, and he asks about it | 16 of 20 | 5 of 9 (the other 11 wait for free answers) |
 | He must not ask, and he doesn't | 17 of 20 | 20 of 20 |
 | Wrong or harmful questions | **3** | 0 |
-| Lists with ticks, and lines in them that nobody had typed | 34, none | 20, none |
-| Middle time | 0.6 s | 0.7 s, the longest 1.6 s |
+| Lists with ticks, and lines in them that nobody had typed | 34, none | 22, none |
+| Middle time | 0.6 s | 0.8 s, the longest 1.6 s |
 | | **Not passed** | Not finished |
 
 The second AI gives one free answer every 14.4 minutes, so the second test takes a night. Until it has passed, the question stays switched off on the live page, and he only shows the ticks. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
@@ -102,7 +102,7 @@ Also measured by hand, in browsers without a person.
 | Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen. The box to type in is on the first screen, without scrolling, on all of them |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch an example first" | 27 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 115 KB in 24 files, measured on the real server |
+| Size of the first page | 116 KB in 24 files, measured on the real server |
 | All rules, without Fly and without AI (`npm test`) | 176 tests pass |
 | 3,000 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
@@ -137,7 +137,8 @@ It still misses 17 of 60. That is why the link to real people stands right above
 
 | What we saw | What we did |
 | - | - |
-| **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then. Nobody else has tried the new page yet |
+| **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
+| 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | "52 of his 60 words left", "Ask him to write it", "Send it opens your own apps", and the last page asks first of all: "Did you send it to your aunt? Only you can know." Nobody outside has tried the new page yet |
 | First test with forty stories: three times he asked about a secret or a lie | The question is switched off. Stricter rules, a second AI, and forty other stories |
 | 01:41: our own test used up the three free computers, and the page closed for everybody for a minute and a half | If one computer too many is asked for, only that visitor is asked to wait |
 | Somebody reloads the page while he reads their message: they stood in front of an empty page | The page waits for him and goes on |

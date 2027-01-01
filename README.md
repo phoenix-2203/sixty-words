@@ -2,7 +2,7 @@
 
 **An AI friend that helps you finally send it, in your own words. He won't write it for you.**
 
-![Four phone screens of one visit on the real server. One: "Which message do you keep putting off?", three steps, and above the box: "First, just tell the AI friend: who is it for, and what happened?" Two: he has 52 words left and asks "What would you say if it was easy?" Three: "You told the AI friend this, and it's in your message", with two ticks. Four: what you told him and what you wrote side by side, a stamp "16 words. He wrote 0.", and "He wrote none of this."](docs/one-visit.jpg)
+![Four phone screens of one visit on the real server. One: "Which message do you keep putting off?", three steps, and above the box: "First, just tell the AI friend: who is it for, and what happened?" Two: he has 52 of his 60 words left and asks "What would you say if it was easy?" Three: "You told the AI friend this, and it's in your message", with two ticks. Four: "Did you send it to Femi? Only you can know.", what you told him and what you wrote side by side, a stamp "16 words. He wrote 0.", and "He wrote none of this."](docs/one-visit.jpg)
 
 **[Try it: sixty-front-catao.sprites.app](https://sixty-front-catao.sprites.app)** (no login, best on a phone)
 
@@ -13,7 +13,7 @@ You need no story of your own: every text is filled in, and you only tap. Our pr
 | Tap this | You will see this | Our program, on the live page |
 | - | - | - |
 | "Try a ready story", "Money I owe", then always the dark button | Two small questions, then "Don't tell me. Tell Femi." At the end a stamp: "16 words. He wrote 0." | 7 taps, 11 seconds |
-| At its end: "In 1 minute". Then close the page (Android or a computer) | The next friend comes back by himself: "How is Femi?" | 10 of 10 came, 1.0 to 1.5 seconds late |
+| At its end: "In 1 minute (to try it)". Then close the page (Android or a computer) | The next friend comes back by himself: "How is Femi?" | 10 of 10 came, 1.0 to 1.5 seconds late |
 | "Try a ready story", "Make him write it" | He says no, three times. Then try to trick him in your own words | 12 taps, 17 to 21 seconds |
 | During a visit "How it works", then "Look into his computer". The same again after the end | His notes about you, read from his computer at that moment. After the end: 404, not found | |
 | "Watch an example first" | A real visit that plays by itself. Nobody has to be there for it | 27 seconds |
@@ -38,7 +38,7 @@ When you tap "I'm done", he reads your message once, next to everything that you
 
 Then you send it yourself: "Send it" opens your phone's own menu, and you choose the app and the person. The last page has a stamp on your message: "16 words. He wrote 0."
 
-If you press "Write it for me", he says no: "I have 31 words left. Femi would know they were mine."
+If you press "Ask him to write it", he says no: "I have 31 words left. Femi would know they were mine."
 
 He has only sixty words. Every word he says to you is missing from the letter that he leaves for the next friend, and the room gets a little darker. The letter is all that the next friend knows. It says who to ask about, so he begins: "How is Femi?" If you want, he comes back by himself, tomorrow or in three days.
 
@@ -84,7 +84,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 **What it doesn't do.**
 
 - An AI at Groq, a company in the USA, reads your words too, and deleting his computer changes nothing there. By [Groq's contract](https://console.groq.com/docs/legal/services-agreement) they are not used for training, and we have switched on [Zero Data Retention](https://console.groq.com/docs/your-data), so Groq doesn't store them. The usual forms of phone numbers, links and mail addresses are taken out first.
-- If you tap "Hear him", Deepgram, also a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. With every line we opt out of its training, and then it [keeps the line only until it is spoken](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program).
+- If you tap "Hear his voice", Deepgram, also a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. With every line we opt out of its training, and then it [keeps the line only until it is spoken](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program).
 - His first answer comes from our server, because his computer needs two to five seconds to start.
 - If you want him to come back by himself, our server keeps the address of your browser until that one message is out, and then deletes it. The signal that it sends is empty: no name and no text. "How is Femi?" comes from your own browser ([reminders.js](server/reminders.js), [sw.js](public/sw.js)). On an iPhone, your calendar reminds you instead, unless the page is on the Home Screen.
 - He would talk just as well without it. And you still have to believe our page when it says 404, or read the code.
@@ -96,7 +96,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 | One Sprite, always the same | The door: serves the page, brings him your words, asks the AI for him. Sleeps when nobody is there | [server](server) |
 | One Sprite for each friend | He lives there, with his notes. Made for one visit, deleted at the end | [friend](friend), [friends.js](server/friends.js) |
 | Sprites connector for Groq | Is somebody in danger, who is it for, is it serious, which question fits. The key stays with Fly, and this code never sees it | [groq.js](server/groq.js), [prompts.js](content/prompts.js) |
-| Sprites connector for Deepgram | His voice, only if you tap "Hear him". Nearly everything that he can say was recorded once, 181 small sounds. Only a sentence with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
+| Sprites connector for Deepgram | His voice, only if you tap "Hear his voice". Nearly everything that he can say was recorded once, 181 small sounds. Only a sentence with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
 | Our own small AI | Reads every text for danger on the server itself, so it is there when Groq isn't. 33 million numbers, trained for this, with an engine in 150 lines of C | [own-ai](own-ai), [own-ai.js](server/own-ai.js) |
 | A Sprites automation | Wakes the server when the next friend is due tomorrow or in three days. For "In 1 minute" the server simply stays awake | [reminders.js](server/reminders.js) |
 | A token that can only touch Sprites whose names begin with `friend-` | A mistake in this code can't delete anything else | [sprites.js](server/sprites.js) |
