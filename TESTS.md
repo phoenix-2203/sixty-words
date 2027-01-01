@@ -13,6 +13,7 @@ This part is from the morning of 1 January. Until then he asked one or two quest
 | The ways that he can go, each with its answers ([visit.test.js](test/visit.test.js)) | 20 talks, word for word |
 | 3,000 invented talks with any answers in any order, in the same test | Every one of them ends with "Tell your aunt." or whoever it is for. Never more than six questions, and his letter always has the rest of his sixty words |
 | Eight stories played from the first word to the copied message as a stranger would type them, without any AI at Groq (12:13 and 12:19): saying no, money, thanks, an old friend, a bad ending, a greeting, a boss, money back | The first time six of the eight went wrong somewhere, see [below](#what-went-wrong-and-what-we-did). Now all eight end with "Tell Tolu." or whoever it is for, with an example that fits and a study |
+| 167 more stories and first sentences in five sets, each one new, typed in many ways, also in Nigerian English, without any AI at Groq (13:20 to 13:45) | In 11 of 38, 7 of 25, 5 of 24, 6 of 40 and 5 of 40 he didn't know who it was for although it was said, or took the wrong person: "i need the sundays for my kids" became "Tell your kids." After each set we repaired what we saw, with a test. So with a new story, expect that he still asks "Who would you like to tell?" about once in eight, when he didn't have to. You can change the name above your message |
 | 97 ordinary answers to "What stops you?" and "What's the worst he could say?" (12:10), without Groq | Our own small AI stopped 10 of them and asked "Are you safe?", for example after "he tells me to leave him alone". A hard no is no danger, so [plain code](shared/harm.js) knows these now. 5 of the 97 still stop him. Three of them have "would kill me" in them, and that is how we want it |
 | 2,000 random visits with the new answers ([random.js](checks/random.js), 08:22 and 08:54), in which the AI is often busy and computers break | Nothing went wrong |
 | 53 talks with the answers that we could think of, read line by line | Eight of his replies and two of the studies didn't fit, and we changed them. The worst one: "What's the worst she could say?" *no* "Then nothing is in the way." |
@@ -81,7 +82,7 @@ What can go wrong: a line that should stay between them and him. So we wrote sto
 
 So the last row is not a fair test: the rules were repaired with these stories. The rows above show what to expect with new ones, from plain code alone. That is the state when the free AI has no answer left. Nothing is ever added without a tap.
 
-**The yellow note** with the study: nine sentences, each checked on the page of the study, the journal or the university, and a test with 30 stories for the right one ([page.test.js](test/page.test.js)).
+**The yellow note** with the study: nine sentences, each checked on the page of the study, the journal or the university, and a test with 40 stories for the right one ([page.test.js](test/page.test.js)).
 
 **Before 1 January, 11:46** this page looked different: everything that somebody had typed stood next to the message, one line of it could be bold, and for some hours he could also ask about it. In two tests with forty stories he asked three times about a secret or a lie, so we never switched that question on for good. And one of our first three people didn't see what the page wanted from them. That is why it is a question now, with lines to tap.
 
@@ -127,7 +128,7 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch an example first" | 34 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 139 KB in 30 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 214 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 220 tests pass |
 | 5,000 random visits ([random.js](checks/random.js)), 2,000 of them with the new conversation: a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
@@ -163,6 +164,8 @@ It still misses 17 of 60. That is why the link to real people stands right above
 | - | - |
 | **1 January, 11:53. One of our first three people wrote four messages.** The next friend asked only about the last one: "How does he know which is which?" | Every message leaves its own letter, with a name and a time. You tap the one that you mean |
 | **11:53. The same person wanted to say no to somebody who had asked them out.** He asked "Who would you like to tell?", although they had said it. "he's a nice guy" became a name: "Tell He's a nice guy." After "i don't want to hurt him" he asked "And then you say?" And there was no study | "a guy asked me out" is "the guy" now. Only the answer right after his question can be a name. Kindness has its own way: "If it was you, would you want to know?" And a study about a clear no |
+| 13:10. The same person had probably run into another wall: one person could only have four visits a day. After that nobody comes, and the page showed no study | Eight visits a day, and the page shows the study also if nobody can come |
+| 13:35. In two more stories nobody wrote "ill" or "dying", and it was about that all the same: "my grandfather doesn't have much time", "my doctor asked me to call back". He asked "What's the worst he could say?" | He is careful with such sentences now too, and with "i'm scared to see him weak". A test has seven of them, and seven ordinary ones that look nearly the same |
 | 12:13. We played eight such stories ourselves. "i don't want to make it awkward" counted as an order to write it, because of "make it". "my friend tolu" was "your friend". The example for somebody who owes money was "can you send me half of it". Two stories had no study | All repaired, each with a test |
 | **10:32. The page before sending was a list, and one of our first three people asked: what should I do here?** | It asks one clear question now, "Is this what you want to send?", with your own lines to tap. And there is something to look at: the house, his computer on your window sill, and that person's window |
 | **1 January, 07:03. One of our first three people tried it with their own story** and saw nothing that they couldn't do alone | [He asks what stops you](#he-asks-what-stops-you) now, and stays with you until you have an answer to the worst reply |
@@ -195,7 +198,7 @@ It still misses 17 of 60. That is why the link to real people stands right above
 
 We also gave the first page, a whole visit and this repo to AI readers who knew nothing about it. **They are not people and not users.** With the first version of the page, 2 of 2 could not say why this is not just ChatGPT. Since "He won't write it for you." stands there, 3 of 3 new ones could. Most of the misses above were found by one of them, who played a tired judge. The last one, who tried what he asks now, said about its three visits: yes, a little, no.
 
-## Not tested, and what we know is weak
+## Not tested yet
 
 - Strangers. This is the biggest gap. Three people have tried it, and they all know each other.
 - A real iPhone and a real Android phone in a real hand, and the phone's own menu for sending on them.

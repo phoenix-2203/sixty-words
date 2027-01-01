@@ -102,7 +102,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 
 **What really happens when it is deleted.** When you copy or send your message, the whole computer goes, with him and his notes about you. We ask Fly.io for it until the answer is 404, not found, and the last page says how many seconds that took. What you typed stays in your browser until you close the tab, and his letters stay there until you delete them. The next friend is a new program on a new computer, and gets one letter and nothing else.
 
-**What it doesn't do.**
+**Who else sees your words.**
 
 - An AI at Groq, a company in the USA, reads your words too, and deleting his computer changes nothing there. By [Groq's contract](https://console.groq.com/docs/legal/services-agreement) they are not used for training, and we have switched on [Zero Data Retention](https://console.groq.com/docs/your-data), so Groq doesn't store them. The usual forms of phone numbers, links and mail addresses are taken out first.
 - If you tap "Hear his voice", Deepgram, also a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. With every line we opt out of its training, and then it [keeps the line only until it is spoken](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program).
