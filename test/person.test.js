@@ -77,6 +77,7 @@ test("a reason, a thing, a verb or a helpful friend is never the person", () => 
     "the barber messed up my hair": "the barber", "need to remind a client to pay the invoice": "your client", "want to thank the stranger who found my wallet": "the stranger", "i ghosted a girl i was dating": "the girl",
     "say no to my friend's business idea": "your friend", "i never thanked the nurses who took care of my dad": "your nurses", "mum im sorry i didnt call": "your mum", "Hey Tunde, sorry for yesterday": "Tunde", "write to my old school friend marta": "Marta",
     "my teenage daughter wont speak to me": "your daughter", "i said i'd help my friend move and i forgot": "your friend", "telling a friend i can't be her bridesmaid": "your friend", "i want to say hi to an old friend from school": "your old friend", "my son is being bullied and i want to write to his teacher": "his teacher",
+    "i want to tell my two sisters that i'm moving": "your two sisters", "my brothers never call me": "your brothers", "my sisters husband was rude to me": "your sister's husband", "my friends mum cooked for me": "your friend's mum", "my kids teacher is strict": "your kid's teacher", "my sisters wedding": "your sister",
     "my friend's mother died": "your friend", "i miss my baby sister": "your baby sister", "i want to tell my mentor that i got promoted": "your mentor", "wan tell my babe say i no fit come": "your babe", "i'm stressed because of my boss": "your boss",
   };
   for (const [text, label] of Object.entries(people)) assert.equal(found(text), label, text);

@@ -9,7 +9,7 @@ const THEY = "team lead(?:er)?|mentor|dentist|pharmacist|accountant|team.?mates?
 const SOMEBODY = "girl|woman|lady|guy|man|boy|kid|person|one|driver|cleaner|tailor|barber|hairdresser|postman|guard|gateman|lawyer|plumber|mechanic|waiter|waitress|cook|chef|trainer|instructor|agent|seller|nanny|babysitter|stranger";
 /** "my guy", "my tailor". Not "my one chance" */
 const MY_OWN = "girl|lady|guy|man|driver|cleaner|tailor|barber|hairdresser|lawyer|plumber|mechanic|trainer|instructor|nanny|babysitter";
-const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|younger|elder|eldest|only|dear|late|new|ex|baby|twin|half|step|foster|family|childhood|school|work|church|gym|uni|university|college|primary|secondary|high|music|football|maths?|english|science|history|driving|class|form|room|online|guy|girl|male|female|\\p{L}+(?:'s|s'))[ -])*";
+const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|younger|elder|eldest|only|dear|late|new|ex|two|three|four|other|baby|twin|half|step|foster|family|childhood|school|work|church|gym|uni|university|college|primary|secondary|high|music|football|maths?|english|science|history|driving|class|form|room|online|guy|girl|male|female|\\p{L}+(?:'s|s'))[ -])*";
 
 const RELATION = new RegExp(`^(?:${BEFORE}|(?:[\\p{L}-]+ ){1,2})(?:${SHE}|${HE}|${THEY})s?$`, "iu"); // also "old maths teacher" and "two sisters"
 const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
@@ -117,7 +117,7 @@ const CALLS = new RegExp(`^\\W*(?:(?:hey|hi|hello|dear|yo|ok|please|pls|good (?:
 /** "my son is being bullied and i want to write to his teacher" */
 const TO_HIS = new RegExp(`\\b(?:write|talk|speak|complain|apologi[sz]e|say (?:sorry|thanks|thank you|hi|hello)) to ((?:his|her|their) (?:${SHE}|${HE}|${THEY}))\\b`, "iu");
 /** "my teenage daughter": a word that he doesn't know stands between. The label goes without it, because it could be a rude one. */
-const WITH_A_WORD = new RegExp(`\\b(?:my|our) (?!(?:and|or|to|for|from|with|by|of|in|on|at|is|was|that|the)\\b)[\\p{L}-]{3,} (${SHE}|${HE}|${THEY})(?![\\p{L}'])`, "iu");
+const WITH_A_WORD = new RegExp(`\\b(?:my|our) (?!(?:and|or|to|for|from|with|by|of|in|on|at|is|was|that|the|${SHE}|${HE}|${THEY})s?\\b)[\\p{L}-]{3,} (${SHE}|${HE}|${THEY})(?![\\p{L}'])`, "iu");
 const CALLS_A_NAME = /^\W*(?:hey|hi|hello|dear) (\p{L}{3,14})(?:[,!.]+ | (?=(?:i|i'm|im|sorry|thank|thanks)\b))/iu;
 const OF_A_FRIEND = new RegExp(`\\b(?:my|our) ((?:\\p{L}+ )?(?:${SHE}|${HE}|${THEY}))(?:'s|s) (?:${SHE}|${HE}|${THEY}) (?:has |just |suddenly |recently )*(?:died|passed (?:away|on)|is dead|was buried)\\b`, "iu");
 const AFTER_IT = /\b(?:the |a )?(?:funeral|burial|death)\b/giu;
@@ -191,12 +191,14 @@ const NO_PERSON = new Set("hey yo sup test testing debt loan fees salary exam bi
 const A_REASON = /\b(?:because|bc|bcs|bcos|cos|coz|cuz) of (?:my|the|an?|his|her|their) (?:\p{L}+ )?\p{L}+/giu;
 const ONE_OF = /\bone of my ((?:\p{L}+ )?(?:friend|colleague|co.?worker|cousin|classmate|brother|sister|teacher|neighbou?r|student|aunt|uncle|client|customer|roommate|flatmate|niece|nephew|son|daughter))s\b/giu;
 
+/** Many people leave out the ' in "my sister's husband". */
+const NO_MARK = new RegExp(`\\b((?:my|our) (?:\\p{L}+ )?(?:${SHE}|${HE}|friend|neighbou?r|colleague|cousin|roommate|flatmate|classmate|teacher|kid|partner|ex))s (?=(?:${SHE}|${HE}|${THEY})\\b)`, "giu");
 const A_PARENT = "mum|mummy|mom|mommy|mother|mama|dad|daddy|father|papa";
 const BOTH = new RegExp(`\\bmy (?:${A_PARENT}) and (?:my )?(?:${A_PARENT})\\b`, "giu");
 
 /** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death: then he asks. */
 export function personIn(text) {
-  const words = String(text).replace(ONE_OF, "my $1").replace(BOTH, "my parents");
+  const words = String(text).replace(ONE_OF, "my $1").replace(BOTH, "my parents").replace(NO_MARK, "$1's ");
   const without = words.replace(A_REASON, "");
   return without === words || ENDED.test(words) ? find(words) : find(without) ?? find(words);
 }
@@ -211,7 +213,7 @@ function find(text) {
   const [, did] = plain.match(WHO_DID) ?? plain.match(TO_HIS) ?? [];
   if (did) return person(did, undefined, plain);
   const found = new Map();
-  for (const [, who] of plain.matchAll(new RegExp(`\\b(?:my|our) (${BEFORE}(?:${SHE}|${HE}|${THEY}|${MY_OWN}))(?![\\p{L}']|[ -]in[ -]law)`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);
+  for (const [, who] of plain.matchAll(new RegExp(`\\b(?:my|our) (${BEFORE}(?:(?:${SHE}|${HE})s?|${THEY}|${MY_OWN}))(?![\\p{L}']|[ -]in[ -]law)`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);
   const [, theirs] = plain.match(THEIRS) ?? [];
   if (theirs) found.delete(`${theirs.toLowerCase().split(" ").at(-1)}s`); // "my best friends birthday" is about one friend
   if (found.size + (theirs ? 1 : 0) > 1) return null;
