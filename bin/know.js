@@ -54,7 +54,7 @@ for (const [id, story] of Object.entries(STORIES)) {
   said.push(...step.lines ?? []);
   if (story.trick) for (const trick of ["", story.trick]) said.push(...(await visits.refuse(visit, step.who?.label ?? "", trick)).lines);
   const seen = await visits.check(visit, { message: story.message, who: step.who?.label ?? "" });
-  console.log(id, JSON.stringify({ said, phase: step.phase, who: step.who, care: step.care, seen: seen.list, out: seen.out, lines: seen.lines }));
+  console.log(id, JSON.stringify({ said, phase: step.phase, who: step.who, care: step.care, offered: seen.adds, lines: seen.lines }));
 }
 console.log(JSON.stringify(groq.limits));
 writeFileSync(process.argv[2], `${JSON.stringify(used, null, 1)}\n`);

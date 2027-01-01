@@ -115,9 +115,9 @@ export class Visit {
     this.lines.push({ you: text, ...(toHim && { toHim }), ...(aside && { aside }) });
   }
 
-  /** What they would say if it was easy, if that is something to say to the person. */
+  /** What they would say if it was easy, if that is something to say to the person. Some say it when he only asks for a name. */
   get easyAnswer() {
-    const asked = this.lines.findIndex(({ he }) => he === EASY);
+    const asked = this.lines.findLastIndex(({ he }) => he === EASY || (!this.who && FOR_A_NAME.includes(he)));
     const said = asked < 0 ? "" : this.lines[asked + 1]?.you ?? "";
     return countWords(said) > 2 && isToThem(said) ? said : "";
   }
@@ -243,11 +243,11 @@ export class Visit {
   }
 
   /**
-   * May he go on and ask what stops them? Only if he knows who it is for, and not on a serious day. That is also every day
-   * on which only our own small AI can read, and isn't sure.
+   * May he go on and ask what stops them? Only if he knows who it is for, or what they want to say, and not on a serious day.
+   * That is also every day on which only our own small AI can read, and isn't sure.
    */
   get digs() {
-    return Boolean(this.who) && !this.serious && this.questions < MOST_AT_ALL;
+    return Boolean(this.who || (!this.gone && this.easyAnswer)) && !this.serious && this.questions < MOST_AT_ALL;
   }
 
   /** Is what comes next only an answer? Then an AI has read their story before, or he is past the questions that need one. */

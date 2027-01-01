@@ -134,10 +134,11 @@ test("the true sentence before you send: it fits the message, or there is none, 
     kind("my aunt let me stay with her for a year. i never thanked her"), kind("i miss ada"), kind("we haven't talked since she moved"),
     kind("i owe femi 40k and i keep avoiding him", "sorry i disappeared"), kind("i lied to my brother about the car"),
     kind("i need to tell my boss i'm quitting", "i'm leaving at the end of the month"),
+    kind("merry christmas to my dad"), kind("i broke my sister's phone"), kind("my dad and i haven't talked in 3 years"),
     kind("my brother is getting married"), kind("she paid for my exam"), kind("my neighbour's music is too loud", "please turn it down after 10"), kind(""),
-  ], ["ask", "ask", "ask", "no", "no", "thanks", "miss", "miss", "honest", "honest", "honest", null, null, null, null]);
+  ], ["ask", "ask", "ask", "no", "no", "thanks", "miss", "miss", "honest", "honest", "honest", "hello", "honest", "miss", null, null, null, null]);
   for (const [afraid, found, address] of Object.values(FACTS)) {
-    assert.match(afraid, /^Afraid .*\?$/u); // it says why this note is there
+    assert.match(afraid, /^(?:Afraid|Is it) .*\?$/u); // it says why this note is there
     assert.match(found, /^[a-z].*\.$/u);
     assert.match(address, /^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov|www\.apa\.org|news\.uchicago\.edu)\//u);
   }

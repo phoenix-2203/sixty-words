@@ -91,16 +91,6 @@
    "ask": 3
   }
  },
- "0s-rCvdq6rNq3lbj_Ycy": {
-  "form": "may_ask",
-  "model": "openai/gpt-oss-120b",
-  "day": "2027-01-01",
-  "answer": {
-   "kept": "ashamed",
-   "line": "good",
-   "why": "They’d feel relieved you’re finally honest about your shame."
-  }
- },
  "yRoxKrtTjEgrtYwtFzCg": {
   "form": "read",
   "model": "qwen/qwen3.8-27b",

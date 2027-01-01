@@ -41,6 +41,11 @@ test("without an AI he finds one clear person, or asks", () => {
   assert.equal(found("my old boss was right and i never said it"), "your old boss");
   assert.equal(found("i nevr thankd my ant for lettin me stay"), "your aunt");
   assert.equal(found("my elder sista dey vex"), "your elder sister");
+  const more = {
+    "it's my mum's birthday": "your mum", "i forgot my best friends birthday last week": "your best friend", "i broke my sister's phone": "your sister", "i can't go to my cousin's wedding": "your cousin",
+    "i want to apologise to my ex. it ended badly": "your ex", "i miss my ex": "your ex", "i want to thank the nurse who looked after my baby": "your nurse", "thank the bus driver that waited for my mum": "the bus driver",
+  };
+  for (const [text, label] of Object.entries(more)) assert.equal(found(text), label, text);
   for (const text of ["my mum died", "i lost my dad in may", "my brother and my sister fight", "my ex blocked me", "sorry i forgot", "", "my phone is dead"]) assert.equal(found(text), null, text);
 });
 

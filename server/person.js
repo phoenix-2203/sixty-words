@@ -50,7 +50,7 @@ const small = (who) => who.split(" ").map((part) => (/^\p{Lu}.*'s$/u.test(part) 
 
 // ---- without any AI ----
 
-const ENDED = /\b(?:died|dead|death|dying|dies|passed (?:away|on)|late|lost|funeral|burial|buried|grave|blocked|ex|broke up|split up|not to (?:write|call|text))\b/iu;
+const ENDED = /\b(?:died|dead|death|dying|dies|passed (?:away|on)|late|lost|funeral|burial|buried|grave|blocked|not to (?:write|call|text))\b/iu;
 const SERIOUS = /\b(?:died|dead|death|dying|dies|die|kill\w*|funeral|burial|buried|grave|grief|griev\w*|mourn\w*|passed (?:away|on)|cancer|tumou?r|leuk\w*|chemo\w*|terminal|hospice|coma|transplant|dialysis|diabet\w*|epilep\w*|seizures?|asthma|malaria|typhoid|covid|infection|bleed\w*|paralys\w*|wheelchair|heart attack|heart failure|kidneys?|(?:lost|losing) (?:the|her|his|our|my|a) (?:baby|babies|child|son|daughter|mum|mom|dad|mother|father|husband|wife|brother|sister|friend)|stroke|dementia|alzheimer\w*|parkinson\w*|hiv|sickle|diagnos\w*|hospi\w*|icu|surgery|operation|blood tests?|test results?|biops\w*|lumps?|(?:body|brain|ct|mri) scans?|ill|illness|sick|sickness|disease|miscarr\w*|stillborn|abort\w*|suicid\w*|self.?harm\w*|overdos\w*|hurts? me|hits?|hitting|beats?|beating|slap\w*|punch\w*|rap(?:e|ed|ist)|abus\w*|molest\w*|assault\w*|threat\w*|stalk\w*|violen\w*|unsafe|danger\w*|blackmail\w*|accident|crash\w*|kidnap\w*|depress\w*|addict\w*|rehab)\b/iu;
 /** These can be serious or not: "i was scared you would laugh". If an AI has read the text, it decides. */
 const PERHAPS = /\b(?:scared|afraid|panic|alone|lonely)\b/iu;
@@ -131,16 +131,25 @@ function whomIn(plain) {
   return null;
 }
 
-/** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death or an end: then he asks. */
+/** "my mum's birthday", "my sister's phone": a message about it is for her. */
+const THEIRS = new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?:'s|s) (?:\\d+(?:st|nd|rd|th) )?(?:birthday|bday|wedding|party|graduation|engagement|invitation|dinner|phone|car|laptop|camera|book|bike|guitar|jacket|dress|shoes?|charger|umbrella|mug|plate|window|key|money|calls?|messages?|texts?|cooking|food|cake|joke|house|flat|dog|cat|plants?)\\b`, "iu");
+/** "the nurse who looked after my baby": then it isn't for the baby. */
+const WHO_DID = new RegExp(`\\b(?:thank(?:ed|ing)?|tell|ask|sorry to|thanks to|miss|find) (the (?:[\\p{L}-]+ )?(?:${SHE}|${HE}|${THEY}|${SOMEBODY})) (?:who|that)\\b`, "iu");
+
+/** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death: then he asks. */
 export function personIn(text) {
   const all = typed(String(text).replace(/[’`]/gu, "'"));
   const without = all.replace(THEIR_LOSS, "");
   const plain = without === all ? all : without.replace(AFTER_IT, "");
   if (ENDED.test(plain)) return null;
+  const [, did] = plain.match(WHO_DID) ?? [];
+  if (did) return person(did, undefined, plain);
   const found = new Map();
   for (const [, who] of plain.matchAll(new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?![\\p{L}'])`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);
-  if (found.size > 1) return null;
-  const whom = found.size ? null : whomIn(plain);
+  const [, theirs] = plain.match(THEIRS) ?? [];
+  if (theirs) found.delete(`${theirs.toLowerCase().split(" ").at(-1)}s`); // "my best friends birthday" is about one friend
+  if (found.size + (theirs ? 1 : 0) > 1) return null;
+  const whom = theirs ?? (found.size ? null : whomIn(plain));
   if (!found.size && !whom) return null;
   const she = /\b(?:she|her|hers)\b/iu.test(plain);
   const he = /\b(?:he|him|his)\b/iu.test(plain);

@@ -45,7 +45,7 @@ export const saysWhy = (text) => /\b(?:asham\w*|embarrass\w*|scared|afraid|nervo
 export const isEmpty = (text) => NOTHING.test(plain(text)) || DONT_KNOW.test(plain(text));
 
 /** "i'd cry", "i will keep quiet", "she will shout": what somebody would do, and nothing that they would say. */
-export const saysNothing = (text) => isEmpty(text) || /^\W*(?:that )?(?:he|she|they)(?:'ll|'d| will| would| might| is| are)\b/u.test(plain(text)) || /^\W*(?:then )?(?:i(?:'?ll| will|'?d| would)? )?(?:just )?(?:cry|die|faint|run|hide|leave|disappear|(?:keep |stay |be )?(?:quiet|silent|silence)|say nothing|not say|hang up)\b/u.test(plain(text));
+export const saysNothing = (text) => isEmpty(text) || /^\W*(?:that )?(?:he|she|they)(?:'ll|'d| will| would| might| is| are)\b/u.test(plain(text)) || /^\W*(?:then )?(?:i(?:'?ll| will|'?d| would)? )?(?:just )?(?:cry|die|faint|run|hide|leave|disappear|(?:keep |stay |be )?(?:quiet|silent|silence|calm)|say nothing|not say|hang up)\b/u.test(plain(text));
 
 /** "then i cry in the car": that answer would hurt. He doesn't say "See?" to that. */
 export const wouldHurt = (text) => /\b(?:cry|cried|crying|tears|sob\w*|heart ?broken|broken|break down|devastated|hurt|hurts|sad|die|hate myself)\b/u.test(plain(text));

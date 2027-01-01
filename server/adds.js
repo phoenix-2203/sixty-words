@@ -44,6 +44,8 @@ const FOR_A_BOSS = /\b(?:interview|another (?:company|job|place|offer)|new job|j
 
 /** What they would say, and not what they would do: "i only need it for rent", but not "beg her" */
 const SAYS = /^(?:i|i'?(?:m|ll|d|ve)|my|we|we'?(?:re|ll|ve)|you|your|sorry|thanks?|please|pls|abeg|it|it'?s|half|let|from|until|by|this|that)\b/u;
+/** What they are about to do with this message: "i want to wish you merry christmas" */
+const TO_DO = /^i (?:\p{L}+ )?(?:want|wanna|would like|need|have|plan|'?d like) (?:to )?(?:wish|congratulat|greet|invite|celebrate|surprise|write|text|call|tell|say|ask|thank|apologi[sz]e)/u;
 /** What they told the AI friend to do: "forget the party". And questions, because one of them is mostly the message itself. */
 const AN_ORDER = /^(?:forget|remember|tell|ask|say|do|does|did|don'?t|stop|make|help|write|give|send|go|call|try|keep|look|can|could|would|will|what|who|how|why|when|where|is|are)\b|\?\W*$/u;
 /** "i hope it doesn't rain" is nothing that they would miss. It has to be about the two of them. */
@@ -127,11 +129,11 @@ export function adds({ typed, answer = "", message, who, hides = false, not = ne
     const words = clean(toThem(own, who) ?? "");
     const small = plain(words), many = countWords(words);
     if (many < (/^i'?m /u.test(small) ? 2 : FEWEST_WORDS) || many > MOST_WORDS || words.length > LONGEST) return null;
-    if (not.has(piece) || (!isAnswer && isAboutWriting(words)) || isAboutOthers(words, who) || AN_ORDER.test(small)) return null;
+    if (not.has(piece) || (!isAnswer && isAboutWriting(words)) || isAboutOthers(words, who) || AN_ORDER.test(small) || TO_DO.test(small)) return null;
     if (!isAnswer && !/\b(?:i|i'?m|i'?ve|me|my|we|us|our|you|your)\b/u.test(small)) return null;
     if (HURTS.test(small) && !/\bdon'?t want to (?:disappoint|hurt|upset|lose) you\b/u.test(small)) return null;
     const forWhat = /^thank\w*/u.test(small);
-    const heart = (HEART.test(small) || WARM.test(small)) && !ONLY_A_HOPE.test(small) && !(forWhat && thanked);
+    const heart = forWhat ? !thanked && (WARM.test(small) || !THANKS.test(plain(message))) : (HEART.test(small) || WARM.test(small)) && !ONLY_A_HOPE.test(small);
     if (isAnswer ? !SAYS.test(small) : !heart && !(thanks ? KIND : SURELY_KIND).test(small)) return null;
     if (!isNew(forWhat ? small.replace(/^thank\w*(?: (?:you|u))?/u, "") : words, message, who, { atAll: !heart || forWhat })) return null;
     return { words, from: own, place: isAnswer ? 2 : heart ? 1 : 3 };
