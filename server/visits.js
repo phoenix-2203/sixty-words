@@ -194,7 +194,7 @@ export class Visits {
       const missing = this.asks ? line : "";
       if (line) seat.fine.push(print(addTo(words, line)));
       const answer = await this.#does(seat, "notice", { who: to, missing, complete });
-      return { ...answer, list, missing, shows: true, out: line && !missing ? [line] : [] };
+      return { ...answer, list: list.filter(({ words: one, there }) => there || one === missing), missing, shows: true, out: line && !missing ? [line] : [] };
     });
   }
 

@@ -448,6 +448,7 @@ test("“I'm done”: on the real page he doesn't ask. The line that is missing 
   const { left } = await visits.look(id);
   const seen = await visits.check(id, { message: MESSAGE, who: "Femi" });
   assert.deepEqual([seen.lines, seen.missing, seen.out, seen.shows, seen.left], [[], "", ["i was ashamed"], true, left]);
+  assert.ok(seen.list.every(({ there }) => there));
   assert.deepEqual(await visits.check(id, { message: `${MESSAGE} i was ashamed`, who: "Femi" }), { list: [], shows: true });
   const again = await visits.check(id, { message: "sorry for all of it", who: "Femi" });
   assert.deepEqual([again.out ?? [], again.lines ?? [], again.shows], [[], [], true]);
