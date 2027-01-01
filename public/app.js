@@ -317,7 +317,7 @@ function startWriting() {
 /** One true sentence against the fear, with the study that it comes from. Not on a serious day. */
 async function facts(serious) {
   $("#fact").replaceChildren();
-  const fact = !serious && (await import("./facts.js")).factFor([now.first, ...now.slips]);
+  const fact = !serious && (await import("./facts.js").catch(() => null))?.factFor([now.first, ...now.slips]);
   if (!fact || desk.stage !== "ready") return;
   const [afraid, found, address] = fact;
   const note = document.createElement("p");
@@ -381,6 +381,8 @@ function alone(reason) {
   notice.textContent = REASONS[reason] ?? REASONS.trouble;
   startWriting();
   desk.show("alone");
+  desk.street.off(!now.met);
+  desk.street.home(!now.serious && !now.afraid);
   if (IS_COPY) $("[data-does=again]").hidden = true;
   now.unread = true;
   helpAbove();
@@ -427,7 +429,7 @@ function shows({ adds = [], lines = [], tickets, left = desk.left, serious = now
   scrollTo({ top: 0, behavior: "instant" });
   desk.speak(lines, left);
   said(lines, tickets);
-  goesTo("#ready button");
+  if (!watching) $("#sure").focus({ preventScroll: true }); // the question first, and not the button
   remember();
 }
 

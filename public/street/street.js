@@ -60,8 +60,12 @@ export class Street {
   /** Where he looks, from -1 to 1: to the side, and down. */
   looks(x = 0, y = 0) { Object.assign(this.#goal, { x, y }); this.#wake(); }
 
-  /** He closes his eyes, and his computer goes dark. */
-  off() { this.feels("closed", 900, () => { this.#goal.light = 0; }); }
+  /** He closes his eyes, and his computer goes dark. atOnce: he has never been here */
+  off(atOnce = false) {
+    if (atOnce) this.#goal.light = this.#now.light = 0;
+    else this.feels("closed", 900, () => { this.#goal.light = 0; });
+    this.#wake();
+  }
 
   /** Is somebody at the window? Not on a serious day, and not if they are afraid of that person. */
   home(is) { this.#goal.home = is ? 1 : 0; this.#wake(); }

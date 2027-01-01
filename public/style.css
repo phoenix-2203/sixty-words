@@ -153,11 +153,11 @@ form { display: flex; flex-direction: column; gap: 14px; }
 @media (max-width: 899px) {
   #desk { --street: 222px; --windows: 156px; }
   #desk[data-part="first"] { --street: calc(72px + 2.08 * var(--size-title) + var(--windows)); }
-  #desk[data-stage="ready"] { --street: 158px; }
+  #desk:is([data-stage="ready"], [data-part="alone"]) { --street: 158px; }
   #desk[data-stage="ready"] #steps { display: none; }
   [data-part="first"] #front { margin-top: -8px; }
   [data-part="first"] h1 { margin-bottom: calc(20px + var(--windows)); }
-  #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="last"]) { padding-top: calc(var(--street) + 12px); }
+  #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"], [data-part="last"]) { padding-top: calc(var(--street) + 12px); }
   :is([data-part="talk"], [data-part="write"]) #steps, [data-part="hello"] header { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: min(100% - 32px, 438px); }
 }
 
@@ -198,7 +198,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 /* ---- "I'm done": is this what you want to send? ---- */
 
 #sure, #more, #fact, #ready { display: none; }
-[data-stage="ready"] :is(#slips, #ways, .rule, #then) { display: none; }
+[data-stage="ready"] :is(#slips, #ways, #notice, .rule, #then) { display: none; }
 [data-stage="ready"]:not([data-edited]) #write > .pill, [data-edited] #ready { display: none !important; }
 [data-stage="ready"] :is(#sure, #fact:not(:empty)) { display: block; }
 [data-stage="ready"] :is(#more:has(button), #ready) { display: flex; flex-direction: column; gap: 10px; }
@@ -322,11 +322,11 @@ dialog form { margin-top: 20px; gap: 4px; }
   #reader { text-align: center; }
 
   [data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"] { grid-template-areas: "his" "slips" "paper" "ways" "reader" "links"; }
-  [data-part="alone"] { grid-template-areas: "notice paper" "slips paper" "ways paper" "links paper"; }
+  #desk[data-part="alone"] { grid-template-areas: "notice" "slips" "paper" "ways" "links"; }
   #his { grid-area: his; min-height: 150px; }
   #notice { grid-area: notice; }
   #slips, #sure { grid-area: slips; }
-  :is([data-part="hello"], [data-part="talk"], [data-part="listen"]) #mine, #write, #trick { grid-area: paper; }
+  :is([data-part="hello"], [data-part="talk"], [data-part="listen"], [data-part="alone"]) #mine, #write, #trick { grid-area: paper; }
   #story { position: fixed; top: 22px; left: 50%; translate: -50% 0; }
   #desk:has(#story:not([hidden])) { padding-top: 76px; }
   :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) > .quiets { grid-area: ways; justify-content: flex-start; }
@@ -340,8 +340,8 @@ dialog form { margin-top: 20px; gap: 4px; }
   [data-part="first"] #front p { max-width: 27em; margin: 14px 0 0; }
 
   /* a visit: the window on the left, and your desk on the right */
-  #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"]) { --view: 46vw; width: 100%; grid-template-columns: minmax(0, 640px); justify-content: center; padding: 44px 56px 44px calc(var(--view) + 56px); }
-  :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"]) #street { position: fixed; inset: 0 auto 0 0; width: var(--view); height: auto; box-shadow: 14px 0 34px -12px var(--shadow-near); }
+  #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) { --view: 46vw; width: 100%; grid-template-columns: minmax(0, 640px); justify-content: center; padding: 44px 56px 44px calc(var(--view) + 56px); }
+  :is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) #street { position: fixed; inset: 0 auto 0 0; width: var(--view); height: auto; box-shadow: 14px 0 34px -12px var(--shadow-near); }
   #sheet { position: fixed; top: auto; bottom: 20px; right: auto; width: var(--view); font-size: 19px; }
   .count b { font-size: 34px; }
   :is([data-part="talk"], [data-part="write"]) #steps { width: calc(var(--view) - 80px); }
