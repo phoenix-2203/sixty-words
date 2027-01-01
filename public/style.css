@@ -177,12 +177,16 @@ form { display: flex; flex-direction: column; gap: 14px; }
 
 #check, #ready { display: none; }
 :is([data-stage="asks"], [data-stage="ready"]) :is(#slips, #ways, .rule, #then, #write > .pill) { display: none; }
-[data-stage="asks"] #check, [data-stage="ready"] #check:has(li) { display: flex; flex-direction: column; gap: 14px; }
+[data-stage="asks"] #check, [data-stage="ready"] #check:has(li, #beside p) { display: flex; flex-direction: column; gap: 14px; }
 [data-stage="ready"] #ready { display: flex; flex-direction: column; gap: 10px; }
 :is([data-stage="asks"], [data-stage="ready"]) #his { min-height: 54px; }
 #check .paper { padding: 13px 16px 14px; rotate: -0.3deg; }
 #check ul { list-style: none; margin: 0; padding: 0; }
-#in-it { margin-bottom: 5px; font-size: 15.5px; font-weight: 520; }
+#in-it { margin-bottom: 7px; font-size: 15.5px; font-weight: 520; line-height: 1.35; }
+#in-it:empty { display: none; }
+#beside { max-height: 34vh; overflow: auto; }
+#beside p { font-size: 18px; line-height: 1.36; white-space: pre-wrap; overflow-wrap: anywhere; }
+#beside p + p { margin-top: 5px; }
 #check li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; padding: 3px 0; font-size: 18px; line-height: 1.36; overflow-wrap: anywhere; }
 #check li::before { content: "\2713"; font-weight: 700; }
 #check li.not { font-weight: 640; }
@@ -210,7 +214,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .rough { rotate: -1.7deg; color: var(--ink-soft); }
 .done { rotate: 1.1deg; margin-top: 16px; font-weight: 480; }
 .both p + p { margin-top: 8px; }
-.both u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+:is(.both, #beside) u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
 .rough u { color: var(--ink); font-weight: 560; }
 .both #stamp { width: fit-content; margin: 18px -2px 0 auto; padding: 5px 9px 7px; rotate: -5deg; border: 2.5px solid var(--mark); border-radius: 5px; color: var(--mark); font-size: 16px; font-weight: 780; line-height: 1.12; text-align: center; white-space: pre-line; }
 #stamp:empty { display: none; }

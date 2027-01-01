@@ -364,20 +364,30 @@ $("#write").addEventListener("submit", async (event) => {
 });
 const DONE = "I'm done";
 
-/** What he has noticed: your own words with ticks, and perhaps one that is missing. */
+/** Everything that you told him, next to your message. What is in both is underlined, so you see yourself what is missing. Plain code, no AI. */
+async function besides(complete) {
+  const { inBoth } = await import("./shared/both.js");
+  $("#in-it").textContent = `What you told the AI friend. Underlined: it's in your message.${complete ? "" : " Is anything missing?"}`;
+  $("#beside").replaceChildren(...inBoth(now.slips, message.value).typed.map(paragraph));
+}
+
+/** What he has noticed: your own words next to your message, or with ticks if he asks about one that is missing. */
 async function shows({ list, missing = "", lines = [], tickets, left }) {
   now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
   now.his.push(...lines);
   desk.stage = missing ? "asks" : "ready";
   sayIt();
-  $("#in-it").hidden = Boolean(missing);
+  $("#in-it").textContent = "";
+  $("#beside").replaceChildren();
+  $("#check ul").replaceChildren();
   goesTo(missing ? "#add button" : "#ready button");
   scrollTo({ top: 0, behavior: "instant" });
   const asks = missing ? lines.filter((line) => line.endsWith("?")) : [];
   const first = missing ? lines.filter((line) => !asks.includes(line)) : [];
   desk.speak(first, left + countWords([...asks, ...(missing ? [] : lines)].join(" ")));
   if (missing) said(lines, tickets);
-  await desk.ticks(list);
+  if (missing) await desk.ticks(list);
+  else await besides(lines.length > 0).catch(() => desk.ticks(list));
   if (missing) desk.speak(asks, left, $("#asks"));
   else desk.speak(lines, left);
   if (!missing) said(lines, tickets);
