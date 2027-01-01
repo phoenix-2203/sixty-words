@@ -84,7 +84,7 @@ export const RUNS = {
    "end": {
     "name": "Femi",
     "letter": "You're the next one. I was told a story, and I'm not repeating it. Please ask how Femi is.",
-    "seconds": 0.3
+    "seconds": 1.2
    }
   },
   {
@@ -155,7 +155,7 @@ export const RUNS = {
    "end": {
     "name": "your aunt",
     "letter": "Hello, you. It gets easier after the first minute. I had sixty words and spent them like a tourist. You have sixty too. Ask how their aunt is.",
-    "seconds": 0.3
+    "seconds": 0.9
    }
   },
   {
@@ -237,9 +237,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "Still you."
+    "Still not me."
    ],
-   "left": 14,
+   "left": 13,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -250,7 +250,7 @@ export const RUNS = {
   },
   {
    "he": [
-    "Still not me."
+    "Still you."
    ],
    "left": 11,
    "who": {
@@ -276,8 +276,8 @@ export const RUNS = {
   {
    "end": {
     "name": "your boss",
-    "letter": "You're the next one. Ask how their boss is. That's all.",
-    "seconds": 0.3
+    "letter": "Hello, you. I had sixty words. Ask how their boss is.",
+    "seconds": 1.2
    }
   },
   {
