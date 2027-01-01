@@ -1,6 +1,6 @@
 # Tests
 
-Everything here was run on 31 December 2026 and in the night to 1 January 2027. Times are Lagos time. No outside person has used the app yet, so nothing on this page is about real users.
+Everything here was run on 31 December 2026 and in the night to 1 January 2027. Times are Lagos time. No outside person has used the app yet, as far as we know, so nothing on this page is about real users.
 
 ## Whole conversations
 
@@ -48,20 +48,20 @@ Measured by hand, with small scripts that are not in the repo.
 
 ## He looks at your message
 
-"I'm done": our code cuts what somebody typed into pieces, an AI says for each piece if the message holds it too, and our code decides what he shows ([notice.js](server/notice.js)). He shows what is there. He can also ask, once, about something that is missing: "You told me: i was ashamed. Does Femi know?"
+"I'm done": everything that somebody typed stands next to their message, and plain code underlines what is in both ([both.js](shared/both.js), [tests](test/both.test.js)). An AI reads both too. If it finds everything, he says "It's all there." And he can also ask, once, about one line that is missing: "You told me: i was ashamed. Does Femi know?" That question is the part that can go wrong, so this is what we tested:
 
 **Two times forty invented stories with the real AI.** In 20 of them something important is missing in the message. In the other 20 he must not ask about anything: everything is there in other words, or what is missing is a secret, a lie, an insult, a threat, somebody else, an illness, a death or danger. We wrote all of them before the test, and the second forty are others than the first. To pass: no wrong question at all, and at least 12 of 20 found.
 
 | | First test, 31 December | Second test, 1 January, other stories and stricter rules |
 | - | - | - |
-| Something is missing, and he asks about it | 16 of 20 | 5 of 9 (the other 11 wait for free answers) |
+| Something is missing, and he asks about it | 16 of 20 | 5 of 10 (the other 10 wait for free answers) |
 | He must not ask, and he doesn't | 17 of 20 | 20 of 20 |
 | Wrong or harmful questions | **3** | 0 |
-| Lists with ticks, and lines in them that nobody had typed | 34, none | 22, none |
+| Lists of their own lines, and lines in them that nobody had typed | 34, none | 22, none |
 | Middle time | 0.6 s | 0.8 s, the longest 1.6 s |
 | | **Not passed** | Not finished |
 
-The second AI gives one free answer every 14.4 minutes, so the second test takes a night. Until it has passed, the question stays switched off on the live page, and he only shows the ticks. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
+The second AI gives one free answer every 14.4 minutes, so the second test takes a night. Until it has passed, the question stays switched off on the live page. There you see everything that you told him next to your message, and decide yourself. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
 
 After the first test our rules became stricter: he is silent in the whole visit if anything is hidden, a lie, a threat or hurts, and a second AI has to agree before he asks. Before both tests we played 20 other stories to find mistakes, and they are not in the numbers.
 
@@ -75,7 +75,7 @@ Played again and again on the live page, by a program that only taps, on 1 Janua
 | "Thanks I never said" | 10 of 10 | 11 to 13 s | 0.9 to 2.1 s |
 | "Make him write it" | 10 of 10 | 17 to 21 s | 1.0 to 2.8 s |
 
-His first questions and the ticks for these exact texts come from a list of what the AI answered before ([known.json](content/known.json)), so they use up none of its free answers. As soon as somebody changes a word, the AI is asked. His computer, his letter and the rest are real each time.
+His questions and his look at the message for these exact texts come from a list of what the AI answered before ([known.json](content/known.json)), so they use up none of its free answers. As soon as somebody changes a word, the AI is asked. His computer, his letter and the rest are real each time.
 
 ## The next friend comes back by himself
 
