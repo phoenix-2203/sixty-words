@@ -118,7 +118,7 @@
       <button type="button" class="quiet" data-does="cant" data-in="write">I can't tell them</button>
       <button type="button" class="quiet" data-does="all" data-in="listen">That was all</button>
       <button type="button" class="quiet" data-does="other" data-in="hello">Another message</button>
-      <button type="button" class="quiet" data-does="letter" data-in="hello">The last friend's letter</button>
+      <button type="button" class="quiet" data-does="letter" data-in="hello">How does the AI know that?</button>
       <button type="button" class="quiet" data-does="again" data-in="alone">Try him again</button>
     </div>
 
@@ -158,8 +158,8 @@
       <p id="comes" role="status"></p>
       <div class="quiets">
         <button type="button" class="quiet" data-does="copy" id="copy">Copy it again</button>
-        <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
-        <button type="button" class="quiet" data-does="new" id="meet">Meet the next friend</button>
+        <button type="button" class="quiet" data-does="letter">His letter to the next AI friend</button>
+        <button type="button" class="quiet" data-does="new" id="meet">Meet the next AI friend</button>
       </div>
     </section>
 
@@ -229,14 +229,15 @@
   </dialog>
 
   <dialog id="letter" aria-labelledby="letter-title">
-    <h2 id="letter-title" tabindex="-1">For the next AI friend</h2>
+    <h2 id="letter-title" tabindex="-1">His letter to the next AI friend</h2>
+    <p id="knows"></p>
     <p class="hand" id="letter-text"></p>
     <p id="missing"></p>
-    <p class="small">The letter stays in this browser, and no other visitor gets it. When you come back, you meet a new AI friend, and this is all he knows.</p>
+    <p class="small">The letter stays in this browser. No other visitor gets it.</p>
     <form method="dialog">
       <button class="pill">Close</button>
       <button type="button" class="quiet" data-does="read" id="read" hidden>Hear him read it</button>
-      <button class="quiet" value="forget">Don't keep it</button>
+      <button class="quiet" value="forget">Delete the letter</button>
     </form>
   </dialog>
 

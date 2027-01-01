@@ -64,7 +64,7 @@ const FIRST = ["First, just tell the AI friend: who is it for, and what happened
 export function what(part, { question = "", told = "", start = "", name = "", more = false, went = "" } = {}) {
   if (more && went === "unsent" && name) return ["Do you want to try it again?", `Tell the AI friend what you still want to say to ${name}. Or begin with somebody else`, FIRST[2]];
   if (part === "first" || more) return STARTS[start] ? ["Now finish the sentence: who, and why?", `Not the message yet. For example: ${STARTS[start].text}${STARTS[start].like}`, FIRST[2]] : FIRST;
-  if (part === "hello") return ["How did it go? Tell the AI friend", "For example: he laughed. we are fine again", "how it went"];
+  if (part === "hello") return ["How did it go? Tell the new AI friend", "For example: he laughed. we are fine again", "how it went"];
   if (part === "listen") return ["Tell the AI friend what you can't tell them", "Take your time. Nobody else gets it", "take your time"];
   const like = exampleFor(question, told);
   return ["Your answer to the AI friend", [`Nothing is sent${name && ` to ${name}`}`, like && `For example: ${like}`].filter(Boolean).join(". "), "your answer"];

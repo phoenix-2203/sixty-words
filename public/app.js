@@ -510,7 +510,7 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#sent").hidden = !now.letter || now.sent || Boolean(now.story);
   $("#last .people").hidden = true;
   asksToRemind();
-  $("#meet").textContent = letter ? "Meet the next friend" : "Another message";
+  $("#meet").textContent = letter ? "Meet the next AI friend" : "Another message";
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status || (now.sent ? SENT : letter && !watching ? didYou() : ""); // after a reload too
   $("#proof").textContent = gone ? IS_GONE(gone) : "";
@@ -672,7 +672,10 @@ const DOES = {
   letter: () => {
     const text = keep.letter.read()?.text ?? now.letter ?? "";
     $("#letter-text").textContent = text;
-    $("#missing").textContent = `${SHEET - countWords(text)} of his sixty words are missing here. He said them to you.`;
+    const back = desk.part === "hello"; // a new one has just asked about somebody. This is how he knows
+    $("#letter-title").textContent = back ? "The last AI friend left this letter" : "His letter to the next AI friend";
+    $("#missing").textContent = `He had sixty words for his whole life. He said ${SHEET - countWords(text)} to you. These are the rest.`;
+    $("#knows").textContent = `${back ? "It's all that the new AI friend knows about you." : "When you come back, it's all that the next AI friend knows about you."} So he can ask how it went.`;
     $("#read").hidden = !(now.said.length === 1 && now.said[0].line === text);
     if (!$("#read").hidden) his.say(now.said);
     $("#letter").showModal();
