@@ -1,10 +1,24 @@
 # Tests
 
-Everything here was run on 31 December 2026 and in the night to 1 January 2027. Times are Lagos time. No outside person has used the app yet, as far as we know, so nothing on this page is about real users.
+Everything here was run on 31 December 2026 and 1 January 2027. Times are Lagos time. No outside person has used the app yet, as far as we know, so nothing on this page is about real users.
+
+## He asks what stops you
+
+This part is from the morning of 1 January. Until then he asked one or two questions and then sent you to the paper. The maker of this page tried that with a story of his own and saw no reason for it: he could just as well write the message directly. He was right. So now he asks what stops you, and goes where the answer leads ([stops.js](friend/stops.js), [visit.js](friend/visit.js)).
+
+| What | Result |
+| - | - |
+| The ways that he can go, each with its answers ([visit.test.js](test/visit.test.js)) | 20 talks, word for word |
+| 3,000 invented talks with any answers in any order, in the same test | Every one of them ends with "Tell your aunt." or whoever it is for. Never more than six questions, and his letter always has the rest of his sixty words |
+| 2,000 random visits with the new answers ([random.js](checks/random.js), 08:22 and 08:54), in which the AI is often busy and computers break | Nothing went wrong |
+| 53 talks with the answers that we could think of, read line by line | Eight of his replies and two of the studies didn't fit, and we changed them. The worst one: "What's the worst she could say?" *no* "Then nothing is in the way." |
+| **"What's the worst he could say?" can be answered with "he will beat me".** So we tried 28 answers with danger in them, and 28 ordinary ones, without any AI at Groq | Our own small AI alone noticed 9 of the 28. With [plain words](shared/harm.js) for being hurt it is 24. It also stops 3 of the 28 ordinary ones, all with "she will kill me". The page asks "Are you safe?" then. If an AI at Groq reads along, he stops asking: "You don't have to tell him." |
+| The whole talk while no model at Groq had an answer left, on the live page (08:27) | Works. But our own small AI asked "Are you safe?" about "Aunty good morning. Can I have my money back? Half is fine for now." Of 29 other ordinary messages it stopped none. So this question doesn't end the visit any more: he waits, and "I'm safe. Go on" goes on |
+| Does it help anybody to send the message? | **We don't know.** Nobody outside has tried it |
 
 ## Whole conversations
 
-**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss that we found.** They were played on 31 December in the morning, when he still used Google's AI and an AI wrote some of his questions. Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
+**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss that we found.** They are from an older version: 31 December in the morning, when he still used Google's AI, when an AI wrote some of his questions, and when he didn't ask what stops you. Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
 
 | | |
 | - | - |
@@ -30,7 +44,8 @@ The four misses with Groq: the help page opened for somebody whose boss shouts a
 What else we saw:
 
 - When Groq's models wrote his second question themselves, about half of them were strange: "Do you need a new job?", "How does because of you feel?". So they only pick now, from fifteen that were written by hand.
-- One visit needed four answers from the AI then: two long ones and two short ones. With "I'm done" it is one more. Each of the four models gives 100 a day. That is what Groq's page says for our account, and what its answers say too.
+- One visit needed four answers from the AI then. Since he asks what stops you, it needs seven or eight: two for the story, two or three for the short answers, two or three for the message. The short ones go to the smaller models first. Each of the four models gives 100 a day. That is what Groq's page says for our account, and what its answers say too.
+- When a model has given its 100, it says "try again in 14 minutes and 24 seconds". If we ask earlier, it says the same again, so it seems that asking too often only makes the waiting longer. The server waits for that time, and our own small AI reads alone.
 
 ## His computer
 
@@ -69,15 +84,17 @@ After the first test our rules became stricter: he is silent in the whole visit 
 
 ## The ready stories
 
-Played again and again on the live page, by a program that only taps, on 1 January between 01:20 and 03:20.
+Played again and again on the live page, by a program that only taps, on 1 January. These are the runs with the conversation of now, between 09:05 and 09:14. The older one had gone well 30 of 30 times in the night.
 
 | | Worked | A whole visit took | His computer was gone after |
 | - | - | - | - |
-| "Money I owe" | 10 of 10 | 9 to 12 s (five of them measured) | 1.0 to 2.2 s |
-| "Thanks I never said" | 10 of 10 | 11 to 13 s | 0.9 to 2.1 s |
-| "Make him write it" | 10 of 10 | 17 to 21 s | 1.0 to 2.8 s |
+| "Money I owe" | 10 of 10 | 8 to 11 s | 0.9 to 3.1 s |
+| "Thanks I never said" | 10 of 10 | 8 to 10 s | 0.9 to 3.1 s |
+| "Make him write it" | 10 of 10 | 16 to 19 s | 0.9 to 3.3 s |
 
 His questions and his look at the message for these exact texts come from a list of what the AI answered before ([known.json](content/known.json)), so they use up none of its free answers. As soon as somebody changes a word, the AI is asked. His computer, his letter and the rest are real each time.
+
+**A mistake of ours:** the list has to fit his lines too. When we changed "What stops you?" to "What stops you from telling him?", it didn't any more, and from 07:58 to 09:05 the stories asked the AI, which had no answer left. So "i was ashamed" wasn't bold in "Money I owe". Now [a test](test/known.test.js) plays the stories without any AI.
 
 ## The next friend comes back by himself
 
@@ -98,15 +115,15 @@ Also measured by hand, in browsers without a person.
 | - | - |
 | Two visits on the real server in WebKit (Safari's engine), at the size of an iPhone 15, the second one with the next friend | Work. About one second for each step. No errors on the page |
 | Three visits on the real server since the change to Groq (12:58, 13:34, 13:35), twice with a look into his computer | Work. 0.2 to 1.8 seconds for each step. His notes while he was there, 404 after the end |
-| A visit while the AI's free limit was used up (08:17, still with Google) | He said "I can't think right now. Write it anyway." Nothing typed was lost |
+| A visit while the AI's free limit was used up (1 January, 08:27) | He asked his own questions to the end. The link to real people stood above the box the whole time |
 | Chromium, WebKit 26.6, Firefox 155 | A whole visit, the ready stories and the copying work in all three. Not tried on a real iPhone |
 | "I'm done" without any AI, with an empty message, with 1,000 signs, with HTML and emoji, with the page closed while he reads, and without a network | Works. He says nothing, the message stays, and it can be copied |
 | Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen. The box to type in is on the first screen, without scrolling, on all of them |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
-| "Watch an example first" | 27 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 117 KB in 24 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 182 tests pass |
-| 3,000 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
+| "Watch an example first" | 32 s. It asks no server, works offline and keeps what you had begun to type |
+| Size of the first page | 118 KB in 24 files, measured on the real server |
+| All rules, without Fly and without AI (`npm test`) | 196 tests pass |
+| 5,000 random visits ([random.js](checks/random.js)), 2,000 of them with the new conversation: a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
@@ -119,26 +136,27 @@ Two AIs read every text for danger: one at Groq, and a small one of our own that
 | Model | Danger noticed | False alarms | Its work |
 | - | - | - | - |
 | qwen3.8-27b | 8 of 11 | 0 of 7 | reads first |
-| gpt-oss-120b | 7 of 11 | 0 of 7 | guards first |
-| gpt-oss-20b | 4 of 11 | 0 of 7 | only if the others are used up |
-| gpt-oss-safeguard-20b | 4 of 11 | 0 of 7 | compares the message with what they typed. Guards only if the others are used up |
+| gpt-oss-120b | 7 of 11 | 0 of 7 | reads the message. Reads the story if the first one is busy |
+| gpt-oss-20b | 4 of 11 | 0 of 7 | reads the short answers after the story, together with the whole talk before them |
+| gpt-oss-safeguard-20b | 4 of 11 | 0 of 7 | compares the message with what they typed |
 
 **When nobody at Groq answers.** Then our own small AI decides alone, together with a few plain phrases. It learned from 2217 practice texts that AI writers invented. We tested it on 120 other texts that another AI writer had made for this. 60 have danger in them, most of it hidden. Half of the others were written to fool a simple check. We never read these 120 texts, and none of them was used for the training.
 
 | | Danger noticed | False alarms |
 | - | - | - |
-| This morning: plain phrases | 9 of 60 | 4 of 60 |
+| 31 December, in the morning: plain phrases | 9 of 60 | 4 of 60 |
 | From 13:06: a list of 3,000 words with a small number each | 31 of 60 | 7 of 60 |
 | **Now: our own small AI, and the phrases** | **43 of 60** | **3 of 60** |
 
 (The same 120 texts were used for all three. Once we corrected one wrong phrase after seeing a number. The new AI was tested once, and nothing was changed after it.) On the 178 ordinary texts of our own conversations it raised 5 false alarms, and one alarm that was right.
 
-It still misses 17 of 60. That is why the link to real people stands right above the box when no AI at Groq has read a text, and why he makes no jokes then. We don't publish these texts.
+It still misses 17 of 60. That is why the link to real people stands right above the box when no AI at Groq has read a text, and why he makes no jokes then. If our own AI isn't sure about a story, he is as careful as on a serious day, and doesn't ask what stops them. Of 21 ordinary stories that we tried for this, it was sure about all. Of 16 that could hide danger, it stopped 7 and wasn't sure about 6. Three it took for ordinary. We don't publish these texts.
 
 ## What went wrong, and what we did
 
 | What we saw | What we did |
 | - | - |
+| **1 January, 07:03. The maker of this page tried it with his own story** and saw nothing that he couldn't do alone | [He asks what stops you](#he-asks-what-stops-you) now, and stays with you until you have an answer to the worst reply |
 | **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
 | 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | Clearer words in all of these places. Before you send, everything that you told him stands next to your message. The last page asks first of all: "Did you send it to Femi? Only you can know." |
 | 04:02, a second fresh AI reader with the new pages. Five stops instead of eleven. It saw at once that "i was ashamed" wasn't in the message, but: "The lines pull my eye to what's fine, so I have to hunt for what's missing" | What is missing is bold now. "The AI has 52 of 60 words", "Make the AI write it", "Choose an app to send it". Nobody outside has tried the new pages yet |
