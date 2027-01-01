@@ -4,6 +4,7 @@
 import { SHEET, splitWords } from "./shared/words.js";
 import { Light } from "./light.js";
 import { calm, move } from "./motion.js";
+import { Street } from "./street/street.js";
 
 const EACH_WORD_MS = 55;
 const DARKER_MS = 1100;
@@ -17,26 +18,22 @@ export class Desk {
 
   constructor() {
     this.light = new Light($("#light"), { still: calm() });
+    this.street = new Street($("#street"), { still: calm() });
     this.main = $("#desk");
     this.his = $("#his");
-    this.dots = Array.from({ length: SHEET }, () => make("i"));
-    $("#sheet .dots").append(...this.dots);
   }
 
   get part() {
     return this.main.dataset.part;
   }
 
-  /** While you write. asks: he asks about something that is missing. ready: it may go. Empty: you are still writing. */
+  /** While you write. ready: is this what you want to send? trick: you ask him to write it. Empty: you are still writing. */
   get stage() {
     return this.main.dataset.stage;
   }
 
   set stage(name) {
     this.main.dataset.stage = name;
-    if (name) return;
-    $("#check ul").replaceChildren();
-    $("#asks").replaceChildren();
   }
 
   /** Puts everything on the desk that belongs to this part of the visit, and takes the rest away. */
@@ -51,12 +48,14 @@ export class Desk {
       if (i === at) step.setAttribute("aria-current", "step");
       else step.removeAttribute("aria-current");
     }
+    this.street.show(part);
     if (other) scrollTo({ top: 0, behavior: "instant" });
   }
 
   /** A new friend, with all his words. */
   fresh() {
     this.#writing++;
+    this.street.begins();
     this.#count(SHEET);
     this.his.replaceChildren();
     $("#slips").replaceChildren();
@@ -76,24 +75,16 @@ export class Desk {
 
   #count(left) {
     this.#left = left;
-    this.dots.forEach((dot, i) => dot.classList.toggle("gone", i < SHEET - left));
     $("#sheet .count b").textContent = left;
-  }
-
-  /** Your own words, one after the other, each with a tick if your message holds it too. */
-  async ticks(list) {
-    const lines = list.map(({ words, there }) => make("li", { className: there ? "" : "not", textContent: words }));
-    $("#check ul").replaceChildren();
-    for (const line of lines) {
-      $("#check ul").append(line);
-      await move(line, [{ opacity: 0, translate: "-10px 0" }, { opacity: 1, translate: "0 0" }], { lasts: 330 });
-    }
+    this.street.words(left);
   }
 
   /** He says these lines. Every word takes one dot of ink with it, and the room gets a little darker. */
   speak(lines, left, place = this.his) {
     const mine = ++this.#writing;
     const spans = [];
+    const glad = lines.some((line) => /^(?:See\?|Good\.|It's all there)/u.test(line));
+    this.street.feels(glad ? "happy" : "open", glad ? 3200 : 0);
     place.replaceChildren(...lines.map((line) => {
       const row = make("p");
       // Two short sentences: if they need two lines, each gets its own. "Don't tell me." and "Tell Femi."
@@ -125,6 +116,7 @@ export class Desk {
 
   /** What the page says about him while he is quiet. Not his words, so it costs nothing. */
   aside(text, kind) {
+    if (kind) this.street.feels(kind === "reads" ? "reads" : "no", kind === "reads" ? 0 : 900);
     this.#writing++;
     this.#count(this.#left);
     this.his.classList.remove("two");

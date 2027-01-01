@@ -3,13 +3,13 @@
 //
 // Plain code picks the one that fits, from what you have told him. If none fits, there is none.
 
-/** Each one says only what was found, and links to where it was found. */
+/** What you could be afraid of, what was found, and where. */
 export const FACTS = {
-  ask: ["people who asked for help heard yes far more often than they had expected.", "https://pubmed.ncbi.nlm.nih.gov/18605856/"],
-  no: ["a no to an invitation was taken better than people had feared.", "https://www.apa.org/news/press/releases/2023/12/say-no-invitation"],
-  thanks: ["a thank-you letter made people happier than its writer had expected, and it felt less awkward to them.", "https://pubmed.ncbi.nlm.nih.gov/29949445/"],
-  miss: ["people were happier to hear from somebody than the writer had expected.", "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"],
-  honest: ["honest talks went better, and hurt less, than people had expected.", "https://news.uchicago.edu/story/people-can-afford-be-more-honest-they-think"],
+  ask: ["Afraid of a no?", "people who asked for help heard yes far more often than they had expected.", "https://pubmed.ncbi.nlm.nih.gov/18605856/"],
+  no: ["Afraid to let them down?", "a no to an invitation was taken better than people had feared.", "https://www.apa.org/news/press/releases/2023/12/say-no-invitation"],
+  thanks: ["Afraid that it's awkward?", "a thank-you letter made people happier than its writer had expected, and it felt less awkward to them.", "https://pubmed.ncbi.nlm.nih.gov/29949445/"],
+  miss: ["Afraid that it's weird after so long?", "people were happier to hear from somebody than the writer had expected.", "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"],
+  honest: ["Afraid to be honest?", "honest talks went better, and hurt less, than people had expected.", "https://news.uchicago.edu/story/people-can-afford-be-more-honest-they-think"],
 };
 
 const KINDS = [

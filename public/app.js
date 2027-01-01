@@ -52,7 +52,7 @@ let now = {};
 let STORIES = {}; // the ready stories. They are fetched when somebody wants one
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, afraid: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", plan: null, light: false, told: 0, story: "", tricked: false, gaveUp: false, comes: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, afraid: false, copied: false, shared: false, over: 0, computer: null, sent: false, plan: null, light: false, serious: false, told: 0, story: "", tricked: false, gaveUp: false, comes: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -225,6 +225,7 @@ async function meet(words, safe) {
  */
 async function step(action, words, safe = false) {
   if (busy()) return;
+  const asked = now.his.at(-1) ?? "";
   if (safe) {
     desk.show(camefrom);
     desk.aside("He's reading", "reads");
@@ -234,6 +235,7 @@ async function step(action, words, safe = false) {
     now.told++;
     ask(desk.part === "listen" ? "listen" : "talk", "");
     desk.slip(words);
+    desk.street.says(couldSay(words, asked));
     desk.aside("He's reading", "reads");
   }
   busy(true);
@@ -255,8 +257,8 @@ async function step(action, words, safe = false) {
   }
 }
 
-function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread, afraid, light, plan }) {
-  Object.assign(now, { who: person, easy, more, went, unread, afraid, light, plan: plan ?? null, refused: now.refused || Boolean(refused) });
+function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread, afraid, light, serious, plan }) {
+  Object.assign(now, { who: person, easy, more, went, unread, afraid, light, serious, plan: plan ?? null, refused: now.refused || Boolean(refused) });
   if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
@@ -270,6 +272,14 @@ function hear({ lines, tickets, left, phase, who: person, easy, more, went, refu
   }
   ask(phase);
   fillsIn();
+}
+
+/** "she will say it's too late": what you are afraid of, as if it came out of their window. Only if it is short. */
+const THEY_SAY = /^\W*(?:that )?(?:he|she|they|it)(?:['’](?:ll|d)|\s+(?:will|would|might|may|could|can|go))?\s+(?:just |probably |only )?(?:say|tell me|reply|answer)s?(?: that)?[\s,:“"]+/iu;
+function couldSay(words, asked) {
+  if (!/^What's the worst/u.test(asked) && !(/^What stops you/u.test(asked) && THEY_SAY.test(words))) return null;
+  const text = words.replace(THEY_SAY, "").replace(/["”]+$/u, "").trim();
+  return text && text.length < 34 ? { to: now.who ? them(now.who.label) : "them", text } : null;
 }
 
 /** What he has just said. It can also be heard, if the server has a voice for him. */
@@ -300,13 +310,15 @@ function startWriting() {
   if (desk.part !== "write") paper(now.who);
 }
 
-/** One true sentence that fits your message, with the study it comes from. Not on a serious day, and not if no AI has read what you typed. */
-async function facts() {
+/** One true sentence against the fear, with the study that it comes from. Not on a serious day. */
+async function facts(serious) {
   $("#fact").replaceChildren();
-  const fact = now.light && !now.unread && (await import("./facts.js")).factFor([now.first, ...now.slips]);
-  if (!fact) return;
-  const [found, address] = fact;
-  $("#fact").replaceChildren(`In experiments, ${found} `, Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noopener noreferrer", textContent: "The study" }));
+  const fact = !serious && (await import("./facts.js")).factFor([now.first, ...now.slips]);
+  if (!fact || desk.stage !== "ready") return;
+  const [afraid, found, address] = fact;
+  const note = document.createElement("p");
+  note.append(`In experiments, ${found} `, Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noopener noreferrer", textContent: "The study" }));
+  $("#fact").replaceChildren(Object.assign(document.createElement("h3"), { textContent: afraid }), note);
 }
 
 /** What you are afraid of, and what you would say then. Both are your own words, and they stay beside you until the end. */
@@ -328,8 +340,8 @@ const AGAIN = "Ask the AI again"; // he has said no
  */
 const sayIt = (person = now.who) => {
   const read = desk.stage === "ready";
-  $(".for label").textContent = read ? "Your message to" : "Now write to";
-  $("#to-them").textContent = read ? "You can still change it."
+  $(".for label").textContent = read ? "To" : "Now write to";
+  $("#to-them").textContent = read ? "Tap the text if you want to change it."
     : message.value && message.value === now.own ? "These are your own words from before. Tap here and go on."
     : `Write it the way you talk to ${them(person?.label)}.`;
 };
@@ -347,9 +359,8 @@ function paper(person) {
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   sayIt(person);
   plans();
-  facts();
-  // On a serious day, or if no AI can compare it, he only reads it.
-  $("#then").textContent = `Nothing is sent yet. First the AI friend ${now.light && !now.unread ? "compares it with what you told him" : "reads it"}.`;
+  // On a serious day he only reads it.
+  $("#then").textContent = `Nothing is sent yet. First the AI friend ${now.serious ? "reads it" : "compares it with what you told him"}.`;
   desk.show("write");
   helpAbove();
   fits(message);
@@ -394,77 +405,49 @@ async function reads(safe = false) {
   message.readOnly = false;
   busy(false);
   if (answer.care) return help(answer.care, () => { desk.show(back); helpAbove(); reads(true); });
-  if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
-  if (answer.shows || answer.missing) return shows(answer);
-  clearsTheCheck();
-  desk.stage = "ready";
-  sayIt();
-  goesTo("#ready button");
+  if (answer.phase && !answer.adds) return hear(answer); // a threat or an insult stays with him
+  shows(answer);
 }
 const DONE = "I'm done";
 
-/** Nothing stands next to your message any more. */
-function clearsTheCheck() {
-  for (const part of ["#in-it", "#beside", "#check ul", "#asks"]) $(part).replaceChildren();
+/** Is this what you want to send? adds: your own words from before that are not in it. He may say that it's all there. */
+function shows({ adds = [], lines = [], tickets, left = desk.left, serious = now.serious || now.unread }) {
+  now.his.push(...lines);
+  desk.stage = "ready";
+  sayIt();
+  offers(adds);
+  facts(serious);
+  fits(message);
+  scrollTo({ top: 0, behavior: "instant" });
+  desk.speak(lines, left);
+  said(lines, tickets);
+  goesTo("#ready button");
+  remember();
 }
 
 /**
- * Everything that you told him, next to your message.
- * out: a line that the message doesn't have, and that may stand out. Then it is bold, and nothing else is marked.
- * If there is none, what is in both is underlined, and you see yourself what isn't. Plain code, no AI.
- * complete: he has said that it's all there
+ * Each one is only added if you tap it, and another tap takes it out again.
+ * words: turned to the person. from: as you typed it. If you haven't typed it, it isn't offered
  */
-async function besides(out, complete) {
-  const { inBoth, standsOut, weighs } = await import("./shared/both.js");
-  const marks = now.slips.map((text) => standsOut(text, out));
-  const bold = marks.flat().some((piece) => piece.out);
-  const typed = bold ? marks : inBoth(now.slips, message.value).typed;
-  const any = typed.flat().some(({ both }) => both);
-  const rest = !complete && typed.flat().some((piece) => !piece.both && weighs(piece.text, who.value));
-  const mark = (name, text) => Object.assign(document.createElement(name), { textContent: text });
-  $("#in-it").replaceChildren("What you told the AI friend. ", ...(bold ? [mark("b", "Bold"), ": it's not in your message. Do you want to add it?"]
-    : any ? [mark("u", "Underlined"), `: it's in your message.${rest ? " The rest isn't." : ""}`]
-    : rest ? ["These words are not in your message."] : []));
-  $("#beside").className = bold ? "not-there" : "there";
-  $("#beside").replaceChildren(...typed.map(paragraph));
+function offers(adds) {
+  const mine = [...now.slips, now.plan?.answer ?? ""].map((text) => text.replace(/\s+/gu, " "));
+  const own = adds.filter(({ from }) => mine.some((text) => text.includes(from)));
+  $("#more .quiets").replaceChildren(...own.map(({ words }) => Object.assign(document.createElement("button"), { type: "button", textContent: words, ariaPressed: "false" })));
+  const turned = own.some(({ words, from }) => words !== from);
+  $("#more .small").textContent = `These are your own words${turned ? `, turned to them: “${turnedFrom(own)}” is now “you”` : ""}.`;
 }
-
-/** What he has noticed: your own words next to your message, or with ticks if he asks about one that is missing. */
-async function shows({ list, missing = "", out = [], lines = [], tickets, left = desk.left }) {
-  now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
-  now.his.push(...lines);
-  desk.stage = missing ? "asks" : "ready";
-  sayIt();
-  clearsTheCheck();
-  goesTo(missing ? "#add button" : "#ready button");
-  scrollTo({ top: 0, behavior: "instant" });
-  const asks = missing ? lines.filter((line) => line.endsWith("?")) : [];
-  const first = missing ? lines.filter((line) => !asks.includes(line)) : [];
-  desk.speak(first, left + countWords([...asks, ...(missing ? [] : lines)].join(" ")));
-  if (missing) said(lines, tickets);
-  if (missing) await desk.ticks(list);
-  else await besides(out, lines.length > 0).catch(() => desk.ticks(list));
-  if (missing) desk.speak(asks, left, $("#asks"));
-  else desk.speak(lines, left);
-  if (!missing) said(lines, tickets);
-}
-
-/** "I'll add it": your own words from before, exactly as you typed them, at the end of your message. */
-function adds() {
-  message.value = addTo(message.value, now.missing);
+/** Which word has become "you"? The first one that is not in the new line any more. */
+const turnedFrom = (own) => own.flatMap(({ words, from }) => (from.match(/\b(?:he|she|they|him|her|them|his|their)\b/giu) ?? []).filter((word) => !new RegExp(`\\b${word}\\b`, "iu").test(words)))[0]?.toLowerCase() ?? "she";
+$("#more .quiets").addEventListener("click", ({ target }) => {
+  const chip = target.closest("button");
+  if (!chip) return;
+  const words = chip.textContent, without = message.value.replace(new RegExp(`[.]?\\s*${words.replace(/[\\^$.*+?()[\]{}|/-]/gu, "\\$&")}`, "u"), "");
+  const isIn = chip.ariaPressed === "true";
+  message.value = isIn ? without : addTo(message.value, words);
+  chip.ariaPressed = String(!isIn);
   fits(message);
-  goesOn();
-  message.scrollIntoView({ block: "nearest" });
-}
-
-function goesOn() {
-  desk.stage = "";
-  desk.stage = "ready";
-  sayIt();
-  goesTo("#ready button");
-  desk.aside("", "");
   remember();
-}
+});
 
 /** "Send it" or "Copy". Only here your words leave this page, and only because you tap. He writes his letter, and goes. */
 async function takes(send) {
@@ -554,6 +537,7 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#proof").textContent = gone ? IS_GONE(gone) : "";
   notice.hidden = true;
   desk.show("last");
+  desk.street.off();
   desk.light.morning(2600);
   $("#last h2").focus({ preventScroll: true });
 }
@@ -562,6 +546,7 @@ const SENT = "Good. That was the hard part.";
 /** "I sent it": one more in the public number, and nothing else is kept. */
 async function iSentIt() {
   now.sent = true;
+  desk.street.rings();
   $("#sent").hidden = true;
   $("#copied").textContent = SENT;
   remember();
@@ -667,10 +652,10 @@ async function watch(id = "owe", why = "") {
   $("#example p").textContent = `${why}A real visit, ${why ? "written down on " : ""}${DAY}`;
   $("#example .quiet").textContent = "Stop";
   await play(RUNS[id], {
-    desk, ask, adds,
-    paper: (person, slips) => { Object.assign(now, { slips, light: true, unread: false }); paper(person); },
-    shows: (seen, slips) => { Object.assign(now, { slips, plan: seen.plan ?? null }); plans(); return shows(seen); },
-    end: (visit) => { now.name = visit.name; showTheEnd(visit, pasteIt()); },
+    desk, ask,
+    shows: (seen) => { now.plan = seen.plan ?? null; shows(seen); },
+    paper: (person, slips) => { now.slips = slips; paper(person); },
+    end: (visit) => { Object.assign(now, { name: visit.name, plan: visit.plan ?? null }); showTheEnd(visit, pasteIt()); },
     next: (person) => { desk.fresh(); ask("hello", ""); desk.speak([hello(person)], SHEET - countWords(hello(person))); },
   }, watching.signal).catch(() => {});
   if (!watching.signal.aborted) {
@@ -702,8 +687,6 @@ const DOES = {
   stories: () => $("#stories").showModal(),
   leaves: () => { visit?.leave().catch(() => {}); begin({ next: null }); },
   myself: () => { now.gaveUp = true; desk.stage = ""; startWriting(); fits(message); focusOn(message); },
-  add: () => adds(),
-  leave: () => goesOn(),
   send: () => takes(true),
   take: () => takes(false),
   share: () => shares(now.message),

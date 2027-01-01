@@ -21,6 +21,11 @@
   --veil: #ffffff52;
   --mark: #bf1a4b;
   --night: #0b113899;
+  --wall: #40397c;
+  --on-wall: #ffffff;
+  --on-wall-line: #ffffff66;
+  --lamp: #ffc27a;
+  --note: #ffe9a6;
 
   --hand: "His Hand", "Plain", cursive;
   --plain: "Plain", system-ui, sans-serif;

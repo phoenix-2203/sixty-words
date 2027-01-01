@@ -8,10 +8,10 @@ import { calm, wait } from "./motion.js";
 
 /**
  * @param {object[]} steps  one visit from runs.js
- * @param {object} page  what app.js lends: desk, ask(part), paper(person), shows(what he noticed, what they typed), adds(), end(visit), next(who)
+ * @param {object} page  what app.js lends: desk, ask(part), paper(person, what they typed), shows(what he found), end(visit), next(who)
  * @param {AbortSignal} signal  "Stop" was pressed
  */
-export async function play(steps, { desk, ask, paper, shows, adds, end, next }, signal) {
+export async function play(steps, { desk, ask, paper, shows, end, next }, signal) {
   const [say, message] = ["say", "message"].map((id) => document.getElementById(id));
   const pause = async (seconds) => { await wait(seconds * 1000); signal.throwIfAborted(); };
   const talked = { first: "", slips: [], his: [] };
@@ -60,12 +60,14 @@ export async function play(steps, { desk, ask, paper, shows, adds, end, next }, 
     async done(seen) {
       await press("#write > .pill");
       talked.his.push(...seen.lines);
-      await shows(seen, talked.slips);
-      await read(seen.lines.join(" "));
-      if (!seen.missing) return;
-      await press("[data-does=add]");
-      adds();
-      await pause(1);
+      talked.plan = seen.plan;
+      shows(seen);
+      await pause(1.6);
+    },
+    async add() {
+      await press("#more button");
+      document.querySelector("#more button").click();
+      await pause(1.4);
     },
     async end({ name, letter, seconds }) {
       await press("#take");

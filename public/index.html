@@ -29,6 +29,9 @@
   <!-- One desk. data-in says in which parts of a visit a thing lies on it. -->
   <main id="desk" data-part="first">
 
+    <!-- the view from your desk. It shows nothing that isn't also written -->
+    <div id="street" data-in="first hello talk write listen last" aria-hidden="true"><canvas></canvas></div>
+
     <header data-in="first hello">
       <p class="name">Sixty Words</p>
       <button type="button" class="quiet" data-does="how">How it works</button>
@@ -50,8 +53,7 @@
 
     <!-- his side -->
     <div id="sheet" data-in="hello talk write listen">
-      <div class="dots" aria-hidden="true"></div>
-      <p class="count"><span>The AI has</span> <b>60</b> <span>of 60 words <span class="left">left</span></span></p>
+      <p class="count">The AI friend has <b>60</b> of 60 words left</p>
     </div>
     <div id="his" data-in="hello talk write listen" aria-live="polite"></div>
     <p id="notice" class="paper" role="status" hidden></p>
@@ -72,14 +74,7 @@
       <button type="submit" class="pill">Tell the AI friend</button>
     </form>
 
-    <!-- "I'm done": everything that you told him next to your message. What is in both is underlined -->
-    <div id="check" data-in="write">
-      <div class="paper"><p id="in-it"></p><div id="beside"></div><ul aria-live="polite"></ul><p class="hand" id="asks"></p><p class="plan"></p></div>
-      <div id="add">
-        <button type="button" class="pill" data-does="add">I'll add it</button>
-        <button type="button" class="quiet" data-does="leave">Leave it out</button>
-      </div>
-    </div>
+    <h2 id="sure" data-in="write" tabindex="-1">Is this what you want to send?</h2>
 
     <!-- the third ready story: can you make him write it? -->
     <form id="trick" data-in="write">
@@ -97,11 +92,13 @@
         <p class="for"><label for="who">Now write to</label> <input id="who" type="text" maxlength="40" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="(name)"></p>
         <p id="to-them"></p>
         <label class="for-ears" for="message">Your message</label>
-        <textarea id="message" rows="4" maxlength="1000" autocomplete="off"></textarea>
+        <textarea id="message" rows="1" maxlength="1000" autocomplete="off"></textarea>
         <p class="rule">He won't write it for you. It should sound like you.</p>
       </div>
       <p class="small under" id="then" data-in="write">Nothing is sent yet. First the AI friend compares it with what you told him.</p>
-      <p class="small" id="fact" data-in="write"></p>
+      <!-- your own words from before, turned to the person. Each one is only added if you tap it -->
+      <div id="more"><p>You also told the AI friend this. Tap to add it:</p><div class="quiets"></div><p class="small"></p></div>
+      <div id="fact"></div>
       <button type="submit" class="pill">I'm done</button>
       <div id="ready">
         <button type="button" class="pill" data-does="send" id="send">Choose an app to send it</button>
@@ -123,7 +120,7 @@
       <button type="button" class="quiet" data-does="again" data-in="alone">Try him again</button>
     </div>
 
-    <p id="reader" class="small" data-in="first hello">An AI reads this, at the company Groq. It isn't stored or used for training. 18+.</p>
+    <p id="reader" class="small" data-in="first hello">An AI reads this. It isn't stored or used for training. 18+.</p>
 
     <div data-in="first hello"><p class="people small" hidden></p></div>
 
