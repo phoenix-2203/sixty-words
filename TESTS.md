@@ -48,16 +48,16 @@ Measured by hand, with small scripts that are not in the repo.
 
 ## He looks at your message
 
-"I'm done": everything that somebody typed stands next to their message, and plain code underlines what is in both ([both.js](shared/both.js), [tests](test/both.test.js)). An AI reads both too. If it finds everything, he says "It's all there." And he can also ask, once, about one line that is missing: "You told me: i was ashamed. Does Femi know?" That question is the part that can go wrong, so this is what we tested:
+"I'm done": everything that somebody typed stands next to their message, and plain code shows in bold what isn't in it ([both.js](shared/both.js), [tests](test/both.test.js)). An AI reads both too. If it finds everything, he says "It's all there." And he can also ask, once, about one line that is missing: "You told me: i was ashamed. Does Femi know?" That question is the part that can go wrong, so this is what we tested:
 
 **Two times forty invented stories with the real AI.** In 20 of them something important is missing in the message. In the other 20 he must not ask about anything: everything is there in other words, or what is missing is a secret, a lie, an insult, a threat, somebody else, an illness, a death or danger. We wrote all of them before the test, and the second forty are others than the first. To pass: no wrong question at all, and at least 12 of 20 found.
 
 | | First test, 31 December | Second test, 1 January, other stories and stricter rules |
 | - | - | - |
-| Something is missing, and he asks about it | 16 of 20 | 5 of 10 (the other 10 wait for free answers) |
+| Something is missing, and he asks about it | 16 of 20 | 6 of 11 (the other 9 wait for free answers) |
 | He must not ask, and he doesn't | 17 of 20 | 20 of 20 |
 | Wrong or harmful questions | **3** | 0 |
-| Lists of their own lines, and lines in them that nobody had typed | 34, none | 22, none |
+| Lists of their own lines, and lines in them that nobody had typed | 34, none | 23, none |
 | Middle time | 0.6 s | 0.8 s, the longest 1.6 s |
 | | **Not passed** | Not finished |
 
@@ -103,7 +103,7 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch an example first" | 27 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 116 KB in 24 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 176 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 177 tests pass |
 | 3,000 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
@@ -138,7 +138,8 @@ It still misses 17 of 60. That is why the link to real people stands right above
 | What we saw | What we did |
 | - | - |
 | **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
-| 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | "52 of his 60 words left", "Ask him to write it", "Send it opens your own apps", and the last page asks first of all: "Did you send it to your aunt? Only you can know." Nobody outside has tried the new page yet |
+| 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | Clearer words in all of these places. Before you send, everything that you told him stands next to your message. The last page asks first of all: "Did you send it to Femi? Only you can know." |
+| 04:02, a second fresh AI reader with the new pages. Five stops instead of eleven. It saw at once that "i was ashamed" wasn't in the message, but: "The lines pull my eye to what's fine, so I have to hunt for what's missing" | What is missing is bold now. "The AI has 52 of 60 words", "Make the AI write it", "Choose an app to send it". Nobody outside has tried the new pages yet |
 | First test with forty stories: three times he asked about a secret or a lie | The question is switched off. Stricter rules, a second AI, and forty other stories |
 | 01:41: our own test used up the three free computers, and the page closed for everybody for a minute and a half | If one computer too many is asked for, only that visitor is asked to wait |
 | Somebody reloads the page while he reads their message: they stood in front of an empty page | The page waits for him and goes on |
@@ -163,7 +164,7 @@ We also gave the first page, a whole visit and this repo to AI readers who knew 
 ## Not tested
 
 - Real people. This is the biggest gap.
-- A real iPhone and a real Android phone in a real hand, and "Send it" on them.
+- A real iPhone and a real Android phone in a real hand, and the phone's own menu for sending on them.
 - Many visitors at once. Only two fit, and the third is asked to wait.
 - If he helps anybody to send the message.
 

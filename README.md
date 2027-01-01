@@ -2,7 +2,7 @@
 
 **An AI friend that helps you finally send it, in your own words. He won't write it for you.**
 
-<img src="docs/he-notices.jpg" width="390" alt="The page on a phone, on the real server, before the message is sent. Above: What you told the AI friend. Underlined: it's in your message. Is anything missing? Then three lines: i owe femi 40k and i keep avoiding him, with owe and 40k underlined. sorry i disappeared, all underlined. i was ashamed, not underlined. Below: Your message to Femi: sorry i disappeared. i still owe you the 40k. can i pay you 10k a month? Then two buttons, Send it and Copy.">
+<img src="docs/he-notices.jpg" width="390" alt="The page on a phone, on the real server, before the message is sent. Above: What you told the AI friend. Bold: it's not in your message. Do you want to add it? Then three lines. In grey: i owe femi 40k, and in bold: and i keep avoiding him. In grey: sorry i disappeared. In bold: i was ashamed. Below: Your message to Femi: sorry i disappeared. i still owe you the 40k. can i pay you 10k a month? Then two buttons, Choose an app to send it, and Copy.">
 
 You told him "i was ashamed", and it isn't in your message. You see that before you send it, and then it is up to you.
 
@@ -36,15 +36,15 @@ You owe Femi 40k. You keep avoiding him, and every week the message gets harder 
 
 So you tell a friend first, just as it comes out: *i owe femi 40k and i keep avoiding him*. He asks two short questions. "What would you say if it was easy?" *sorry i disappeared*. "What stopped you until now?" *i was ashamed*. Then he turns you round: "Don't tell me. Tell Femi." You write it, and by now you know what it says.
 
-When you tap "I'm done", he puts your message next to everything that you told him. What is in both is underlined, so you see what you left out. If everything is there, he says "It's all there."
+When you tap "I'm done", he puts your message next to everything that you told him. What isn't in your message is bold, so you see what you left out. If everything is there, he says "It's all there."
 
-Then you send it yourself: "Send it" opens your phone's own menu, and you choose the app and the person. The last page has a stamp on your message: "16 words. He wrote 0."
+Then you send it yourself: "Choose an app to send it" opens your phone's own menu, and there you choose the person. We can't see if you did, so the last page asks you. The last page has a stamp on your message: "16 words. He wrote 0."
 
-If you press "Ask him to write it", he says no: "I have 31 words left. Femi would know they were mine."
+If you press "Make the AI write it", he says no: "I have 31 words left. Femi would know they were mine."
 
 He has only sixty words. Every word he says to you is missing from the letter that he leaves for the next friend, and the room gets a little darker. The letter is all that the next friend knows. It says who to ask about, so he begins: "How is Femi?" If you want, he comes back by himself, tomorrow or in three days.
 
-![Four phone screens of one visit on the real server. One: "Which message do you keep putting off?", three steps, and above the box: "First, just tell the AI friend: who is it for, and what happened?" Two: he has 52 of his 60 words left and asks "What would you say if it was easy?" Three: everything he was told stands above the message, and what is in both is underlined. "i was ashamed" isn't. Four: "Did you send it to Femi? Only you can know.", what you told him and what you wrote side by side, a stamp "16 words. He wrote 0.", and "He wrote none of this."](docs/one-visit.jpg)
+![Four phone screens of one visit on the real server. One: "Which message do you keep putting off?", three steps, and above the box: "First, just tell the AI friend: who is it for, and what happened?" Two: "The AI has 52 of 60 words", and he asks "What would you say if it was easy?" Three: everything he was told stands above the message, and what isn't in the message is bold: "i was ashamed". Four: "Did you send it to Femi? Only you can know.", what you told him and what you wrote side by side, a stamp "16 words. He wrote 0.", and "He wrote none of this."](docs/one-visit.jpg)
 
 | | |
 | - | - |
@@ -68,7 +68,7 @@ Why not? In [an experiment with 208 adults](https://news.osu.edu/ai-can-help-wri
 
 ## How he looks at your message
 
-- Our code puts everything that you typed next to your message and underlines what is in both ([both.js](shared/both.js)). That needs no AI, and it can't show you a line that you didn't write.
+- Our code puts everything that you typed next to your message and shows in bold what isn't in it ([both.js](shared/both.js)). That needs no AI, and it can't show you a line that you didn't write.
 - An AI reads both too, because "i'm so sorry" can also be there in other words. If it finds everything, he says "It's all there." If it needs more than 2 seconds, he goes on without it.
 - He shows nothing of this if it is about danger, death or illness, or if what you told him sounds like a secret, a lie, an insult or a threat ([notice.js](server/notice.js)). On the last page you still have both papers.
 - **Built, and switched off:** he can also ask about the one line that matters most: "You told me: i was ashamed. Does Femi know?" In our test with forty invented stories he asked three times about something that he should have left alone, a secret or a lie. One is too many. So it stays off until a second test with forty other stories has passed. [The numbers](TESTS.md#he-looks-at-your-message).
