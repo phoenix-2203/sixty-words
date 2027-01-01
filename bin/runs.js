@@ -25,8 +25,9 @@ for (const [id, story] of Object.entries(STORIES)) {
   he(answer);
   for (const text of story.answers) {
     if (answer.phase !== "talk") break;
-    you(text);
-    he(answer = await call(`${visit}/tell`, { text }));
+    answer = await call(`${visit}/tell`, { text });
+    steps.push({ you: text, ...(answer.aside && { aside: true }) });
+    he(answer);
   }
   if (answer.phase !== "write") throw new Error(`${id}: he is still talking`);
   const who = answer.who?.label ?? "";
@@ -37,7 +38,7 @@ for (const [id, story] of Object.entries(STORIES)) {
   steps.push({ message: story.message });
   const seen = await call(`${visit}/check`, { message: story.message, who });
   const { list, lines = [], left = steps.findLast((step) => step.he).left, missing = "", shows = false, out = [] } = seen;
-  steps.push({ done: { list, lines, left, missing, shows, out } });
+  steps.push({ done: { list, lines, left, missing, shows, out, plan: answer.plan } });
   const end = await call(`${visit}/finish`, { message: missing ? addTo(story.message, missing) : story.message, who });
   const { proof } = await call(`${visit}/proof`);
   if (!proof) throw new Error(`${id}: nobody has confirmed that his computer is gone`);

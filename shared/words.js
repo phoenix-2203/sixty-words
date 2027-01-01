@@ -21,3 +21,11 @@ export function splitWords(text) {
 export function countWords(text) {
   return splitWords(text).length;
 }
+
+/**
+ * Would you say that to the person ("sorry i disappeared")? Or is it about them ("she paid for it"), or about what you would say?
+ * Only the first kind may stand on the paper for them already.
+ */
+const ABOUT_THEM = /\b(?:he|she|him|her|his|hers|they|them|their|theirs)\b/iu;
+const ABOUT_SAYING = /^\W*(?:that\b|i(?:'?d| would|'?ll| will) (?:just |only |probably |maybe )?(?:say|tell|ask|call|write)\b|idk\b|i (?:really )?(?:don'?t|do not) know\W*$)/iu;
+export const isToThem = (text) => !ABOUT_THEM.test(text) && !ABOUT_SAYING.test(text);

@@ -14,11 +14,12 @@ import { SHEET } from "../shared/words.js";
 
 const folder = process.argv[2];
 const all = (value) => (typeof value === "string" ? [value] : Array.isArray(value) ? value.flatMap(all) : Object.values(value).flatMap(all));
-const SAID = [LINES.EASY, LINES.WHO, LINES.NOTHING, LINES.ALONE, LINES.OTHER, LINES.ABOUT_THEM, LINES.WHO_ELSE, Object.values(LINES.SECOND).map(([line]) => line), LINES.WENT, LINES.MORE, LINES.KEEPS_THEM, LINES.TURNS, LINES.REFUSALS, LINES.CANT_THINK, LINES.TOLD, LINES.KNOWS, LINES.DO_THEY_KNOW, LINES.ALL_THERE, LINES.THEN_TELL_ME, LINES.TOLD_ME, LINES.STAYS];
+const SAID = [LINES.EASY, LINES.WHO, LINES.NOTHING, LINES.ALONE, LINES.OTHER, LINES.ABOUT_THEM, LINES.WHO_ELSE, LINES.STOPS, LINES.WORST, LINES.THEN, LINES.MIRROR, LINES.HOW_LONG, LINES.ASKED, LINES.ENDS, Object.values(LINES.SECOND).map(([line]) => line), LINES.WENT, LINES.MORE, LINES.KEEPS_THEM, LINES.TURNS, LINES.REFUSALS, LINES.CANT_THINK, LINES.TOLD, LINES.KNOWS, LINES.DO_THEY_KNOW, LINES.ALL_THERE, LINES.THEN_TELL_ME, LINES.TOLD_ME, LINES.STAYS];
 const SOMEBODY = "Zzz";
 const KINDS = ["she", "he", "they"];
 const from = (first, last) => Array.from({ length: last - first + 1 }, (_, i) => first + i);
-const LEFT = from(20, 49); // what he can have left when he says no for the first time
+const SAID_IT_IN = from(3, 12); // words, in what they would say if it was easy
+const LEFT = from(10, 49); // what he can have left when he says no for the first time
 
 /** Everything that he can say, for a she, a he and a they. The person is called Zzz here. */
 function* everything() {
@@ -26,7 +27,8 @@ function* everything() {
     const visit = new Visit();
     visit.who = { label: SOMEBODY, word };
     for (const line of all(SAID)) {
-      if (!line.includes("{n}")) yield visit.fill(line);
+      if (line.includes("{words}")) for (const n of SAID_IT_IN) yield visit.fill(line.replace("{words}", n));
+      else if (!line.includes("{n}")) yield visit.fill(line);
       else if (/\{who\}/iu.test(line)) for (const n of LEFT) yield visit.fill(line.replace("{n}", n)); // the other one is rare
     }
     for (const letters of Object.values(LETTERS)) for (const letter of letters) for (const n of from(KEPT, SHEET)) yield* sentences(fit(visit.fill(letter, { toTheNext: letters !== LETTERS.forYou }), n) ?? "");

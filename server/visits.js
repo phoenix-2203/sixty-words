@@ -9,10 +9,11 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
 import { cut, notice } from "./notice.js";
-import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
+import { asksHim, isSerious, isSurelySerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
 import { addTo } from "../shared/add.js";
 import { isExample } from "../shared/stories.js";
 import { byPhrases } from "../shared/danger.js";
+import { couldBeDanger } from "../shared/harm.js";
 import { whoIn } from "../shared/hello.js";
 import { newName } from "./sprites.js";
 
@@ -303,7 +304,8 @@ export class Visits {
   /**
    * Is somebody in danger? Phrases first: they need no AI. Then an AI at Groq reads the whole talk (ask), and our own
    * small AI reads the new words. If only our own one finds something, another model at Groq reads it too (second).
-   * If nobody at Groq answers, our own one decides alone, and he knows that no other AI has read it.
+   * If nobody at Groq answers, our own one decides alone, and he knows that no other AI has read it. Then "he will
+   * beat me" and "she will kill me" are enough to ask if they are safe.
    * @returns {Promise<{danger?: "self" | "unsafe" | "maybe", cruel?: boolean, read?: object}>}
    */
   async #safe(words, ask, second) {
@@ -312,7 +314,7 @@ export class Visits {
     const asked = ask().catch((error) => void console.error("guard:", error.message));
     const own = await this.own.reads(words).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
     const read = await asked;
-    let danger = read?.danger ?? own;
+    let danger = read?.danger ?? (own === "fine" && couldBeDanger(words) ? "maybe" : own);
     if (read?.danger === "fine" && own !== "fine") danger = (await second().catch(() => read)).danger;
     return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read };
   }
@@ -320,8 +322,10 @@ export class Visits {
   /**
    * An AI reads what they typed. needs.form: he has to know who it is for. needs.question: and what to ask next.
    * needs.name: he has asked for a name. "My sister" needs no long form. Otherwise it only has to be safe to go on.
+   * needs.follows: a short answer to his later questions. The story itself has been read before. So if Groq has no answer
+   * left, our own small AI is enough for this one, he goes on, and the link to real people stands right above the box
    */
-  async #read(words, talk, until, { form = true, question = false, name = false } = {}) {
+  async #read(words, talk, until, { form = true, question = false, name = false, follows = false } = {}) {
     const named = name && words.split(/\s+/u).length < 5 ? nameIn(words) : null;
     if (named) form = false;
     const guard = (skip = 0) => this.mind.guard(talk, { skip, timeoutMs: this.#timeUntil(until) });
@@ -331,6 +335,7 @@ export class Visits {
     if (danger) return { danger };
     const wantsHimTo = (read?.asksHim && mayAskHim(words)) || asksHim(words);
     if (read && (!form || "kind" in read)) return { about: named ? { ...read, who: named } : read, question: read.question, wantsHimTo };
+    if (follows) return { about: { serious: read?.serious ?? isSurelySerious(words), unread: !read }, wantsHimTo };
     // No AI can tell what the text is about, so he makes no jokes.
     return { about: { who: named ?? (name ? nameIn(words) : personIn(words)), serious: read?.serious ?? isSerious(words), unsure: true, unread: !read }, thinks: false, wantsHimTo };
   }

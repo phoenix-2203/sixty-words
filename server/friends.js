@@ -18,7 +18,7 @@ for (const [name, text] of Object.entries(files)) { const to = path.join(home, n
 console.log(process.execPath);`;
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const PROGRAM = Object.fromEntries([...readdirSync(new URL("../friend", import.meta.url)).map((name) => `friend/${name}`), "shared/words.js", "shared/hello.js", "shared/his-words.js"].map((path) => [path, read(path)]));
+const PROGRAM = Object.fromEntries([...readdirSync(new URL("../friend", import.meta.url)).map((name) => `friend/${name}`), "shared/words.js", "shared/hello.js", "shared/his-words.js", "shared/harm.js"].map((path) => [path, read(path)]));
 
 const ascii = (value) => JSON.stringify(value).replace(/[\u007f-\uffff]/g, (unit) => `\\u${unit.charCodeAt(0).toString(16).padStart(4, "0")}`);
 const inPieces = (text) => text.match(new RegExp(`[\\s\\S]{1,${LONGEST_PIECE}}`, "g"));

@@ -18,7 +18,7 @@ const DOES = {
   hear: [["talk", "listen"], (visit, { text }) => {
     const talks = visit.phase === "talk";
     const name = talks && visit.askedForAName && !visit.who;
-    const needs = { form: talks && (name || visit.questions < MOST_QUESTIONS), question: talks && visit.wantsAnother, name };
+    const needs = { form: talks && (name || visit.questions < MOST_QUESTIONS), question: talks && visit.wantsAnother, name, follows: talks && visit.questions >= MOST_QUESTIONS && visit.mayJoke };
     visit.hears(text);
     return { talk: visit.talk, needs };
   }],
@@ -51,6 +51,10 @@ export const view = (visit, from = 0, refused = 0) => ({
   easy: visit.asksTheEasyOne,
   more: visit.offersMore,
   unread: visit.unread,
+  afraid: visit.afraid,
+  light: visit.mayJoke, // on a serious day the page is quiet too
+  aside: Boolean(visit.lines.findLast(({ you }) => you)?.aside), // what they typed last is between them and him
+  plan: visit.plan,
 });
 
 const read = (file) => JSON.parse(readFileSync(file, "utf8"));

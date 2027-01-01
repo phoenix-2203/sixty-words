@@ -29,16 +29,98 @@ test("every word that he says is gone from his sixty, and the visitor's words co
   assert.equal(visit.left, 52);
 });
 
-test("two questions at most, then he turns them to the real person", () => {
-  const visit = talking();
+/** What he says from the first answer on, if somebody answers like this. picked: what an AI would ask next */
+function goes(easy, answers, { picked = null, text = "i want my money back from my aunt", who = person("aunt"), ...about } = {}) {
+  const visit = talking({ text, who, ...about });
   visit.answer();
-  visit.hears("that i still think about the beans");
-  visit.answer({ question: "know" }, first);
-  assert.equal(visit.phase, "talk");
-  visit.hears("no");
-  visit.answer({ question: "stopped" }, first);
-  assert.equal(visit.phase, "write");
-  assert.deepEqual(texts(visit).filter((line) => !line.startsWith(">")), ["What would you say if it was easy?", "Does she know that?", "Don't tell me. Tell your aunt."]);
+  const from = his(visit).length;
+  for (const words of [easy, ...answers]) {
+    assert.equal(visit.phase, "talk", `he has stopped asking before "${words}"`);
+    visit.hears(words);
+    visit.answer({ question: picked }, first);
+  }
+  return Object.assign(visit, { went: his(visit).slice(from) });
+}
+
+test("he asks what stops them, and goes where their answer leads", () => {
+  const MONEY = "can i have my money back";
+  for (const [answers, said] of [
+    [["no courage", "she doesn't have it", "half is fine for now"], ["What stops you from telling her?", "What's the worst she could say?", "And then you say?", "See? You have an answer.", "Tell your aunt."]],
+    [["she will be angry", "sorry, i need it for rent"], ["What stops you from telling her?", "And then you say?", "See? You have an answer.", "Tell your aunt."]], // they have said the worst already
+    [["it's been so long", "no"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "Then why would she be?", "Tell your aunt."]],
+    [["it's been so long", "yes", "maybe a day"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "For how long?", "That's shorter than the waiting.", "Tell your aunt."]],
+    [["it's been so long", "yes", "for years"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "For how long?", "Then begin with sorry.", "Tell your aunt."]],
+    [["she should apologise first", "i'd be surprised"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "Then why would she be?", "Tell your aunt."]],
+    [["my pride", "hm"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "Don't tell me. Tell your aunt."]],
+    [["what if i say the wrong thing"], ["What stops you from telling her?", "You've started already. It's on the paper.", "Tell your aunt."]],
+    [["i lost her number"], ["What stops you from telling her?", "Write it first. Then find her."]],
+    [["she will shout", "i'll just cry"], ["What stops you from telling her?", "And then you say?", "You know her. You'll think of something.", "Tell your aunt."]],
+    [["i'm scared of her answer", "no", "x"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]].map((list, i) => (i ? list : list.slice(0, 2))),
+    [["i'm always busy"], ["What stops you from telling her?", "You've said it already, in 6 words.", "Tell your aunt."]],
+    [["i don't know how to start"], ["What stops you from telling her?", "You've started already. It's on the paper.", "Tell your aunt."]],
+    [["nothing"], ["What stops you from telling her?", "Then nothing is in the way.", "Tell your aunt."]],
+    [["idk", "nothing really"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]],
+    [["do you think she will pay?", "no", "ok"], ["What stops you from telling her?", "I don't know her. You do.", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]].map((list, i) => (i ? list : list.slice(0, 2))),
+  ]) {
+    const visit = goes(MONEY, answers);
+    assert.deepEqual([visit.went, visit.phase], [said, "write"], answers.join(" / "));
+  }
+  assert.deepEqual(goes(MONEY, ["fear", "that she says no", "idk"]).went.slice(-2), ["You know her. You'll think of something.", "Tell your aunt."]);
+});
+
+test("a warm message gets a better detail first. Then he asks what stops them", () => {
+  const visit = goes("thank you for the bed and the rice", ["the rice on sunday nights", "no time"], { picked: "remember", text: "my aunt let me stay with her" });
+  assert.deepEqual(visit.went, ["What do you remember most?", "What stops you from telling her?", "You've said it already, in 8 words.", "Tell your aunt."]);
+});
+
+test("if they have said already what stops them, he doesn't ask for it", () => {
+  assert.deepEqual(goes("sorry i disappeared", ["no"], { text: "i owe femi 40k and i'm ashamed", who: person("Femi", "he") }).went, ["If he sent you this, would you be angry?", "Then why would he be?", "Tell Femi."]);
+});
+
+test("what is between them and him never belongs to the message, but a feeling does", () => {
+  const visit = goes("can i have my money back", ["no courage", "she doesn't have it", "half is fine for now"]);
+  assert.deepEqual(visit.typed, ["i want my money back from my aunt", "can i have my money back"]);
+  assert.deepEqual(visit.plan, { fear: "she doesn't have it", answer: "half is fine for now" });
+  assert.deepEqual(goes("sorry i disappeared", ["i was ashamed", "no"]).typed.at(-1), "i was ashamed");
+});
+
+test("he doesn't dig on a serious day, if somebody is afraid of a person, or if no AI has read it", () => {
+  const serious = goes("that i'm here for her", ["last week"], { serious: true });
+  assert.deepEqual(serious.went, ["When did you last talk?", "Tell your aunt that. I'll wait."]);
+  assert.deepEqual(goes("can i have my phone back", ["i'm scared of him"], { who: person("husband") }).went, ["What stops you from telling him?", "You don't have to tell him."]);
+  // And from then on it is a serious day: no jokes, nothing in bold, and the page shows the way to real people.
+  const scared = goes("can i have my phone back", ["i'm scared of him"], { who: person("husband") });
+  assert.deepEqual([scared.phase, scared.afraid, scared.serious, scared.isSilent], ["write", true, true, true]);
+  // The same if they say what he could do to them, as an answer to any question.
+  for (const answers of [["he will beat me"], ["no courage", "he'll slap me"], ["no courage", "that it's over", "then he hits me"]]) assert.equal(goes("i want to leave", answers, { who: person("husband") }).went.at(-1), "You don't have to tell him.", answers.join(" / "));
+  // Somebody who doesn't want to hear from them: he doesn't help to write to her.
+  const blocked = goes("can i have my money back", ["she blocked me"]);
+  assert.deepEqual([blocked.went, blocked.phase], [["What stops you from telling her?", "Then tell me."], "listen"]);
+  const blind = talking();
+  blind.answer();
+  blind.hears("can i have my money back");
+  blind.learn({ unsure: true, unread: true });
+  blind.answer({ thinks: false }, first);
+  assert.deepEqual([his(blind).at(-1), blind.phase], ["I can't think right now. Write it anyway.", "write"]);
+});
+
+test("whatever they answer, every way ends at the person, and his letter still fits", () => {
+  const ANSWERS = ["no courage", "she will say no", "it's too late", "no time", "idk", "nothing", "no", "yes", "a day", "forever", "i don't know how to start", "pride", "ok", "she has no money", "half now", "?"];
+  let seed = 7;
+  const random = () => { seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648; return seed / 2_147_483_648; };
+  for (let i = 0; i < 3000; i++) {
+    const visit = talking({ who: person(["aunt", "parents", "Femi"][i % 3]) });
+    visit.answer();
+    for (let n = 0; visit.phase === "talk"; n++) {
+      assert.ok(n < 7, texts(visit).join(" / "));
+      visit.hears(ANSWERS[Math.floor(random() * ANSWERS.length)]);
+      visit.answer({ question: ["remember", "stopped", "miss", null][Math.floor(random() * 4)] }, random);
+    }
+    assert.equal(visit.phase, "write");
+    assert.match(his(visit).at(-1), /ell (?:your aunt|your parents|Femi)\.$/u);
+    assert.doesNotMatch(his(visit).join(" "), /\{|\}|undefined|, in 0 words/u);
+    assert.ok(visit.left >= KEPT && countWords(visit.letter(random)) === visit.left);
+  }
 });
 
 test("if he doesn't know who it is for, he asks for the person first", () => {
@@ -51,7 +133,7 @@ test("if he doesn't know who it is for, he asks for the person first", () => {
   assert.equal(texts(visit).at(-1), LINES.EASY);
   visit.hears("that i was tired");
   visit.answer({ question: "What happened?" }, first);
-  assert.equal(texts(visit).at(-1), "Don't tell me. Tell Femi."); // two questions were asked
+  assert.equal(texts(visit).at(-1), "What stops you from telling them?");
 });
 
 test("each kind of first text has its own first question", () => {
@@ -110,7 +192,7 @@ test("if he doesn't know who it is for, the first no is clear too", () => {
 
 test("no line of his is ever made out of their story: a thank you can be a goodbye", () => {
   const all = JSON.stringify([LINES.REFUSALS, LINES.TURNS, LINES.WENT]);
-  assert.deepEqual([...new Set([...all.matchAll(/\{(\w+)\}/gu)].map(([, name]) => name))].sort(), ["Who", "n", "who"]);
+  assert.deepEqual([...new Set([...all.matchAll(/\{(\w+)\}/gu)].map(([, name]) => name))].sort(), ["Who", "him", "n", "who"]); // only the person, and how many words he has
   assert.doesNotMatch(all, /gone in|goodbye|last (?:word|day)/iu);
 });
 
@@ -174,14 +256,10 @@ test("danger or illness that only shows in an answer ends the jokes too", () => 
   assert.equal(texts(visit).at(-1), "Tell your aunt that. I'll wait.");
 });
 
-test("if no AI picks a question, he has two that nearly always fit, and never asks what they have told him", () => {
-  const second = (text, answer, more = {}) => { const visit = talking({ text, ...more }); visit.answer(); visit.hears(answer); visit.answer({}, first); return his(visit).at(-1); };
-  assert.equal(second("my aunt helped me move", "she carried everything up 4 floors and never complained"), "Have you ever told her?");
-  assert.equal(second("i nevr thankd my aunt", "that i ate because of her"), "When did you last talk?");
-  assert.equal(second("my aunt", "hi"), "When did you last talk?");
-  assert.equal(second("i should text my old roommate", "actually no its about my mum. she keeps asking when i visit"), "When did you last talk?"); // not "Have you ever told them?"
-  assert.equal(second("my aunt is ill", "that im scared too", { serious: true }), "When did you last talk?");
-  assert.equal(second("we havent talked since the house was sold. i never told my aunt why", "that i was wrong"), "Don't tell me. Tell your aunt.");
+test("on a serious day, if no AI picks a question, he asks one that nearly always fits, and never what they have told him", () => {
+  const second = (text, answer) => { const visit = talking({ text, serious: true }); visit.answer(); visit.hears(answer); visit.answer({}, first); return his(visit).at(-1); };
+  assert.equal(second("my aunt is ill", "that im scared too"), "When did you last talk?");
+  assert.equal(second("we havent talked since the house was sold. my aunt is ill now", "that i was wrong"), "Tell your aunt that. I'll wait.");
 });
 
 test("somebody who has died is asked about gently, and nobody has to write", () => {
@@ -246,8 +324,21 @@ test("they come back and tell him how it went: he is glad and short, and has wor
   const good = back("good", "he laughed. we are fine");
   assert.deepEqual(his(good), ["How is Femi?", "Good. That was all you.", "I still have words for another message."]);
   assert.deepEqual([good.phase, good.offersMore, good.who, good.left], ["talk", true, null, 45]);
-  assert.deepEqual(["waiting", "unsent"].map((went) => back(went).who.label), ["Femi", "Femi"]); // it may still be about him
+  assert.equal(back("waiting").who.label, "Femi"); // it may still be about him
   assert.deepEqual(his(back("unclear")).slice(1), ["I still have words for another message."]);
+});
+
+test("they haven't sent it: he helps with exactly that message", () => {
+  const visit = back("unsent", "still in my drafts");
+  assert.deepEqual([his(visit), visit.who.label, visit.offersMore, visit.typed], [["How is Femi?", "That's fine. It's still yours.", "What stops you from telling them?"], "Femi", false, []]);
+  visit.hears("no courage");
+  visit.answer({}, first);
+  assert.equal(his(visit).at(-1), "What's the worst they could say?");
+  visit.hears("that he hates me");
+  visit.answer({}, first);
+  visit.hears("then i know it at least");
+  visit.answer({}, first);
+  assert.deepEqual([his(visit).slice(-2), visit.phase], [["See? You have an answer.", "Tell Femi."], "write"]);
 });
 
 test("if it went badly he makes no joke, asks for nothing and listens", () => {
@@ -337,9 +428,10 @@ test("a visit survives being written down and read again", () => {
   again.hears("ok");
   again.answer({}, first);
   assert.equal(again.questions, 2);
-  again.hears("ok");
-  again.answer({}, first);
-  assert.equal(again.phase, "write");
+  const later = Visit.from(JSON.parse(JSON.stringify(again)));
+  later.hears("it's too late");
+  later.answer({}, first);
+  assert.equal(his(later).at(-1), "What's the worst she could say?");
 });
 
 test("what they type is cleaned, and never longer than the page allows", () => {
@@ -360,10 +452,11 @@ test("about a death or an illness he asks only the gentle ones, whatever an AI p
 });
 
 test("his questions fit one person and more than one", () => {
-  const asks = (text, who, question) => { const visit = talking({ text, who }); visit.answer(); visit.hears("hm"); visit.answer({ question }, first); return his(visit).at(-1); };
+  const asks = (text, who, question) => { const visit = talking({ text, who, serious: true }); visit.answer(); visit.hears("hm"); visit.answer({ question }, first); return his(visit).at(-1); };
   assert.equal(asks("i never thanked my parents", person("parents"), "know"), "Do they know that?");
-  assert.equal(asks("i owe femi 40k", person("Femi", "he"), "afraid"), "What are you afraid he will say?");
   assert.equal(asks("i owe femi 40k", person("Femi", "he"), "a question that nobody wrote"), "When did you last talk?");
   assert.equal(asks("i never told my mum that i left the job", person("mum"), "told"), "When did you last talk?"); // they have just said it
-  assert.equal(asks("i owe femi 40k. i was ashamed", person("Femi", "he"), "stopped"), "When did you last talk?");
+  const many = goes("thank you for everything", ["it's been years", "no"], { who: person("parents"), text: "i never thanked my parents" });
+  assert.deepEqual(many.went, ["What stops you from telling them?", "If they sent you this, would you be angry?", "Then why would they be?", "Tell your parents."]);
+  assert.equal(goes("sorry", ["i'm afraid"], { who: person("Femi", "he") }).went.at(-1), "What's the worst he could say?");
 });

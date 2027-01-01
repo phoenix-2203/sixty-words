@@ -42,3 +42,10 @@ test("the learned words can stop a visit only when no AI reads it, and never bec
   assert.equal(byPhrases(text, { alone: true }), "maybe");
   for (const short of ["", "myself", "nobody", "he knows why", "my own room"]) assert.equal(weigh(plain(short)), -Infinity);
 });
+
+test("what somebody could do to them: he stops asking, and without an AI the page asks if they are safe", async () => {
+  const { couldBeDanger, couldHurt } = await import("../shared/harm.js");
+  for (const text of ["he will beat me", "she'll slap me", "he would hit me again", "he might hurt me", "she will flog my sister", "he will lock me in", "he gets violent", "he has a knife", "He’ll beat us", "he will kill himself"]) assert.ok(couldHurt(text), text);
+  for (const text of ["hit me up later", "he beat me to it", "she beats me at chess", "she will shout", "he will laugh at me", "no courage", "it hurts", "the burnt rice", ""]) assert.ok(!couldBeDanger(text), text);
+  assert.deepEqual([couldHurt("my mum will kill me"), couldBeDanger("my mum will kill me")], [false, true]);
+});

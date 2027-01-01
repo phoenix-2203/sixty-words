@@ -4,7 +4,7 @@
 // A visit can be written down as JSON and read again, because the only place where it is kept is a file
 // on the friend's own computer (main.js). Deleting that computer deletes the visit.
 //
-//   talk    he asks one or two short questions
+//   talk    he asks a few short questions: what would they say, and what stops them?
 //   write   they write to the real person. He only refuses to do it for them
 //   listen  they can't tell the person, so they tell him
 //   done    he has written his letter
@@ -12,18 +12,25 @@
 import * as LINES from "./lines.js";
 import { LETTERS } from "./letters.js";
 import { areMany, hello } from "../shared/hello.js";
+import { couldHurt } from "../shared/harm.js";
 import { hasHisWords } from "../shared/his-words.js";
-import { SHEET, countWords } from "../shared/words.js";
+import { SHEET, countWords, isToThem } from "../shared/words.js";
 import { fit } from "./fit.js";
+import { asksBack, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes } from "./stops.js";
 
 export const KEPT = 10; // words that he keeps for his letter, whatever happens
-export const MOST_QUESTIONS = 2;
+export const MOST_QUESTIONS = 2; // that need an AI to pick them
+const MOST_AT_ALL = 6; // with the ones about what stops them
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALL_THERE, ALONE, CANT_THINK, DO_THEY_KNOW, EASY, KEEPS_THEM, KNOWS, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, THEN_TELL_ME, TOLD, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE } = LINES;
+const { ABOUT_THEM, ALL_THERE, ALONE, ASKED, CANT_THINK, DO_THEY_KNOW, EASY, ENDS, HOW_LONG, KEEPS_THEM, KNOWS, MIRROR, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, STOPS, THEN, THEN_TELL_ME, TOLD, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE, WORST } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
+/** Of the questions that an AI can pick, these look for something that makes a warm message better. After them he asks what stops them. */
+const DETAILS = ["remember", "after", "reminded", "noticed", "like", "miss"];
+/** The answers to these are between them and him. They don't belong into the message. */
+const BETWEEN_US = [WORST, THEN, MIRROR, HOW_LONG];
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -54,9 +61,11 @@ export class Visit {
   serious = false; // death, danger or illness. Then he makes no jokes. It never goes back to false
   unsure = false; // no AI knows if it is serious. Then he makes no jokes either
   unread = false; // no AI has read it for danger. Then the link to real people stands right above the box
+  afraid = false; // of that person, not of an answer. Then the link stands there too
   phase = "talk";
   questions = 0;
   refused = 0;
+  plan = null; // { fear, answer }: what could come back, and what they would say then. Both in their own words
   noticed = null; // what they told him and left out of the message, in their own words. "" if he found nothing. He looks only once
 
   static from(json) {
@@ -74,7 +83,7 @@ export class Visit {
   fill(line, { toTheNext = false } = {}) {
     const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
     const who = toTheNext ? label.replace(/^your /u, "their ") : label;
-    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", Do: areMany(label) ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them" };
+    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", Do: areMany(label) ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them", words: String(countWords(this.easyAnswer)) };
     const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
     return text.replace("{n}", String(this.left - countWords(text)));
   }
@@ -101,7 +110,16 @@ export class Visit {
 
   /** toHim: they try to make him write it. That is not for the person, so he doesn't look for it in the message. */
   hears(text, { toHim = false } = {}) {
-    this.lines.push(toHim ? { you: text, toHim } : { you: text });
+    const asked = this.lines.at(-1)?.he ? this.used.at(-1) : null;
+    const aside = BETWEEN_US.includes(asked) || (asked === STOPS && !isFeeling(text));
+    this.lines.push({ you: text, ...(toHim && { toHim }), ...(aside && { aside }) });
+  }
+
+  /** What they would say if it was easy, if that is something to say to the person. */
+  get easyAnswer() {
+    const asked = this.lines.findIndex(({ he }) => he === EASY);
+    const said = asked < 0 ? "" : this.lines[asked + 1]?.you ?? "";
+    return countWords(said) > 2 && isToThem(said) ? said : "";
   }
 
   /** What somebody found out about the talk so far: an AI, or the plain rules in person.js. */
@@ -145,6 +163,10 @@ export class Visit {
   hearsHowItWent(went) {
     this.say(WENT[went]);
     if (went === "bad") return void Object.assign(this, { serious: true, phase: "listen" });
+    if (went === "unsent" && this.mayJoke) { // it's still the same message, so he helps with that one
+      this.from = this.lines.length;
+      return void this.ask(STOPS);
+    }
     if (went !== "waiting" && went !== "unsent") this.who = null; // that story is over
     this.say(MORE);
     this.from = this.lines.length;
@@ -163,7 +185,7 @@ export class Visit {
   /** The next question that needs no AI. Null if there is none, or if he has asked enough. */
   get plainQuestion() {
     if (this.questions >= MOST_QUESTIONS) return null;
-    if (this.who) return this.used.includes(EASY) ? null : EASY;
+    if (this.who) return this.used.includes(EASY) || this.used.includes(STOPS) ? null : EASY;
     if (this.gone) return this.used.includes(ABOUT_THEM) ? WHO_ELSE : ABOUT_THEM;
     return this.askedForAName ? null : ({ nothing: NOTHING, alone: ALONE, other: OTHER }[this.kind] ?? WHO);
   }
@@ -215,8 +237,57 @@ export class Visit {
     }
     if (this.plainQuestion && this.ask(this.plainQuestion)) return;
     if (this.wantsAnother && !thinks) return void this.cantThink();
+    if (this.digs) return void this.#dig(question, random);
     if (this.wantsAnother && this.ask(this.secondQuestion(question))) return;
     this.turn(random);
+  }
+
+  /**
+   * May he go on after two questions? Only on an ordinary day, if an AI at Groq has read their story, and if he knows who it is for.
+   * If it has no answer left after that, our own small AI reads the short answers alone, and he still goes on.
+   */
+  get digs() {
+    return Boolean(this.who) && this.mayJoke && (!this.unread || this.questions >= MOST_QUESTIONS) && this.questions < MOST_AT_ALL;
+  }
+
+  /** What stops them? He goes where their answer leads, and every way ends at the person. */
+  #dig(picked, random) {
+    const last = this.lines.at(-1).you;
+    const asked = this.used.at(-1);
+    if (couldHurt(last)) return this.#follow("them", random);
+    const ends = (line) => this.#end(line, random);
+    const asks = (line) => this.ask(line) || this.turn(random);
+    if (asksBack(last) && BETWEEN_US.concat(STOPS).includes(asked) && !this.used.includes(ASKED) && this.say(ASKED)) return asked === STOPS ? asks(WORST) : this.turn(random);
+    if (asked === STOPS) return this.#follow(obstacle(last), random);
+    if (asked === WORST) return isEmpty(last) ? ends(ENDS.nothing) : asks(THEN);
+    if (asked === THEN) {
+      if (saysNothing(last)) return ends(ENDS.knows);
+      this.plan = { fear: this.lines.at(-3)?.you ?? "", answer: last };
+      return ends(ENDS.answer);
+    }
+    if (asked === MIRROR) return saysYes(last) === false ? ends(ENDS.mirror) : saysYes(last) ? asks(HOW_LONG) : this.turn(random);
+    if (asked === HOW_LONG) return ends(isShort(last) ? ENDS.shorter : ENDS.longer);
+    if (asked === EASY && DETAILS.includes(picked) && this.ask(SECOND[picked][0])) return;
+    const why = this.typed.find(saysWhy);
+    return why ? this.#follow(obstacle(why), random) : asks(STOPS);
+  }
+
+  #follow(what, random) {
+    if (what === "blocked") return this.listen();
+    if (what === "them") Object.assign(this, { serious: true, afraid: true });
+    const turn = { them: TURNS.afraid, contact: TURNS.contact }[what]?.[0];
+    if (turn) return void (this.phase = "write", this.say(turn));
+    const next = { told: THEN, late: this.easyAnswer ? MIRROR : WORST, fear: WORST }[what];
+    if (next) return this.ask(next) || this.turn(random);
+    const end = what === "nothing" ? ENDS.nothing : this.easyAnswer ? ENDS[what] : null; // "start" and "time" need something that they have said
+    return end ? this.#end(end, random) : this.turn(random);
+  }
+
+  /** One line that belongs to their answer, and then the person. */
+  #end(line, random) {
+    if (!this.say(line)) return this.turn(random);
+    this.phase = "write";
+    return this.say(TURNS.short[0]);
   }
 
   /** He turns them round to the real person. From here on they write, and he doesn't. */
@@ -243,7 +314,7 @@ export class Visit {
 
   /** Everything that they typed about the message of today. */
   get typed() {
-    return this.lines.slice(this.from).filter(({ you, toHim }) => you && !toHim).map(({ you }) => you);
+    return this.lines.slice(this.from).filter(({ you, toHim, aside }) => you && !toHim && !aside).map(({ you }) => you);
   }
 
   /** Nothing is said or shown about their message: on a serious day, and if no AI has understood it. */

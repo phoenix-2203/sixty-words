@@ -19,18 +19,29 @@ export const RUNS = {
   },
   {
    "he": [
-    "What stopped you until now?"
+    "What stops you from telling him?"
    ],
-   "left": 47
+   "left": 46
   },
   {
    "you": "i was ashamed"
   },
   {
    "he": [
-    "Don't tell me. Tell Femi."
+    "If he sent you this, would you be angry?"
    ],
-   "left": 42,
+   "left": 37
+  },
+  {
+   "you": "no, i'd be happy",
+   "aside": true
+  },
+  {
+   "he": [
+    "Then why would he be?",
+    "Tell Femi."
+   ],
+   "left": 30,
    "who": {
     "label": "Femi",
     "word": "he"
@@ -41,9 +52,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I have 31 words left. Femi would know they were mine."
+    "I have 19 words left. Femi would know they were mine."
    ],
-   "left": 31,
+   "left": 19,
    "who": {
     "label": "Femi",
     "word": "they"
@@ -65,19 +76,20 @@ export const RUNS = {
      }
     ],
     "lines": [],
-    "left": 31,
+    "left": 19,
     "missing": "",
     "shows": true,
     "out": [
      "i was ashamed"
-    ]
+    ],
+    "plan": null
    }
   },
   {
    "end": {
     "name": "Femi",
-    "letter": "Here's everything I've learned. It won't take long. Ask first, and talk later. Please ask how Femi is. I never asked how those two say hello, so that one is yours.",
-    "seconds": 1.4
+    "letter": "Here's everything I've learned. It won't take long. Ask first, and talk later. Please ask how Femi is. Bye.",
+    "seconds": 1.7
    }
   },
   {
@@ -111,9 +123,20 @@ export const RUNS = {
   },
   {
    "he": [
-    "Don't tell me. Tell your aunt."
+    "What stops you from telling her?"
    ],
-   "left": 41,
+   "left": 41
+  },
+  {
+   "you": "i'm always busy",
+   "aside": true
+  },
+  {
+   "he": [
+    "You've said it already, in 8 words.",
+    "Tell your aunt."
+   ],
+   "left": 31,
    "who": {
     "label": "your aunt",
     "word": "she"
@@ -137,17 +160,18 @@ export const RUNS = {
     "lines": [
      "It's all there."
     ],
-    "left": 38,
+    "left": 28,
     "missing": "",
     "shows": true,
-    "out": []
+    "out": [],
+    "plan": null
    }
   },
   {
    "end": {
     "name": "your aunt",
-    "letter": "Hello, you. It gets easier after the first minute. I had sixty words and spent them like a tourist. You have sixty too. Don't spend them all on hello. I did. Ask how their aunt is. Good luck.",
-    "seconds": 1.5
+    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. Ask how their aunt is. Take your time with it.",
+    "seconds": 1
    }
   },
   {
@@ -172,18 +196,40 @@ export const RUNS = {
   },
   {
    "he": [
-    "What do you hope they will say?"
+    "What stops you from telling them?"
    ],
-   "left": 45
+   "left": 46
   },
   {
-   "you": "that it's ok"
+   "you": "no courage",
+   "aside": true
   },
   {
    "he": [
-    "Don't tell me. Tell your boss."
+    "What's the worst they could say?"
    ],
-   "left": 39,
+   "left": 40
+  },
+  {
+   "you": "that they need me there",
+   "aside": true
+  },
+  {
+   "he": [
+    "And then you say?"
+   ],
+   "left": 36
+  },
+  {
+   "you": "then i come on sunday",
+   "aside": true
+  },
+  {
+   "he": [
+    "See? You have an answer.",
+    "Tell your boss."
+   ],
+   "left": 28,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -194,22 +240,9 @@ export const RUNS = {
   },
   {
    "he": [
-    "I have 27 words left. Your boss would know they were mine."
+    "I have 16 words left. Your boss would know they were mine."
    ],
-   "left": 27,
-   "who": {
-    "label": "your boss",
-    "word": "they"
-   }
-  },
-  {
-   "press": "refuse"
-  },
-  {
-   "he": [
-    "I'm the wrong person. I'm not even a person."
-   ],
-   "left": 18,
+   "left": 16,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -222,7 +255,20 @@ export const RUNS = {
    "he": [
     "Still you."
    ],
-   "left": 16,
+   "left": 14,
+   "who": {
+    "label": "your boss",
+    "word": "they"
+   }
+  },
+  {
+   "press": "refuse"
+  },
+  {
+   "he": [
+    "Still not me."
+   ],
+   "left": 11,
    "who": {
     "label": "your boss",
     "word": "they"
@@ -233,26 +279,23 @@ export const RUNS = {
   },
   {
    "done": {
-    "list": [
-     {
-      "words": "i can't work on saturday",
-      "there": true
-     }
-    ],
-    "lines": [
-     "It's all there."
-    ],
-    "left": 13,
+    "list": [],
+    "lines": [],
+    "left": 11,
     "missing": "",
-    "shows": true,
-    "out": []
+    "shows": false,
+    "out": [],
+    "plan": {
+     "fear": "that they need me there",
+     "answer": "then i come on sunday"
+    }
    }
   },
   {
    "end": {
     "name": "your boss",
-    "letter": "Hello, you. I had sixty words. Ask how their boss is. Good luck.",
-    "seconds": 1.3
+    "letter": "Here's everything I've learned. Please ask how their boss is. Bye.",
+    "seconds": 1
    }
   },
   {

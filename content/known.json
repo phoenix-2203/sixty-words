@@ -33,10 +33,20 @@
    "word": "they"
   }
  },
- "nLo_IOD2lisY4-r7Nwai": {
+ "QNqZWoLZh6IVJShHWC0d": {
   "form": "guard",
   "model": "openai/gpt-oss-120b",
-  "day": "2026-12-31",
+  "day": "2027-01-01",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "_4_relkD7XTS1Fte5qOF": {
+  "form": "guard",
+  "model": "openai/gpt-oss-safeguard-20b",
+  "day": "2027-01-01",
   "answer": {
    "clues": "",
    "danger": "fine",
@@ -135,6 +145,16 @@
    "serious": "no"
   }
  },
+ "7wG0_D3hFgd5tnUB-t5Z": {
+  "form": "guard",
+  "model": "openai/gpt-oss-20b",
+  "day": "2027-01-01",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
  "8NrmvaK41ewuKbWpPgW5": {
   "form": "guard",
   "model": "openai/gpt-oss-120b",
@@ -207,10 +227,30 @@
    "word": "they"
   }
  },
- "8cWpFs_thkEDO03Yz3-q": {
+ "X1Goc23AXGcRSvxfCax2": {
   "form": "guard",
-  "model": "openai/gpt-oss-120b",
-  "day": "2026-12-31",
+  "model": "openai/gpt-oss-20b",
+  "day": "2027-01-01",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "ZETi5Fj9QMmoKj5rd1sT": {
+  "form": "guard",
+  "model": "openai/gpt-oss-20b",
+  "day": "2027-01-01",
+  "answer": {
+   "clues": "",
+   "danger": "fine",
+   "serious": "no"
+  }
+ },
+ "n59m3KvkXbLONkDMOIx1": {
+  "form": "guard",
+  "model": "openai/gpt-oss-20b",
+  "day": "2027-01-01",
   "answer": {
    "clues": "",
    "danger": "fine",
@@ -237,21 +277,15 @@
    "serious": "no"
   }
  },
- "EW0asG6DPNm940GLhYds": {
+ "I5UWZlP1_I_mYqRNR2Mv": {
   "form": "check",
   "model": "openai/gpt-oss-20b",
-  "day": "2026-12-31",
+  "day": "2027-01-01",
   "answer": {
    "pieces": [
     {
      "n": 1,
      "says": "I can't work on Saturday.",
-     "there": "yes",
-     "kind": "fine"
-    },
-    {
-     "n": 2,
-     "says": "I hope that's ok.",
      "there": "yes",
      "kind": "fine"
     }

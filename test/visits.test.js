@@ -35,17 +35,21 @@ function open(t, { places = 2, ai = new PretendAi(), ...more } = {}) {
 const refused = (reason) => (error) => error.reason === reason;
 const AUNT = "i never thanked my aunt for feeding me when i was broke";
 
-test("a whole visit: two questions, a no, my message, his letter, and his computer is gone", async (t) => {
+test("a whole visit: his questions, a no, my message, his letter, and his computer is gone", async (t) => {
   const { visits, sprites } = open(t);
   const { id, lines, left, who } = await visits.start(me, { text: AUNT });
   assert.deepEqual([lines, left, who.label], [["What would you say if it was easy?"], 52, "your aunt"]);
   assert.deepEqual((await visits.tell(id, "that i ate because of her")).lines, ["What do you remember most?"]);
-  const turn = await visits.tell(id, "beans");
-  assert.deepEqual([turn.lines, turn.phase], [["Don't tell me. Tell your aunt."], "write"]);
+  assert.deepEqual((await visits.tell(id, "beans")).lines, ["What stops you from telling her?"]);
+  assert.deepEqual((await visits.tell(id, "no courage")).lines, ["What's the worst she could say?"]);
+  assert.deepEqual((await visits.tell(id, "that she forgot me")).lines, ["And then you say?"]);
+  const turn = await visits.tell(id, "then i remind her of the beans");
+  assert.deepEqual([turn.lines, turn.phase, turn.aside], [["See? You have an answer.", "Tell your aunt."], "write", true]);
+  assert.deepEqual(turn.plan, { fear: "that she forgot me", answer: "then i remind her of the beans" });
   const no = await visits.refuse(id);
-  assert.deepEqual([no.lines, no.left, no.refused], [["I have 29 words left. Your aunt would know they were mine."], 29, true]);
+  assert.deepEqual([no.lines, no.left, no.refused], [["I have 11 words left. Your aunt would know they were mine."], 11, true]);
   const end = await visits.finish(id, { message: "Aunty, I still think about the beans. Thank you." });
-  assert.deepEqual([end.phase, countWords(end.letter)], ["done", 29]);
+  assert.deepEqual([end.phase, countWords(end.letter)], ["done", 11]);
   assert.match(end.letter, /ask how their aunt is/iu);
   assert.equal((await visits.proof(id)).proof.answer, 404);
   assert.equal(sprites.computers.size, 0);
@@ -398,6 +402,28 @@ test("“I sent it” counts once for a finished visit, never for one that isn't
   assert.throws(() => visits.iSentIt(id), refused("not-now"));
   assert.throws(() => visits.iSentIt("somebody else"), refused("not-now"));
   assert.equal(visits.status.sent, 1);
+});
+
+test("if Groq has no answer left in the middle of it, our own small AI reads the short answers, and he goes on", async (t) => {
+  const ai = new PretendAi();
+  const { visits } = open(t, { ai, own: { reads: async (words) => (/beat/u.test(words) ? "unsafe" : "fine") } });
+  const { id } = await visits.start(me, { text: "i want my money back from my aunt" });
+  await visits.tell(id, "can i have my money back");
+  ai.down = true;
+  const next = await visits.tell(id, "no courage");
+  assert.deepEqual([next.lines, next.unread], [["What's the worst she could say?"], true]); // and the page shows the link to real people right above the box
+  assert.deepEqual(await visits.tell(id, "she will beat me"), { care: "unsafe" });
+  // Our own small AI misses some of these. Then plain words are enough to ask if they are safe.
+  const other = open(t, { ai });
+  ai.down = false;
+  const two = await other.visits.start(me, { text: "i want my money back from my uncle" });
+  await other.visits.tell(two.id, "can i have my money back");
+  ai.down = true;
+  assert.deepEqual(await other.visits.tell(two.id, "he will kill me"), { care: "maybe" });
+  // But without anybody who has read the story itself, he doesn't begin with it
+  const blind = open(t, { ai: new PretendAi({ down: true }) });
+  const first = await blind.visits.start(me, { text: "i want my money back from my aunt" });
+  assert.deepEqual((await blind.visits.tell(first.id, "can i have my money back")).lines, ["I can't think right now. Write it anyway."]);
 });
 
 const FEMI = ["i owe femi 40k and i keep avoiding him", "sorry i disappeared", "i was ashamed"];

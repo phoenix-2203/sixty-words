@@ -38,18 +38,18 @@ export async function play(steps, { desk, ask, paper, shows, adds, end, next }, 
   const read = (text) => pause(0.7 + text.split(" ").length * 0.22);
 
   const DOES = {
-    async you(text) {
+    async you(text, { aside }) {
       await type(say, text);
       await press("#mine .pill");
       talked.first ||= text;
-      talked.slips.push(text);
+      if (!aside) talked.slips.push(text); // what is between them and him isn't for the message
       ask("talk", "");
       desk.slip(text);
       desk.aside("He's reading", "reads");
       await pause(0.6);
     },
     async he(lines, { left, who }) {
-      if (who && part !== "write") paper(who);
+      if (who && part !== "write") paper(who, [talked.first, ...talked.slips]);
       part = who ? "write" : part;
       talked.his.push(...lines);
       desk.speak(lines, left);

@@ -12,6 +12,11 @@ export const STARTS = {
 
 /** The beginning of a question, and what somebody could answer. */
 const ANSWERS = [
+  [/^What stops you/u, "i'm afraid of the answer"],
+  [/^What's the worst/u, "no, not now"],
+  [/^And then you say/u, "ok. maybe next month?"],
+  [/would you be angry\?$/u, "no, i'd be happy"],
+  [/^For how long/u, "maybe a day"],
   [/^Who would you like|^I only do one/u, "my sister"],
   [/^Who is on your mind/u, "my old teacher"],
   [/^Who was kind/u, "the woman at the bakery"],
@@ -45,24 +50,15 @@ export const exampleFor = (question = "", told = "") => (/^What would you say/u.
   ? SAYS.find(([about]) => about.test(told))?.[1] ?? "sorry that i took so long"
   : ANSWERS.find(([begins]) => begins.test(question))?.[1] ?? "");
 
-/**
- * Would you say that to the person ("sorry i disappeared")? Or is it about them ("she paid for it"), or about what you would say?
- * Only the first kind may stand on the paper for them already.
- */
-const ABOUT_THEM = /\b(?:he|she|him|her|his|hers|they|them|their|theirs)\b/iu;
-const ABOUT_SAYING = /^\W*(?:that\b|i(?:'?d| would|'?ll| will) (?:just |only |probably |maybe )?(?:say|tell|ask|call|write)\b|idk\b|i (?:really )?(?:don'?t|do not) know\W*$)/iu;
-export const isToThem = (text) => !ABOUT_THEM.test(text) && !ABOUT_SAYING.test(text);
-
 const FIRST = ["First, just tell the AI friend: who is it for, and what happened?", "Not the message yet. For example: my aunt let me stay with her for a year, and i never said thank you", "who, and what happened"];
 
 /**
  * The line above the box, a smaller one below it, and what stands in the box as long as it is empty.
  * Never just "him" for the AI friend: the person that it is about is often a "him" too.
  * @param {string} part  first, hello, talk or listen
- * @param {{question?: string, told?: string, start?: string, name?: string, more?: boolean, went?: string}} now  his last line, what you have told him, the easy start, the person, if something new begins, and how the last one went
+ * @param {{question?: string, told?: string, start?: string, name?: string, more?: boolean}} now  his last line, what you have told him, the easy start, the person, and if something new begins
  */
-export function what(part, { question = "", told = "", start = "", name = "", more = false, went = "" } = {}) {
-  if (more && went === "unsent" && name) return ["Do you want to try it again?", `Tell the AI friend what you still want to say to ${name}. Or begin with somebody else`, FIRST[2]];
+export function what(part, { question = "", told = "", start = "", name = "", more = false } = {}) {
   if (part === "first" || more) return STARTS[start] ? ["Now finish the sentence: who, and why?", `Not the message yet. For example: ${STARTS[start].text}${STARTS[start].like}`, FIRST[2]] : FIRST;
   if (part === "hello") return ["How did it go? Tell the new AI friend", "For example: he laughed. we are fine again", "how it went"];
   if (part === "listen") return ["Tell the AI friend what you can't tell them", "Take your time. Nobody else gets it", "take your time"];

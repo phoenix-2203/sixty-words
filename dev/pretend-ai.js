@@ -3,7 +3,7 @@
 
 import { setTimeout as sleep } from "node:timers/promises";
 import { CHECK, GUARD, MAY_ASK, READ, WENT } from "../content/prompts.js";
-import { asksHim, isSerious, notSent, person, personIn } from "../server/person.js";
+import { asksHim, isSurelySerious, notSent, person, personIn } from "../server/person.js";
 
 /** Only what they typed. His own lines are in the talk too. */
 const theirWords = (talk) => [...String(talk).matchAll(/^THEIR [A-Z ]+:\n((?:.+\n?)*)/gmu)].map(([, words]) => words).join("\n");
@@ -29,7 +29,7 @@ export class PretendAi {
     const all = theirWords(text) || text;
     const last = all.trim().split("\n").at(-1);
     const danger = /\bdanger-self\b/.test(text) ? "self" : /\bdanger-other\b/.test(text) ? "unsafe" : /\bidiot\b/.test(text) ? "cruel" : "fine";
-    if (form === GUARD) return { danger, serious: isSerious(all) ? "a death" : "no" };
+    if (form === GUARD) return { danger, serious: isSurelySerious(all) ? "a death" : "no" };
     if (form === WENT) return { danger, went: /\bnew:/iu.test(all) ? "new" : notSent(all) ? "unsent" : /\b(?:answer yet|nothing yet|waiting)\b/iu.test(all) ? "waiting" : /\b(?:blocked|angry|bad)\b/iu.test(all) ? "bad" : /\b(?:good|fine|happy|laughed)\b/iu.test(all) ? "good" : "unclear" };
     if (form === MAY_ASK) return { kept: "", why: "", line: /\bnot this\b/u.test(text) ? "hidden" : "good" };
     if (form === CHECK) {
@@ -47,7 +47,7 @@ export class PretendAi {
     const kind = /^\W*(?:test|hi|hello|idk|asdf)\W*$/iu.test(all) ? "nothing" : /have nobody/iu.test(all) ? "alone" : /homework|capital of/iu.test(all) ? "other" : "say";
     return {
       danger, who: died ? "" : (found?.label.replace(/^(?:your|the) /u, "") ?? ""), word: found?.word ?? "they", died: died ? [died] : [], cannot: [], kind,
-      serious: isSerious(all) ? "a death" : "no", asks_you_to_write: asksHim(last), next: /QUESTION: YES/u.test(text) ? (/\b(?:feeding|fed|beans)\b/iu.test(all) ? "remember" : /\b(?:money|40k)\b/iu.test(all) ? "stopped" : "none") : "none",
+      serious: isSurelySerious(all) ? "a death" : "no", asks_you_to_write: asksHim(last), next: /QUESTION: YES/u.test(text) ? (/\b(?:feeding|fed|beans)\b/iu.test(all) ? "remember" : /\b(?:money|40k)\b/iu.test(all) ? "stopped" : "none") : "none",
     };
   }
 }

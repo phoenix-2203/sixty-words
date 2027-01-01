@@ -41,6 +41,31 @@ export const SECOND = {
   talked: ["When did you last talk?", "nothing else fits", true],
 };
 
+// ---- what stops them? They know what they want to say. So this is where he can help ----
+
+/** Always with "from telling": without it, the same three words could be terrible for somebody whose danger nobody has seen. */
+export const STOPS = "What stops you from telling {him}?";
+/** They are afraid of the answer. Then they say what it could be, and what they would say to that. */
+export const WORST = "What's the worst {he} could say?";
+export const THEN = "And then you say?";
+/** It feels too late, or they are ashamed. Then they look at it from the other side. */
+export const MIRROR = "If {he} sent you this, would you be angry?";
+export const HOW_LONG = "For how long?";
+/** They ask him: "do you think she will pay?" He doesn't know her, and doesn't act as if he did. */
+export const ASKED = "I don't know {him}. You do.";
+
+/** His last line before he turns them to the person. Each one belongs to their own answer. */
+export const ENDS = {
+  answer: "See? You have an answer.",
+  knows: "You know {him}. You'll think of something.",
+  mirror: "Then why would {he} be?",
+  shorter: "That's shorter than the waiting.",
+  longer: "Then begin with sorry.",
+  nothing: "Then nothing is in the way.",
+  start: "You've started already. It's on the paper.",
+  time: "You've said it already, in {words} words.",
+};
+
 // ---- they have come back, and he has asked how that person is ----
 
 export const WENT = {
@@ -56,6 +81,12 @@ export const KEEPS_THEM = "Good. Then I'll keep them.";
 // ---- from here on they write, and he doesn't ----
 
 export const TURNS = {
+  /** After one of his ENDS. */
+  short: ["Tell {who}."],
+  /** No number, no address. */
+  contact: ["Write it first. Then find {him}."],
+  /** They are afraid of that person, not of an answer. */
+  afraid: ["You don't have to tell {him}."],
   light: ["Don't tell me. Tell {who}.", "I'm only practice. Tell {who}.", "That one is for {who}."],
   serious: ["Tell {who} that. I'll wait.", "You can write to {who} here.", "Take your time. Then tell {who}."],
   nobody: ["Write it anyway. The name can wait."],
