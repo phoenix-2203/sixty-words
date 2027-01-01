@@ -127,8 +127,8 @@ Also measured by hand, in browsers without a person.
 | Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen. The box to type in is on the first screen, without scrolling, on all of them |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch an example first" | 34 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 139 KB in 30 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 220 tests pass |
+| Size of the first page | 140 KB in 30 files, measured on the real server |
+| All rules, without Fly and without AI (`npm test`) | 221 tests pass |
 | 5,000 random visits ([random.js](checks/random.js)), 2,000 of them with the new conversation: a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
