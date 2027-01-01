@@ -71,7 +71,7 @@ Why not? In [an experiment with 208 adults](https://news.osu.edu/ai-can-help-wri
 - Our code puts everything that you typed next to your message and shows in bold what isn't in it ([both.js](shared/both.js)). That needs no AI, and it can't show you a line that you didn't write.
 - An AI reads both too, because "i'm so sorry" can also be there in other words. If it finds everything, he says "It's all there." If it needs more than 2 seconds, he goes on without it.
 - He shows nothing of this if it is about danger, death or illness, or if what you told him sounds like a secret, a lie, an insult or a threat ([notice.js](server/notice.js)). On the last page you still have both papers.
-- **Built, and switched off:** he can also ask about the one line that matters most: "You told me: i was ashamed. Does Femi know?" In our test with forty invented stories he asked three times about something that he should have left alone, a secret or a lie. One is too many. So it stays off until a second test with forty other stories has passed. [The numbers](TESTS.md#he-looks-at-your-message).
+- **Built, and switched off:** he can also ask about the one line that matters most: "You told me: i was ashamed. Does Femi know?" In our test with forty invented stories he asked three times about something that he should have left alone: a lie, a secret, and something about somebody else. One is too many. In a second test, with other stories and stricter rules, he asked nothing wrong, but he found only 6 of 12. So it stays off. [The numbers](TESTS.md#he-looks-at-your-message).
 
 ## Why he needs his own computer
 

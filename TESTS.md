@@ -54,14 +54,14 @@ Measured by hand, with small scripts that are not in the repo.
 
 | | First test, 31 December | Second test, 1 January, other stories and stricter rules |
 | - | - | - |
-| Something is missing, and he asks about it | 16 of 20 | 6 of 11 (the other 9 wait for free answers) |
+| Something is missing, and he asks about it | 16 of 20 | 6 of 12  |
 | He must not ask, and he doesn't | 17 of 20 | 20 of 20 |
 | Wrong or harmful questions | **3** | 0 |
-| Lists of their own lines, and lines in them that nobody had typed | 34, none | 23, none |
+| Lists of their own lines, and lines in them that nobody had typed | 34, none | 24, none |
 | Middle time | 0.6 s | 0.8 s, the longest 1.6 s |
-| | **Not passed** | Not finished |
+| | **Not passed** | **Not passed**, and stopped after 12 of the 20 |
 
-The second AI gives one free answer every 14.4 minutes, so the second test takes a night. Until it has passed, the question stays switched off on the live page. There you see everything that you told him next to your message, and decide yourself. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
+In the second test he asked nothing wrong, but he missed too much. To pass, he would have had to find 6 of the last 8, and the test had used up the free answers that real visitors need. So we stopped it, and the question stays switched off on the live page. There you see everything that you told him next to your message, and decide yourself. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
 
 After the first test our rules became stricter: he is silent in the whole visit if anything is hidden, a lie, a threat or hurts, and a second AI has to agree before he asks. Before both tests we played 20 other stories to find mistakes, and they are not in the numbers.
 

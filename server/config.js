@@ -17,7 +17,7 @@ export const GUARDS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-os
 
 /** Reads the message next to everything that they typed. The first one is quick, and it is hardly needed for anything else. */
 export const CHECKERS = ["openai/gpt-oss-safeguard-20b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"];
-/** Says if he may ask about a line. Nobody yet: he only shows what is in the message, until our test with forty new stories has passed. */
+/** Says if he may ask about a line that is missing. Nobody: in our first test he asked three wrong questions, in the second one too few (TESTS.md). You see it yourself instead. */
 export const JUDGES = [];
 
 /** Fly's free plan allows 3 Sprites: this server and two friends. */
