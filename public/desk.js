@@ -45,6 +45,12 @@ export class Desk {
     this.main.dataset.part = part;
     if (other) this.stage = "";
     for (const thing of this.main.querySelectorAll("[data-in]")) thing.hidden = !thing.dataset.in.split(" ").includes(part);
+    const at = ["first", "talk", "write"].indexOf(part); // tell him, he asks, you write
+    for (const [i, step] of [...$("#steps").children].entries()) {
+      step.classList.toggle("over", i < at);
+      if (i === at) step.setAttribute("aria-current", "step");
+      else step.removeAttribute("aria-current");
+    }
     if (other) scrollTo({ top: 0, behavior: "instant" });
   }
 

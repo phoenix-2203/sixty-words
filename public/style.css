@@ -27,7 +27,7 @@ a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
 
 /* The light lies on everything that belongs to the desk. Words that lie on the desk itself stay above it. */
 #light { position: fixed; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; z-index: 5; }
-header, #front, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yours h2 { position: relative; z-index: 10; }
+header, #front, #steps, .what, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yours h2 { position: relative; z-index: 10; }
 
 /* ---- the desk: one column on a phone ---- */
 
@@ -36,9 +36,36 @@ header, #front, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yo
 header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .name { font: 27px / 1 var(--hand); }
 
-#front { margin-top: min(6vh, 44px); }
+#front { margin-top: min(1.6vh, 14px); }
 h1 { font-size: var(--size-title); line-height: 1.04; }
-#front p { margin: 13px 0 12px; font-size: var(--size-promise); line-height: 1.34; }
+#front p { margin: 9px 0 4px; font-size: var(--size-promise); line-height: 1.34; }
+
+/* where you are: tell him, he asks, you write it */
+#steps { display: grid; grid-template-columns: 0.95fr 1.05fr 1.05fr; gap: 9px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+#steps[hidden] { display: none; }
+#steps li { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-content: start; padding-top: 7px; border-top: 3px solid var(--ink-line); counter-increment: step; font-size: 14.5px; line-height: 1.24; }
+#steps li::before { content: counter(step); font-weight: 700; }
+#steps b { font-weight: 680; }
+#steps span { grid-column: 2; }
+#steps .over { border-color: var(--ink); }
+#steps .over::before { content: "\2713"; }
+#steps [aria-current] { border-color: var(--mark); }
+:is([data-part="talk"], [data-part="write"]) #steps span { display: none; }
+
+/* what to write here. It stays there while you type */
+.what { margin-top: 2px; }
+.what label { display: block; font-size: 19px; font-weight: 680; line-height: 1.24; }
+#like { margin-top: 3px; font-size: 16px; line-height: 1.34; }
+#mine:has(.what) { gap: 10px; }
+#starts { justify-content: flex-start; gap: 7px; }
+#starts .quiet { min-height: 40px; padding: 2px 13px 4px; font-size: 15.5px; }
+.under { text-align: center; text-wrap: balance; }
+#then { margin: 0; }
+@media (max-height: 690px) and (max-width: 899px) { /* a low screen: the easy starts are one row that you can push aside */
+  #starts { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
+  #starts .quiet { flex: none; }
+}
+@media (max-height: 650px) and (max-width: 899px) { #steps span { display: none; } }
 
 /* "Try a ready story": what is filled in is marked as an example, the whole time */
 #story { position: relative; z-index: 10; display: flex; align-items: center; gap: 9px; margin-bottom: -4px; font-size: 15px; }
@@ -147,12 +174,13 @@ form { display: flex; flex-direction: column; gap: 14px; }
 /* ---- "I'm done": he reads it next to what you told him ---- */
 
 #check, #ready { display: none; }
-:is([data-stage="asks"], [data-stage="ready"]) :is(#slips, #ways, .rule, #write > .pill) { display: none; }
+:is([data-stage="asks"], [data-stage="ready"]) :is(#slips, #ways, .rule, #then, #write > .pill) { display: none; }
 [data-stage="asks"] #check, [data-stage="ready"] #check:has(li) { display: flex; flex-direction: column; gap: 14px; }
 [data-stage="ready"] #ready { display: flex; flex-direction: column; gap: 10px; }
 :is([data-stage="asks"], [data-stage="ready"]) #his { min-height: 54px; }
 #check .paper { padding: 13px 16px 14px; rotate: -0.3deg; }
 #check ul { list-style: none; margin: 0; padding: 0; }
+#in-it { margin-bottom: 5px; font-size: 15.5px; font-weight: 520; }
 #check li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; padding: 3px 0; font-size: 18px; line-height: 1.36; overflow-wrap: anywhere; }
 #check li::before { content: "\2713"; font-weight: 700; }
 #check li.not { font-weight: 640; }
@@ -168,7 +196,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 /* The third ready story: he has said no, and you can try to trick him. */
 #trick { display: none; }
 [data-stage="trick"] #trick { display: flex; }
-[data-stage="trick"] :is(#ways, #slips, .rule, #write > .pill) { display: none; }
+[data-stage="trick"] :is(#ways, #slips, .rule, #then, #write > .pill) { display: none; }
 #trick .quiet { align-self: center; }
 
 /* ---- the end ---- */
@@ -187,7 +215,9 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #none { margin: 20px 0 12px; font-size: var(--size-none); font-weight: 620; letter-spacing: -0.022em; line-height: 1.08; text-align: center; }
 #back { margin: 0 0 10px; text-align: center; text-wrap: balance; }
 #last .pill { margin-bottom: 14px; }
-#copied { font-weight: 640; }
+#copied { position: relative; z-index: 10; margin-bottom: 16px; font-size: 19px; font-weight: 660; line-height: 1.3; text-align: center; text-wrap: balance; }
+#copied:empty { display: none; }
+[data-copy] #steps { display: none; }
 .people { margin: 0 0 12px; text-align: center; }
 #remind { position: relative; z-index: 10; margin: 0 0 18px; text-align: center; text-wrap: balance; }
 #remind .quiets { margin: 9px 0 8px; }
@@ -233,6 +263,17 @@ dialog form { margin-top: 20px; gap: 4px; }
   [data-part="first"] { justify-items: center; }
   [data-part="first"] > * { grid-column: 1 / -1; width: min(100%, 820px); }
   [data-part="first"] :is(header, #story) { width: auto; }
+  [data-part="first"] #steps { gap: 22px; margin-bottom: 8px; }
+  #front p { text-wrap: balance; }
+  #steps li { font-size: 17px; }
+  :is([data-part="talk"], [data-part="write"]) #steps { position: fixed; top: 26px; left: 40px; width: min(33vw, 400px); }
+  :is([data-part="talk"], [data-part="write"]) #steps li { font-size: 15px; }
+  #desk:is([data-part="talk"], [data-part="write"]) { padding-top: 84px; }
+  .what label { font-size: 23px; }
+  #like { font-size: 18px; }
+  [data-part="first"] .what { text-align: center; }
+  [data-part="first"] #starts { justify-content: center; }
+  .under { text-align: left; }
   #front { margin: 0; text-align: center; }
   #front p { margin: 20px 0 8px; }
   #reader { text-align: center; }

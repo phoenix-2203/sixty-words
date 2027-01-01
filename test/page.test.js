@@ -97,3 +97,19 @@ test("the free copy for GitHub Pages has every file that it asks for, and says t
   for (const name of asked) assert.ok(existsSync(join(folder, name)), name); // nothing begins with "/": the copy lives in a folder
   assert.ok(copy.includes(`${ADDRESS}cover.jpg`));
 });
+
+test("above every box stands what to write there, and every question of his has an example that fits", async () => {
+  const { STARTS, exampleFor, what } = await import("../public/what.js");
+  const lines = await import("../friend/lines.js");
+  const fill = (line) => line.replace("{Does}", "Does").replace("{he}", "she").replace("{him}", "her").replace("{gone}", "your mum");
+  for (const question of [lines.EASY, lines.WHO, lines.NOTHING, lines.ALONE, lines.OTHER, lines.ABOUT_THEM, lines.WHO_ELSE, ...Object.values(lines.SECOND).map(([line]) => line)].map(fill)) {
+    assert.ok(exampleFor(question).length > 3, question);
+    assert.match(what("talk", { question, name: "Femi" })[1], /^Nothing is sent to Femi\. For example: .+$/u, question);
+  }
+  assert.match(what("first")[0], /who is it for, and what happened/iu);
+  for (const [start, { text, like }] of Object.entries(STARTS)) {
+    assert.match(text, / $/u); // somebody types on right there
+    assert.ok(what("first", { start })[1].endsWith(text + like));
+  }
+  assert.deepEqual(what("talk", { more: true }), what("first"));
+});

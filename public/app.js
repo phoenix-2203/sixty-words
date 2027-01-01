@@ -10,6 +10,7 @@ import * as keep from "./keep.js";
 import { wait } from "./motion.js";
 import { canWake, remind, whenHeComes } from "./remind.js";
 import * as his from "./voice.js";
+import { STARTS, what } from "./what.js";
 import { addTo } from "./shared/add.js";
 import { hello } from "./shared/hello.js";
 import { hisWordsIn } from "./shared/his-words.js";
@@ -26,12 +27,11 @@ const IS_COPY = "copy" in document.documentElement.dataset;
 /** The phone's own menu: WhatsApp, SMS and the rest. */
 const CAN_SEND = "share" in navigator;
 $("#send").hidden = !CAN_SEND;
+if (!CAN_SEND) $("#how-to-send").textContent = "Then you paste it into your chat. We never send anything for you.";
 $("#take").classList.toggle("second", CAN_SEND);
 
 /** Our own tests open the page with "?test". They never count for "I sent it". */
 const OURS = new URLSearchParams(location.search).has("test");
-
-const EXAMPLES = ["thanks to my aunt", "a no to my boss", "asking my cousin for my money"];
 
 /** Why he can't come, or can't stay. The page says it, not he, and it always ends with what still works. */
 const REASONS = {
@@ -131,14 +131,33 @@ $("#trick").addEventListener("submit", (event) => {
 function ask(part, words = say.value) {
   desk.show(part);
   say.value = words;
-  const example = `for example: ${EXAMPLES[0]}`;
-  say.placeholder = { first: example, hello: "how it went", talk: now.more ? example : now.easy ? "just as it comes" : "", listen: "take your time" }[part];
+  asksFor(part);
   // Never "Tell him": the person that you are talking about is often a "him" too.
-  $("#mine .pill").textContent = IS_COPY ? "Write my message" : ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer";
+  $("#mine .pill").textContent = IS_COPY ? "Write my message" : ["first", "listen"].includes(part) || now.more ? "Tell the AI friend" : "Answer the AI friend";
   if (now.more) $("[data-does=now]").hidden = true; // there is nothing to write yet
   helpAbove();
   fits(say);
   focusOn(say);
+}
+
+/** What to write here, above the box. Names stay as you know them: "my aunt". */
+function asksFor(part, start = "") {
+  const [label, like, empty] = what(part, { start, more: now.more, question: now.his.at(-1), name: now.who ? them(now.who.label) : "" });
+  $("#asked-for").textContent = label;
+  $("#like").textContent = like;
+  say.placeholder = empty;
+}
+
+/** An easy start: you finish the sentence. */
+$("#starts").replaceChildren(...Object.entries(STARTS).map(([value, { name }]) => Object.assign(document.createElement("button"), { type: "button", className: "quiet", value, textContent: name })));
+for (const button of $("#starts").children) button.dataset.does = "start";
+function begins({ value }) {
+  const mine = Object.values(STARTS).reduce((text, { text: start }) => (text.startsWith(start) ? text.slice(start.length) : text), say.value);
+  say.value = STARTS[value].text + mine;
+  asksFor("first", value);
+  fits(say);
+  say.focus({ preventScroll: true });
+  say.setSelectionRange(say.value.length, say.value.length);
 }
 
 /** No AI has read your words for danger. Then the link to real people stands right above the box. */
@@ -275,8 +294,11 @@ const AGAIN = "Ask him again"; // he has said no
  * With the name, because the AI friend is a "him" too.
  */
 const sayIt = (person) => {
-  $("#to-them").textContent = `Now say it to ${person?.label ?? "them"}.`;
+  $("#to-them").textContent = message.value && message.value === now.own ? "These are your own words from before. Go on from here." : `Write it the way you talk to ${them(person?.label)}.`;
 };
+
+/** "Femi" or "your brother", when the page talks to you about them. */
+const them = (label = "") => (label && label.length < 24 ? label : "them");
 
 /** "Femi" or "my brother", if it fits on a button. */
 const short = (label = "") => (label && label.length < 17 ? label.replace(/^your /u, "my ") : "them");
@@ -339,6 +361,7 @@ async function shows({ list, missing = "", lines = [], tickets, left }) {
   now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
   now.his.push(...lines);
   desk.stage = missing ? "asks" : "ready";
+  $("#in-it").hidden = Boolean(missing);
   goesTo(missing ? "#add button" : "#ready button");
   scrollTo({ top: 0, behavior: "instant" });
   const asks = missing ? lines.filter((line) => line.endsWith("?")) : [];
@@ -378,9 +401,10 @@ async function takes(send) {
   busy(false);
   if (answer?.care) return help(answer.care);
   if (answer?.phase === "write") return hear(answer);
-  finish({ words, copied, shared: send, answer, status: copied ? "Copied." : send ? "" : BLOCKED });
+  finish({ words, copied, shared: send, answer, status: copied ? pasteIt() : send ? "" : BLOCKED });
 }
 const BLOCKED = "Copying is blocked here. Hold your finger on the text to copy it.";
+const pasteIt = () => `Copied. Now open your chat with ${them(now.name || who.value.trim())} and paste it.`;
 
 /** The phone's own menu, with your message in it. You choose the app and the person. Nobody tells us what you did there. */
 const shares = (words) => navigator.share({ text: words }).then(() => false, ({ name }) => (name === "AbortError" ? false : copy(Promise.resolve(words))));
@@ -559,7 +583,7 @@ async function watch(id = "owe", why = "") {
   await play(RUNS[id], {
     desk, ask, paper, adds,
     shows: (seen, slips) => { now.slips = slips; return shows(seen); },
-    end: (visit) => showTheEnd(visit, "Copied."),
+    end: (visit) => { now.name = visit.name; showTheEnd(visit, pasteIt()); },
     next: (person) => { desk.fresh(); ask("hello", ""); desk.speak([hello(person)], SHEET - countWords(hello(person))); },
   }, watching.signal).catch(() => {});
   if (!watching.signal.aborted) {
@@ -575,6 +599,7 @@ async function watch(id = "owe", why = "") {
 // ---- everything else that can be pressed ----
 
 const DOES = {
+  start: (button) => begins(button),
   watch: () => watch(),
   stop: () => watching?.abort(),
   now: () => step(() => visit.write()),
@@ -595,7 +620,7 @@ const DOES = {
   send: () => takes(true),
   take: () => takes(false),
   share: () => shares(now.message),
-  copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? "Copied." : BLOCKED; $("#copy").textContent = "Copy it again"; },
+  copy: async () => { now.copied = await copy(Promise.resolve(now.message)); remember(); $("#copied").textContent = now.copied ? pasteIt() : BLOCKED; $("#copy").textContent = "Copy it again"; },
   how: () => { $("#look").hidden = !now.computer; $("#computer").hidden = true; $("#how").showModal(); },
   look: () => looks(),
   sent: () => iSentIt(),
@@ -693,6 +718,4 @@ async function comeBack() {
 whenHeComes(() => begin());
 addEventListener("pagehide", () => visit?.away());
 if (!IS_COPY) api.status().then(({ sent }) => people(sent), () => {});
-let example = 0;
-setInterval(() => { if (desk.part === "first" && !watching) say.placeholder = `for example: ${EXAMPLES[++example % EXAMPLES.length]}`; }, 3400);
 comeBack();
