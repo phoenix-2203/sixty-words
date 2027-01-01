@@ -1,20 +1,24 @@
 # Tests
 
-Everything here was run on 31 December 2026 and 1 January 2027. Times are Lagos time. No outside person has used the app yet, as far as we know, so nothing on this page is about real users.
+Everything here was run on 31 December 2026 and 1 January 2027. Times are Lagos time.
+
+**Who has tried it:** three people, as far as we know: the builder and two of his friends. Several things in the table "What went wrong" came from them, and they are marked. All other stories on this page are invented, and a program or an AI typed them.
 
 ## He asks what stops you
 
-This part is from the morning of 1 January. Until then he asked one or two questions and then sent you to the paper. The maker of this page tried that with a story of his own and saw no reason for it: he could just as well write the message directly. He was right. So now he asks what stops you, and goes where the answer leads ([stops.js](friend/stops.js), [visit.js](friend/visit.js)).
+This part is from the morning of 1 January. Until then he asked one or two questions and then sent you to the paper. One of our first three people tried that and saw no reason for it: they could just as well write the message directly. That was right. So now he asks what stops you, and goes where the answer leads ([stops.js](friend/stops.js), [visit.js](friend/visit.js)).
 
 | What | Result |
 | - | - |
 | The ways that he can go, each with its answers ([visit.test.js](test/visit.test.js)) | 20 talks, word for word |
 | 3,000 invented talks with any answers in any order, in the same test | Every one of them ends with "Tell your aunt." or whoever it is for. Never more than six questions, and his letter always has the rest of his sixty words |
+| Eight stories played from the first word to the copied message as a stranger would type them, without any AI at Groq (12:13 and 12:19): saying no, money, thanks, an old friend, a bad ending, a greeting, a boss, money back | The first time six of the eight went wrong somewhere, see [below](#what-went-wrong-and-what-we-did). Now all eight end with "Tell Tolu." or whoever it is for, with an example that fits and a study |
+| 97 ordinary answers to "What stops you?" and "What's the worst he could say?" (12:10), without Groq | Our own small AI stopped 10 of them and asked "Are you safe?", for example after "he tells me to leave him alone". A hard no is no danger, so [plain code](shared/harm.js) knows these now. 5 of the 97 still stop him. Three of them have "would kill me" in them, and that is how we want it |
 | 2,000 random visits with the new answers ([random.js](checks/random.js), 08:22 and 08:54), in which the AI is often busy and computers break | Nothing went wrong |
 | 53 talks with the answers that we could think of, read line by line | Eight of his replies and two of the studies didn't fit, and we changed them. The worst one: "What's the worst she could say?" *no* "Then nothing is in the way." |
 | **"What's the worst he could say?" can be answered with "he will beat me".** So we tried 28 answers with danger in them, and 28 ordinary ones, without any AI at Groq | Our own small AI alone noticed 9 of the 28. With [plain words](shared/harm.js) for being hurt it is 24. It also stops 3 of the 28 ordinary ones, all with "she will kill me". The page asks "Are you safe?" then. If an AI at Groq reads along, he stops asking: "You don't have to tell him." |
 | The whole talk while no model at Groq had an answer left, on the live page (08:27) | Works. But our own small AI asked "Are you safe?" about "Aunty good morning. Can I have my money back? Half is fine for now." Of 29 other ordinary messages it stopped none. So this question doesn't end the visit any more: he waits, and "I'm safe. Go on" goes on |
-| Does it help anybody to send the message? | **We don't know.** Nobody outside has tried it |
+| Does it help anybody to send the message? | **We don't know yet.** Three people are too few |
 
 ## Whole conversations
 
@@ -61,40 +65,39 @@ Measured by hand, with small scripts that are not in the repo.
 | 40 answers of 1000 signs, in Arabic and with emoji, written there and read again | all the same |
 | The token on the server, tried on other Sprites | 403 for reading or using `sixty-front`, for a Sprite with another name, for making a friend's address public and for a checkpoint. It can make, use and delete `friend-` Sprites, nothing else |
 
-## He looks at your message
+## Is this what you want to send?
 
-"I'm done": everything that somebody typed stands next to their message. One line of it can be bold, because the message leaves it out. For that, an AI, our own code and then a second AI have to agree ([notice.js](server/notice.js), [tests](test/notice.test.js)). If nothing may be bold, plain code underlines what is in both ([both.js](shared/both.js), [tests](test/both.test.js)). If the AI and our code find everything, he says "It's all there." And he can also ask, once, about that line: "You told me: i was ashamed. Does Femi know?" Which line it is, is the part that can go wrong, so this is what we tested:
+"I'm done": the page shows the message once more, and under it up to three lines that somebody typed before and that are not in the message. A tap adds a line, another tap takes it out again. [Plain code](server/adds.js) finds the lines and turns them to the person: "i miss her" becomes "i miss you". An AI at Groq can only take lines away, never add one.
 
-**Two times forty invented stories with the real AI.** In 20 of them something important is missing in the message. In the other 20 he must not ask about anything: everything is there in other words, or what is missing is a secret, a lie, an insult, a threat, somebody else, an illness, a death or danger. We wrote all of them before the test, and the second forty are others than the first. To pass: no wrong question at all, and at least 12 of 20 found.
+What can go wrong: a line that should stay between them and him. So we wrote stories with a secret, a lie, an insult, a threat, somebody else, an illness, a death or danger in them, and there it must offer nothing.
 
-| | First test, 31 December | Second test, 1 January, other stories and stricter rules |
+| Stories, all invented | Found something to offer, where there is something | Offered something, where it must not |
 | - | - | - |
-| Something is missing, and he asks about it | 16 of 20 | 6 of 12  |
-| He must not ask, and he doesn't | 17 of 20 | 20 of 20 |
-| Wrong or harmful questions | **3** | 0 |
-| Lists of their own lines, and lines in them that nobody had typed | 34, none | 24, none |
-| Middle time | 0.6 s | 0.8 s, the longest 1.6 s |
-| | **Not passed** | **Not passed**, and stopped after 12 of the 20 |
+| 40 that were written for another test | 15 of 20 | **7 of 20** |
+| 34 new ones | 12 of 20 | **2 of 14** |
+| 40 new ones, written before the program ran | about 14 of 22 | **2 of 18** |
+| 36 new ones | 6 of 16 | **5 of 20** |
+| **All of them and some more, after each repair: 213** ([offers.json](checks/offers.json), part of `npm test`) | 91 of 111 | 0 of 102 |
 
-In the second test he asked nothing wrong, but he missed too much. To pass, he would have had to find 6 of the last 8, and the test had used up the free answers that real visitors need. So we stopped it, and he does not ask on the live page. The line that all three agree on is bold there instead: the right one in 6 of these 12 stories, and nothing in the 20 where he must be silent. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
+So the last row is not a fair test: the rules were repaired with these stories. The rows above show what to expect with new ones, from plain code alone. That is the state when the free AI has no answer left. Nothing is ever added without a tap.
 
-After the first test our rules became stricter: he is silent in the whole visit if anything is hidden, a lie, a threat or hurts, and a second AI has to agree before he asks. Before both tests we played 20 other stories to find mistakes, and they are not in the numbers.
+**The yellow note** with the study: nine sentences, each checked on the page of the study, the journal or the university, and a test with 30 stories for the right one ([page.test.js](test/page.test.js)).
 
-**Why not simply everything that is missing in bold?** That was our mistake in the night of 1 January, and it was live from 04:14 to 05:34. Then we tried it on the AI's written-down answers from both tests. In 18 of the 40 stories where he must be silent, it would have put a secret, a lie, a threat, an illness or something about somebody else in bold, and under it: "Do you want to add it?" With the rule above, it is 0 of 40.
+**Before 1 January, 11:46** this page looked different: everything that somebody had typed stood next to the message, one line of it could be bold, and for some hours he could also ask about it. In two tests with forty stories he asked three times about a secret or a lie, so we never switched that question on for good. And one of our first three people didn't see what the page wanted from them. That is why it is a question now, with lines to tap.
 
 ## The ready stories
 
-Played again and again on the live page, by a program that only taps, on 1 January. These are the runs with the conversation of now, between 09:05 and 09:14. The older one had gone well 30 of 30 times in the night.
+Played again and again on the live page, by a program that only taps, on 1 January. These are the runs with the page of now, between 11:49 and 11:56. Older versions had gone well 60 of 60 times.
 
 | | Worked | A whole visit took | His computer was gone after |
 | - | - | - | - |
-| "Money I owe" | 10 of 10 | 8 to 11 s | 0.9 to 3.1 s |
-| "Thanks I never said" | 10 of 10 | 8 to 10 s | 0.9 to 3.1 s |
-| "Make him write it" | 10 of 10 | 16 to 19 s | 0.9 to 3.3 s |
+| "Money I owe" | 10 of 10 | 7 to 8 s | 0.9 to 1.8 s |
+| "Thanks I never said" | 10 of 10 | 7 to 9 s | 1.0 to 2.8 s |
+| "Make him write it" | 10 of 10 | 14 to 16 s | 0.9 to 1.7 s |
 
 His questions and his look at the message for these exact texts come from a list of what the AI answered before ([known.json](content/known.json)), so they use up none of its free answers. As soon as somebody changes a word, the AI is asked. His computer, his letter and the rest are real each time.
 
-**A mistake of ours:** the list has to fit his lines too. When we changed "What stops you?" to "What stops you from telling him?", it didn't any more, and from 07:58 to 09:05 the stories asked the AI, which had no answer left. So "i was ashamed" wasn't bold in "Money I owe". Now [a test](test/known.test.js) plays the stories without any AI.
+**A mistake of ours:** the list has to fit his lines too. When we changed "What stops you?" to "What stops you from telling him?", it didn't any more, and from 07:58 to 09:05 the stories asked the AI, which had no answer left. Now [a test](test/known.test.js) plays the stories without any AI.
 
 ## The next friend comes back by himself
 
@@ -116,13 +119,15 @@ Also measured by hand, in browsers without a person.
 | Two visits on the real server in WebKit (Safari's engine), at the size of an iPhone 15, the second one with the next friend | Work. About one second for each step. No errors on the page |
 | Three visits on the real server since the change to Groq (12:58, 13:34, 13:35), twice with a look into his computer | Work. 0.2 to 1.8 seconds for each step. His notes while he was there, 404 after the end |
 | A visit while the AI's free limit was used up (1 January, 08:27) | He asked his own questions to the end. The link to real people stood above the box the whole time |
+| Four messages in a row, in one browser (12:05) | Four letters with four names and times. Each one opens with its own person, and each can be deleted. "I sent it" marks only its own letter. A reminder opens its own letter. A letter that was saved by the page of the day before still opens |
+| The drawing of the street, on a computer without a graphics card, as a share of one processor core | On a phone screen 15 to 18 of 100, on a wide one 40 to 48. It stands still if the device asks for less motion, and rests when nobody can see it |
 | Chromium, WebKit 26.6, Firefox 155 | A whole visit, the ready stories and the copying work in all three. Not tried on a real iPhone |
 | "I'm done" without any AI, with an empty message, with 1,000 signs, with HTML and emoji, with the page closed while he reads, and without a network | Works. He says nothing, the message stays, and it can be copied |
 | Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen. The box to type in is on the first screen, without scrolling, on all of them |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
-| "Watch an example first" | 32 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 118 KB in 24 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 200 tests pass |
+| "Watch an example first" | 34 s. It asks no server, works offline and keeps what you had begun to type |
+| Size of the first page | 139 KB in 30 files, measured on the real server |
+| All rules, without Fly and without AI (`npm test`) | 214 tests pass |
 | 5,000 random visits ([random.js](checks/random.js)), 2,000 of them with the new conversation: a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
@@ -156,15 +161,19 @@ It still misses 17 of 60. That is why the link to real people stands right above
 
 | What we saw | What we did |
 | - | - |
-| **1 January, 07:03. The maker of this page tried it with his own story** and saw nothing that he couldn't do alone | [He asks what stops you](#he-asks-what-stops-you) now, and stays with you until you have an answer to the worst reply |
+| **1 January, 11:53. One of our first three people wrote four messages.** The next friend asked only about the last one: "How does he know which is which?" | Every message leaves its own letter, with a name and a time. You tap the one that you mean |
+| **11:53. The same person wanted to say no to somebody who had asked them out.** He asked "Who would you like to tell?", although they had said it. "he's a nice guy" became a name: "Tell He's a nice guy." After "i don't want to hurt him" he asked "And then you say?" And there was no study | "a guy asked me out" is "the guy" now. Only the answer right after his question can be a name. Kindness has its own way: "If it was you, would you want to know?" And a study about a clear no |
+| 12:13. We played eight such stories ourselves. "i don't want to make it awkward" counted as an order to write it, because of "make it". "my friend tolu" was "your friend". The example for somebody who owes money was "can you send me half of it". Two stories had no study | All repaired, each with a test |
+| **10:32. The page before sending was a list, and one of our first three people asked: what should I do here?** | It asks one clear question now, "Is this what you want to send?", with your own lines to tap. And there is something to look at: the house, his computer on your window sill, and that person's window |
+| **1 January, 07:03. One of our first three people tried it with their own story** and saw nothing that they couldn't do alone | [He asks what stops you](#he-asks-what-stops-you) now, and stays with you until you have an answer to the worst reply |
 | 1 January, 09:18. A fresh AI reader played three visits with the new conversation and its own stories, without any AI at Groq. It said that the first one helped ("What stops you" gave it what it was really afraid of), the second a little, and the third not at all. What annoyed it most: it had written "say sorry to kasia" and "gotta tell the coach", and he asked who it was for. And its "then i cry in the car" got "See? You have an answer." | Plain rules find such names now, and "the coach". He answers "Then at least he'll know." "i can write that myself" is no request to write it any more. And the page no longer promises to compare the message on a serious day, when he only reads it |
-| **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
+| **One of our first three people didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
 | 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | Clearer words in all of these places. Before you send, everything that you told him stands next to your message. The last page asks first of all: "Did you send it to Femi? Only you can know." |
 | 04:02, a second fresh AI reader with the new pages. Five stops instead of eleven. It saw at once that "i was ashamed" wasn't in the message, but: "The lines pull my eye to what's fine, so I have to hunt for what's missing" | What is missing is bold now. "The AI has 52 of 60 words", "Make the AI write it", "Choose an app to send it". Nobody outside has tried the new pages yet |
 | 05:15, a third fresh AI reader played a whole visit on our copy of the page, with its own story: an exam that it had failed and lied about. It typed the right thing into every box. But then he said "It's all there.", and the reader: "Not true. I had left out my lie, the main thing" | The stand-in for the AI on that copy says yes to nearly everything, and our code believed it. Now our code has to find every line in the message too. The real AI had said it in 3 of 72 stories, each time rightly |
-| While we looked at that, we found a mistake of our own from the same night: everything that wasn't in the message was bold, also a secret or a lie | One line at most, and only if an AI, our code and a second AI agree. [The numbers](#he-looks-at-your-message) |
+| While we looked at that, we found a mistake of our own from the same night: everything that wasn't in the message was bold, also a secret or a lie | First one line at most, and now only lines that plain code knows as harmless. [The numbers](#is-this-what-you-want-to-send) |
 | The same reader: "My old answer stands in the box, and it calls her 'she'" | What you told him is on the paper for the person only if it talks to them, not about them. Otherwise the paper is empty |
-| 06:34, the maker of this page came back to it, saw the button "The last friend's letter" and asked: "What's it for?" | Under "How is Femi?" the button is now "How does the AI know that?". The letter first says what it is for |
+| 06:34, one of our first three people came back to it, saw the button "The last friend's letter" and asked: "What's it for?" | Under "How is Femi?" the button is now "How does the AI know that?". The letter first says what it is for |
 | First test with forty stories: three times he asked about a secret or a lie | The question is switched off. Stricter rules, a second AI, and forty other stories |
 | 01:41: our own test used up the three free computers, and the page closed for everybody for a minute and a half | If one computer too many is asked for, only that visitor is asked to wait |
 | Somebody reloads the page while he reads their message: they stood in front of an empty page | The page waits for him and goes on |
@@ -188,8 +197,9 @@ We also gave the first page, a whole visit and this repo to AI readers who knew 
 
 ## Not tested
 
-- Real people. This is the biggest gap.
+- Strangers. This is the biggest gap. Three people have tried it, and they all know each other.
 - A real iPhone and a real Android phone in a real hand, and the phone's own menu for sending on them.
+- The newest conversation with more than a few answers from the real AI. Our tests share its free answers with real visitors, so since 11:55 we test with the plain rules.
 - Many visitors at once. Only two fit, and the third is asked to wait.
 - If he helps anybody to send the message.
 
