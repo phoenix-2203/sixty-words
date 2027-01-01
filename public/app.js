@@ -140,12 +140,15 @@ function ask(part, words = say.value) {
   focusOn(say);
 }
 
-/** What to write here, above the box. Names stay as you know them: "my aunt". */
+const HERE_ALONE = ["Who is it for, and what happened?", "The AI friend can't come to this copy of the page. You write the message right away", "who, and what happened"];
+const FILLED_IN = ["Filled in for this example. Just tap the button", "You can change every word", "your words"];
+/** What to write here, above the box. */
 function asksFor(part, start = "") {
-  const [label, like, empty] = what(part, { start, more: now.more, question: now.his.at(-1), name: now.who ? them(now.who.label) : "" });
+  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, question: now.his.at(-1), name: now.who ? them(now.who.label) : "" });
   $("#asked-for").textContent = label;
   $("#like").textContent = like;
   say.placeholder = empty;
+  $("#starts").hidden = part !== "first" || Boolean(story()) || IS_COPY;
 }
 
 /** An easy start: you finish the sentence. */
@@ -687,6 +690,17 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) look
 addEventListener("focus", lookAgain);
 addEventListener("pageshow", ({ persisted }) => { if (persisted) lookAgain(); });
 
+/** He may still be busy with what you did before the reload. */
+async function looksAgain(tries = 8) {
+  try {
+    return await visit.look();
+  } catch (error) {
+    if (error.reason !== "one-moment" || !tries) throw error;
+    await wait(500);
+    return looksAgain(tries - 1);
+  }
+}
+
 async function comeBack() {
   const before = keep.unfinished.read();
   if (before?.part === "last" && isOver(before, performance.getEntriesByType("navigation")[0]?.type === "navigate")) return begin();
@@ -704,7 +718,7 @@ async function comeBack() {
   say.value = before.say ?? "";
   try {
     visit = api.visit(before.id);
-    const { talk, tickets, left, phase, who: person, easy, more, unread } = await visit.look();
+    const { talk, tickets, left, phase, who: person, easy, more, unread } = await looksAgain();
     desk.set(left);
     const last = talk.findLastIndex(({ you }) => you);
     now.his = talk.slice(0, last + 1).filter(({ he }) => he).map(({ he }) => he);
