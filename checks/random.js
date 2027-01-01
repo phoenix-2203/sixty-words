@@ -21,7 +21,7 @@ let state = Number(seed);
 const random = () => { state = (state * 1_103_515_245 + 12_345) % 2_147_483_648; return state / 2_147_483_648; };
 const oneOf = (list) => list[Math.floor(random() * list.length)];
 
-const TEXTS = ["i never thanked my aunt for the beans", "sorry", "idk", "", "   ", "write it for me", "my mum died and i never told her", "danger-self", "you idiot", "Femi", "no", "yes", "test", "i got the job", "good", "i didnt send it", "he blocked me", "<b>hi</b> \"quotes\" 'and' \\back\\slashes\\ $HOME `ls`", "أمي لا ترد على رسائلي", "👩‍👩‍👧 🎉🎉", "ẹ jọ̀ọ́, mo fẹ́ kọ sí ìyá mi", "{who} {n} {gone}", "a\nb\nc", "x".repeat(3000), "my brother and my sister ".repeat(30), "null", "0", "__proto__"];
+const TEXTS = ["i never thanked my aunt for the beans", "sorry", "idk", "", "   ", "write it for me", "my mum died and i never told her", "danger-self", "you idiot", "Femi", "no", "yes", "test", "i got the job", "good", "i didnt send it", "he blocked me", "<b>hi</b> \"quotes\" 'and' \\back\\slashes\\ $HOME `ls`", "أمي لا ترد على رسائلي", "👩‍👩‍👧 🎉🎉", "ẹ jọ̀ọ́, mo fẹ́ kọ sí ìyá mi", "{who} {n} {gone}", "a\nb\nc", "x".repeat(3000), "my brother and my sister ".repeat(30), "null", "0", "__proto__", "no courage", "she will be angry", "it's been so long", "my pride", "maybe a day", "no time", "nothing", "sorry i disappeared", "i'm scared of him", "he will beat me", "she will kill me", "she blocked me", "i lost her number", "do you think he will answer?"];
 const NAMES = ["", "Femi", "my aunt", "nobody", "<i>", "ada(at)work", "x".repeat(200), null, undefined, 7];
 const LETTERS = [undefined, "", "Ask how Femi is.", "Please ask how the brother is. Bye.", "Never ask.", "Ask how ".repeat(500), "ask how {who} is"];
 
@@ -67,7 +67,17 @@ async function visitor(number) {
   };
 
   const text = oneOf(TEXTS);
-  const first = await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => visits.start({ address: String(number), browser: "b" }, { text, letter: oneOf(LETTERS) }));
+  /** "Are you safe?" Most of them are, and then the same step goes on. The others leave, and the page says so. */
+  const safe = async (answer, again) => {
+    if (answer?.care !== "maybe") return answer;
+    ends["(asked if they are safe)"] = (ends["(asked if they are safe)"] ?? 0) + 1;
+    const next = random() < 0.8 ? await call("  i'm safe", again) : answer;
+    must(next !== undefined && (next === answer || next?.care !== "maybe"), "asked twice if they are safe");
+    return next;
+  };
+  const begin = { text, letter: oneOf(LETTERS) };
+  const start = (more) => visits.start({ address: String(number), browser: "b" }, { ...begin, ...more });
+  const first = await safe(await call(`start ${JSON.stringify(text.slice(0, 40))}`, () => start()), () => start({ safe: true }));
   if (!first) return;
   if (first.care) return void (ends.help = (ends.help ?? 0) + 1);
   check(first);
@@ -83,24 +93,26 @@ async function visitor(number) {
       const both = await Promise.all([call("tell twice", () => visits.tell(first.id, words)), call("  the second one", () => visits.tell(first.id, words))]);
       must(both.filter(Boolean).length <= 1, "two steps at the same time");
       check(both.find(Boolean));
-      if (both.some((answer) => answer?.care)) return void (ends.help = (ends.help ?? 0) + 1);
+      if (both.some((answer) => answer?.care)) return void (visits.leave(first.id), ends.help = (ends.help ?? 0) + 1);
       if (both.some(Boolean)) typed.push(words);
       phase = both.find(Boolean)?.phase ?? phase;
       continue;
     }
     if (what === "leave") { visits.leave(first.id); did.push("leave"); ends.left = (ends.left ?? 0) + 1; return; }
-    const answer = await call(`${what} ${JSON.stringify(words.slice(0, 40))}`, () => ({
-      tell: () => visits.tell(first.id, words),
+    const [who, message] = [oneOf(NAMES), oneOf([words, `${typed[0]} ${words}`, "sorry i disappeared"])];
+    const does = (more = {}) => ({
+      tell: () => visits.tell(first.id, words, more),
       write: () => visits.write(first.id),
-      refuse: () => visits.refuse(first.id, oneOf(NAMES)),
-      trick: () => visits.refuse(first.id, oneOf(NAMES), words),
+      refuse: () => visits.refuse(first.id, who),
+      trick: () => visits.refuse(first.id, who, words, more),
       sent: async () => visits.iSentIt(first.id),
-      check: () => visits.check(first.id, { message: oneOf([words, `${typed[0]} ${words}`, "sorry i disappeared"]), who: oneOf(NAMES) }),
-      cant: () => visits.cant(first.id, oneOf(NAMES)),
-      finish: () => visits.finish(first.id, { message: words, who: oneOf(NAMES) }),
+      check: () => visits.check(first.id, { message, who, ...more }),
+      cant: () => visits.cant(first.id, who),
+      finish: () => visits.finish(first.id, { message: words, who, ...more }),
       look: () => visits.look(first.id),
       proof: () => visits.proof(first.id),
-    })[what]());
+    })[what]();
+    const answer = await safe(await call(`${what} ${JSON.stringify(words.slice(0, 40))}`, () => does()), () => does({ safe: true }));
     if (["tell", "trick"].includes(what) && answer) typed.push(words);
     if (!answer || what === "proof") continue;
     must(what !== "sent", "“I sent it” before the end");
@@ -111,7 +123,7 @@ async function visitor(number) {
     if (answer.out?.length) ends["(a line stood out)"] = (ends["(a line stood out)"] ?? 0) + 1;
     if (what === "check" && !answer.care && !answer.lines) continue; // he says nothing
     if (what === "look") { must(answer.left === 60 - said, `after a reload he has ${answer.left} words`); continue; }
-    if (answer.care) return void (ends.help = (ends.help ?? 0) + 1);
+    if (answer.care) return void (visits.leave(first.id), ends.help = (ends.help ?? 0) + 1);
     if (answer.phase === "done") {
       must(said + countWords(answer.letter) === 60, `${said} words said, ${countWords(answer.letter)} in the letter`);
       must(!/\{|\}|\[|\]|undefined|null/u.test(answer.letter), `his letter: ${answer.letter}`);

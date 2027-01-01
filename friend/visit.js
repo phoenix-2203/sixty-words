@@ -132,7 +132,7 @@ export class Visit {
     if (who && !mustNot(who) && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
     if (this.questions === 0 && kind) this.kind = kind;
     this.serious ||= Boolean(serious);
-    Object.assign(this, { unsure, unread });
+    Object.assign(this, { unsure: unsure || (unread && this.unsure), unread }); // no AI has read the story yet
   }
 
   get mayJoke() {
@@ -236,18 +236,23 @@ export class Visit {
       if (this.who && this.questions > 0) return void (this.phase = "write"); // he has said no, and the paper is theirs
     }
     if (this.plainQuestion && this.ask(this.plainQuestion)) return;
-    if (this.wantsAnother && !thinks) return void this.cantThink();
     if (this.digs) return void this.#dig(question, random);
+    if (this.wantsAnother && !thinks) return void this.cantThink();
     if (this.wantsAnother && this.ask(this.secondQuestion(question))) return;
     this.turn(random);
   }
 
   /**
-   * May he go on after two questions? Only on an ordinary day, if an AI at Groq has read their story, and if he knows who it is for.
-   * If it has no answer left after that, our own small AI reads the short answers alone, and he still goes on.
+   * May he go on and ask what stops them? Only if he knows who it is for, and not on a serious day. That is also every day
+   * on which only our own small AI can read, and isn't sure.
    */
   get digs() {
-    return Boolean(this.who) && this.mayJoke && (!this.unread || this.questions >= MOST_QUESTIONS) && this.questions < MOST_AT_ALL;
+    return Boolean(this.who) && !this.serious && this.questions < MOST_AT_ALL;
+  }
+
+  /** Is what comes next only an answer? Then an AI has read their story before, or he is past the questions that need one. */
+  get follows() {
+    return Boolean(this.who) && !this.serious && !this.offersMore && (!this.unread || this.questions >= MOST_QUESTIONS);
   }
 
   /** What stops them? He goes where their answer leads, and every way ends at the person. */

@@ -6,7 +6,8 @@
 //   mayAsk  he would like to ask about one of them: could that hurt?
 //   went    somebody has come back: are they in danger, and how did it go with the last message?
 //
-// A visit needs four to six answers: read twice, guard once or twice, check once, and mayAsk if something is missing. No AI writes a word of the visitor's message, and no word of his.
+// A visit needs five to eight answers: read twice, guard two to four times, check once, and mayAsk if something is missing.
+// No AI writes a word of the visitor's message, and no word of his.
 
 import { setTimeout as sleep } from "node:timers/promises";
 import { CHECK, GUARD, MAY_ASK, READ, WENT } from "../content/prompts.js";
@@ -47,10 +48,12 @@ export class Mind {
 
   /**
    * skip: 1 for a second opinion, because then the model that has read it already comes last
+   * short: a few words after a story that was read before. Then the best models come last: their free answers are for the stories
    * @returns {Promise<{danger, serious: boolean}>}
    */
-  async guard(talk, { timeoutMs = 5_000, skip = 0 } = {}) {
-    const models = [...this.guards.slice(skip), ...this.guards.slice(0, skip)];
+  async guard(talk, { timeoutMs = 5_000, skip = 0, short = false } = {}) {
+    const order = short ? this.guards.toReversed() : this.guards;
+    const models = [...order.slice(skip), ...order.slice(0, skip)];
     const { danger, serious } = await this.#ask(models, { form: GUARD, text: talk, timeoutMs });
     return { danger, serious: serious !== "no" || isSurelySerious(talk) };
   }

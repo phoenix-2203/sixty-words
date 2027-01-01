@@ -18,10 +18,12 @@ const DOES = {
   hear: [["talk", "listen"], (visit, { text }) => {
     const talks = visit.phase === "talk";
     const name = talks && visit.askedForAName && !visit.who;
-    const needs = { form: talks && (name || visit.questions < MOST_QUESTIONS), question: talks && visit.wantsAnother, name, follows: talks && visit.questions >= MOST_QUESTIONS && visit.mayJoke };
+    const needs = { form: talks && (name || visit.questions < MOST_QUESTIONS), question: talks && visit.wantsAnother, name, follows: talks && visit.follows, story: visit.offersMore };
     visit.hears(text);
     return { talk: visit.talk, needs };
   }],
+  /** The page has asked if they are safe, and they are. He has written down their words already. */
+  talk: [["talk", "listen"], (visit) => ({ talk: visit.talk })],
   /** Now he knows what the AI found, and answers. */
   answer: [["talk", "listen"], (visit, { about, question, thinks, wantsHimTo }, random) => {
     visit.learn(about);

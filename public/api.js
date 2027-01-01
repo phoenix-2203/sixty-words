@@ -36,16 +36,16 @@ export const status = () => call("GET", "/status", undefined, 6);
 export const signalKey = () => call("GET", "/remind", undefined, 6);
 export const remind = (address, when) => call("POST", "/remind", { address, when }, 8);
 
-/** Everything that can happen in one visit. */
+/** Everything that can happen in one visit. safe: the same words again, because the page has asked if you are safe, and you are. */
 export const visit = (id) => ({
   id,
   look: () => call("GET", `/visits/${id}`),
-  tell: (text) => call("POST", `/visits/${id}/tell`, { text }, 15),
+  tell: (text, safe) => call("POST", `/visits/${id}/tell`, { text, safe }, 15),
   write: () => call("POST", `/visits/${id}/write`, {}),
-  refuse: (who, text) => call("POST", `/visits/${id}/refuse`, { who, text }),
+  refuse: (who, text, safe) => call("POST", `/visits/${id}/refuse`, { who, text, safe }),
   cant: (who) => call("POST", `/visits/${id}/cant`, { who }),
-  check: (message, who) => call("POST", `/visits/${id}/check`, { message, who }, 9),
-  finish: (message, who) => call("POST", `/visits/${id}/finish`, { message, who }, 8),
+  check: (message, who, safe) => call("POST", `/visits/${id}/check`, { message, who, safe }, 9),
+  finish: (message, who, safe) => call("POST", `/visits/${id}/finish`, { message, who, safe }, 8),
   proof: () => call("GET", `/visits/${id}/proof`, undefined, 30),
   computer: () => call("GET", `/visits/${id}/computer`, undefined, 30),
   sent: () => call("POST", `/visits/${id}/sent`, {}),

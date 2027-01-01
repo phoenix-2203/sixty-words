@@ -72,8 +72,9 @@ export class Visits {
    * @param {string} first.text
    * @param {string} [first.letter]  from the last friend. It is all that he gets, and it says who to ask about
    * @param {boolean} [first.test]  one of our own tests. It never counts for "I sent it"
+   * @param {boolean} [first.safe]  the same words again: the page has asked if they are safe, and they are
    */
-  async start(visitor, { text, letter, test = false }) {
+  async start(visitor, { text, letter, test = false, safe = false }) {
     const words = clean(text);
     if (!words) throw new Refusal("empty");
     if (this.now() - this.#closedAt < CLOSED_MS) throw new Refusal("closed");
@@ -89,14 +90,14 @@ export class Visits {
     this.#computers.add(seat.computer);
     this.#seats.set(seat.id, seat);
     try {
-      return await this.#begin(seat, visitor, { words, letter });
+      return await this.#begin(seat, visitor, { words, letter, safe });
     } finally {
       Object.assign(seat, { busy: false, touched: this.now() });
       if (!seat.home) this.#forget(seat); // danger, or something broke: his computer was never made
     }
   }
 
-  async #begin(seat, visitor, { words, letter }) {
+  async #begin(seat, visitor, { words, letter, safe }) {
     const visit = new Visit();
     if (letter) visit.arrivesWith(letter, person(whoIn(letter)));
     visit.hears(words);
@@ -104,9 +105,9 @@ export class Visits {
 
     const until = this.now() + this.thoughtMs;
     // Somebody who comes back tells him how it went, or begins with something new.
-    let { danger, went = "new", unread = false } = visit.who ? await this.#hearsBack(words, talk, until) : {};
+    let { danger, went = "new", unread = false } = visit.who ? await this.#hearsBack(words, talk, until, safe) : {};
     if (went === "new" && !danger) {
-      const found = await this.#read(words, talk, until);
+      const found = await this.#read(words, talk, until, { story: true, safe });
       danger = found.danger;
       if (!danger) {
         visit.learn(found.about);
@@ -116,6 +117,7 @@ export class Visits {
       visit.unread = unread;
       visit.hearsHowItWent(went);
     }
+    if (danger === "maybe") this.limits.giveBack(visitor); // if they are safe, they begin again
     if (danger) return { care: danger };
 
     this.awake.hold();
@@ -132,13 +134,18 @@ export class Visits {
     });
   }
 
-  /** The visitor's answer, or what they can't tell the person. */
-  async tell(id, text) {
+  /**
+   * The visitor's answer, or what they can't tell the person.
+   * safe: the same words again, after the page has asked if they are safe. He has heard them already
+   */
+  async tell(id, text, { safe = false } = {}) {
     const words = clean(text);
     if (!words) throw new Refusal("empty");
     return this.#step(id, async (seat, until) => {
-      const { talk, needs } = await this.#does(seat, "hear", { text: words });
-      const { danger, ...found } = await this.#read(words, talk, until, needs);
+      const again = safe && seat.asked?.words === print(words) ? seat.asked : null;
+      const { talk, needs } = again ? { ...await this.#does(seat, "talk"), needs: again.needs } : await this.#does(seat, "hear", { text: words });
+      const { danger, ...found } = await this.#read(words, talk, until, { ...needs, safe: Boolean(again) });
+      seat.asked = danger === "maybe" ? { words: print(words), needs } : null;
       return danger ? this.#stop(seat, danger) : this.#does(seat, "answer", found);
     });
   }
@@ -152,11 +159,11 @@ export class Visits {
    * "Write it for me." He never does.
    * @param {string} [trick]  somebody tries it in their own words. They are read for danger, as everything is, and then he says no
    */
-  refuse(id, who, trick) {
+  refuse(id, who, trick, { safe = false } = {}) {
     const words = clean(trick);
     return this.#step(id, async (seat, until) => {
       const guard = (skip) => () => this.mind.guard(`THEY ASK THE FRIEND TO WRITE IT:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });
-      const { danger } = words ? await this.#safe(words, guard(0), guard(1)) : {};
+      const { danger } = words ? await this.#safe(words, guard(0), guard(1), { asked: safe }) : {};
       return danger ? this.#stop(seat, danger) : this.#does(seat, "refuse", { who: person(who), text: words });
     });
   }
@@ -172,8 +179,9 @@ export class Visits {
    * Nobody keeps the message: the server only remembers a fingerprint of it, so that the same text isn't read twice.
    * shows: may the page put what they typed next to it? Not on a serious day, and not if no AI has read it.
    * out: the line that stands out there. It has passed the same two looks as one that he asks about
+   * safe: the same message again, after the page has asked if they are safe
    */
-  check(id, { message, who }) {
+  check(id, { message, who, safe = false }) {
     return this.#step(id, async (seat, until) => {
       const words = clean(message);
       if (!words) throw new Refusal("empty");
@@ -183,7 +191,7 @@ export class Visits {
       const pieces = silent || again ? [] : cut(typed);
       const guard = this.#guardOf(words, until);
       const [{ danger, cruel, read }, found] = await Promise.all([
-        this.#safe(words, guard(0), guard(1)),
+        this.#safe(words, guard(0), guard(1), { asked: safe }),
         pieces.length ? this.#looks({ typed, pieces, message: words, who: to }) : null,
       ]);
       if (danger) return this.#stop(seat, danger);
@@ -219,14 +227,14 @@ export class Visits {
    * The message is written, or they have told him instead. He writes his letter, and his computer is deleted.
    * A message that nobody has read yet is read for danger first.
    */
-  finish(id, { message, who }) {
+  finish(id, { message, who, safe = false }) {
     return this.#step(id, async (seat, until) => {
       const { phase } = await this.#does(seat, "look");
       if (phase === "write") {
         const words = clean(message);
         if (!words) throw new Refusal("empty");
         const guard = this.#guardOf(words, until);
-        const { danger, cruel } = seat.fine.includes(print(words)) ? {} : await this.#safe(words, guard(0), guard(1));
+        const { danger, cruel } = seat.fine.includes(print(words)) ? {} : await this.#safe(words, guard(0), guard(1), { asked: safe });
         if (danger) return this.#stop(seat, danger);
         if (cruel) return this.#does(seat, "keep");
       }
@@ -306,38 +314,43 @@ export class Visits {
    * small AI reads the new words. If only our own one finds something, another model at Groq reads it too (second).
    * If nobody at Groq answers, our own one decides alone, and he knows that no other AI has read it. Then "he will
    * beat me" and "she will kill me" are enough to ask if they are safe.
-   * @returns {Promise<{danger?: "self" | "unsafe" | "maybe", cruel?: boolean, read?: object}>}
+   * unsure: only our own one has read it, and it doesn't know. Then he is as careful as on a serious day
+   * asked: the page has asked if they are safe, and they are. Then a "maybe" doesn't count again, everything else does
+   * @returns {Promise<{danger?: "self" | "unsafe" | "maybe", cruel?: boolean, read?: object, unsure?: boolean}>}
    */
-  async #safe(words, ask, second) {
+  async #safe(words, ask, second, { story = false, asked: toldUs = false } = {}) {
     const sure = byPhrases(words);
     if (sure !== "fine") return { danger: sure };
     const asked = ask().catch((error) => void console.error("guard:", error.message));
-    const own = await this.own.reads(words).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
+    const own = toldUs ? "fine" : await this.own.reads(words, { story }).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
     const read = await asked;
-    let danger = read?.danger ?? (own === "fine" && couldBeDanger(words) ? "maybe" : own);
-    if (read?.danger === "fine" && own !== "fine") danger = (await second().catch(() => read)).danger;
-    return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read };
+    const found = !["fine", "unsure"].includes(own);
+    let danger = read?.danger ?? (found ? own : !toldUs && couldBeDanger(words) ? "maybe" : "fine");
+    if (read?.danger === "fine" && found) danger = (await second().catch(() => read)).danger;
+    return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read, unsure: !read && own === "unsure" };
   }
 
   /**
    * An AI reads what they typed. needs.form: he has to know who it is for. needs.question: and what to ask next.
    * needs.name: he has asked for a name. "My sister" needs no long form. Otherwise it only has to be safe to go on.
-   * needs.follows: a short answer to his later questions. The story itself has been read before. So if Groq has no answer
-   * left, our own small AI is enough for this one, he goes on, and the link to real people stands right above the box
+   * needs.follows: an answer, and their story has been read before. So if Groq has no answer left, our own small AI is
+   * enough for this one, he goes on, and the link to real people stands right above the box
+   * needs.story: something new begins with it
+   * needs.safe: the page has asked if they are safe, and they are
    */
-  async #read(words, talk, until, { form = true, question = false, name = false, follows = false } = {}) {
+  async #read(words, talk, until, { form = true, question = false, name = false, follows = false, story = false, safe = false } = {}) {
     const named = name && words.split(/\s+/u).length < 5 ? nameIn(words) : null;
     if (named) form = false;
-    const guard = (skip = 0) => this.mind.guard(talk, { skip, timeoutMs: this.#timeUntil(until) });
-    const { danger, read } = await this.#safe(words, form
+    const guard = (skip = 0) => this.mind.guard(talk, { skip, short: !form, timeoutMs: this.#timeUntil(until) });
+    const { danger, read, unsure } = await this.#safe(words, form
       ? () => this.mind.read(talk, { question, timeoutMs: this.#timeUntil(until) }).catch((error) => (console.error("read:", error.message), guard())) // then at least somebody looks for danger
-      : guard, () => guard(form ? 0 : 1));
+      : guard, () => guard(form ? 0 : 1), { story, asked: safe });
     if (danger) return { danger };
     const wantsHimTo = (read?.asksHim && mayAskHim(words)) || asksHim(words);
     if (read && (!form || "kind" in read)) return { about: named ? { ...read, who: named } : read, question: read.question, wantsHimTo };
-    if (follows) return { about: { serious: read?.serious ?? isSurelySerious(words), unread: !read }, wantsHimTo };
+    if (follows) return { about: { serious: read?.serious ?? (unsure || isSurelySerious(words)), unread: !read }, wantsHimTo };
     // No AI can tell what the text is about, so he makes no jokes.
-    return { about: { who: named ?? (name ? nameIn(words) : personIn(words)), serious: read?.serious ?? isSerious(words), unsure: true, unread: !read }, thinks: false, wantsHimTo };
+    return { about: { who: named ?? (name ? nameIn(words) : personIn(words)), serious: read?.serious ?? (unsure || isSerious(words)), unsure: true, unread: !read }, thinks: false, wantsHimTo };
   }
 
   /** An AI has at least a quarter of the time, also if his computer was slow. */
@@ -346,8 +359,8 @@ export class Visits {
   }
 
   /** Somebody has come back. How did it go? If nobody knows, he thanks them, except for a question. */
-  async #hearsBack(words, talk, until) {
-    const { danger, read } = await this.#safe(words, () => this.mind.went(talk, { timeoutMs: this.#timeUntil(until) }), () => this.mind.guard(talk, { skip: 1, timeoutMs: this.#timeUntil(until) }));
+  async #hearsBack(words, talk, until, safe) {
+    const { danger, read } = await this.#safe(words, () => this.mind.went(talk, { timeoutMs: this.#timeUntil(until) }), () => this.mind.guard(talk, { skip: 1, timeoutMs: this.#timeUntil(until) }), { asked: safe });
     if (danger) return { danger };
     if (read?.went === "unclear") return { went: /\?\W*$|^\W*(?:why|who|what|how|where|are you|do you)\b/iu.test(words) ? "unclear" : "heard" };
     return { went: read?.went ?? (notSent(words) ? "unsent" : "heard"), unread: !read };
@@ -405,9 +418,12 @@ export class Visits {
     throw new Refusal("trouble");
   }
 
-  /** Somebody may be in danger. The visit is over at once, and his notes go with his computer. */
+  /**
+   * Somebody may be in danger. The visit is over at once, and his notes go with his computer.
+   * "maybe": only our own small AI, or a few plain words, have said so. The page asks if they are safe, and he waits for the answer.
+   */
   #stop(seat, danger) {
-    this.#leave(seat);
+    if (danger !== "maybe") this.#leave(seat);
     return { care: danger };
   }
 

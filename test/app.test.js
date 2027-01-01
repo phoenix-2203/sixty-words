@@ -79,7 +79,9 @@ test("the first words arrive with the last friend's letter and nothing else abou
   await ask("/api/visits", post({ text: "hi", letter: "Ask how Femi is.", who: "Femi", more: "x" }));
   await ask("/api/visits", post({ text: "hi", letter: { who: "Femi" }, test: "yes" }));
   await ask("/api/visits", post({ text: "hi", test: true }));
-  assert.deepEqual(seen, [{ text: "hi", letter: "Ask how Femi is.", test: false }, { text: "hi", letter: "", test: false }, { text: "hi", letter: "", test: true }]);
+  await ask("/api/visits", post({ text: "hi", safe: true })); // the page has asked if they are safe
+  const first = { text: "hi", letter: "", test: false, safe: false };
+  assert.deepEqual(seen, [{ ...first, letter: "Ask how Femi is." }, first, { ...first, test: true }, { ...first, safe: true }]);
 });
 
 test("he can be heard: every line of his comes with a ticket, and only with it the page gets the sound", async (t) => {

@@ -124,7 +124,7 @@ $("#trick").addEventListener("submit", (event) => {
   const words = $("#ask-him").value.trim();
   if (!words) return $("#ask-him").focus();
   now.tricked = true;
-  step(() => visit.refuse(who.value, words));
+  step((safe) => visit.refuse(who.value, words, safe));
 });
 
 /** Shows the box for what you tell him. What you have begun to type stays in it. */
@@ -192,7 +192,7 @@ $("#mine").addEventListener("submit", (event) => {
     desk.clearSlips();
   }
   if (IS_COPY) return writesAlone(words);
-  step(() => (visit ? visit.tell(words) : meet(words)), words);
+  step((safe) => (visit ? visit.tell(words, safe) : meet(words, safe)), words);
 });
 
 /** Without a server there is only the paper, and the page looks for danger itself. */
@@ -205,10 +205,10 @@ async function writesAlone(words) {
   remember();
 }
 
-async function meet(words) {
+async function meet(words, safe) {
   now.first = words;
   phrases().catch(() => {});
-  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before, test: OURS });
+  const answer = await api.start({ text: words, browser: keep.browserNumber(), letter: now.before, test: OURS, safe });
   if (answer.id) {
     now.id = answer.id;
     now.met = true;
@@ -219,10 +219,16 @@ async function meet(words) {
   return answer;
 }
 
-/** One step: you say or press something, he answers. If he can't, your words stay and you go on without him. */
-async function step(action, words) {
+/**
+ * One step: you say or press something, he answers. If he can't, your words stay and you go on without him.
+ * safe: the page has asked if you are safe, and you are. Then the same step goes on
+ */
+async function step(action, words, safe = false) {
   if (busy()) return;
-  if (words) {
+  if (safe) {
+    desk.show(camefrom);
+    desk.aside("He's reading", "reads");
+  } else if (words) {
     if (now.easy && countWords(words) > 2 && isToThem(words)) now.own = words; // what you would say if it was easy is nearly the message
     now.slips.push(words);
     now.told++;
@@ -233,8 +239,8 @@ async function step(action, words) {
   busy(true);
   his.hush();
   try {
-    const answer = await action();
-    if (answer.care) return help(answer.care);
+    const answer = await action(safe);
+    if (answer.care) return help(answer.care, () => step(action, words, true));
     if (answer.phase === "done") return keepsLetter(answer);
     if (words && answer.refused && now.own === words) now.own = ""; // "just write it for me" is not a message
     if (words && answer.aside) now.slips.pop(); // what you are afraid of is between you and him. It isn't for the message
@@ -296,12 +302,11 @@ function startWriting() {
 
 /** One true sentence that fits your message, with the study it comes from. Not on a serious day, and not if no AI has read what you typed. */
 async function facts() {
-  $("#fact").hidden = true;
+  $("#fact").replaceChildren();
   const fact = now.light && !now.unread && (await import("./facts.js")).factFor([now.first, ...now.slips]);
   if (!fact) return;
   const [found, address] = fact;
   $("#fact").replaceChildren(`In experiments, ${found} `, Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noopener noreferrer", textContent: "The study" }));
-  $("#fact").hidden = false;
 }
 
 /** What you are afraid of, and what you would say then. Both are your own words, and they stay beside you until the end. */
@@ -366,8 +371,11 @@ function alone(reason) {
 }
 
 /** "I'm done." He reads your message next to everything that you typed before. */
-$("#write").addEventListener("submit", async (event) => {
+$("#write").addEventListener("submit", (event) => {
   event.preventDefault();
+  reads();
+});
+async function reads(safe = false) {
   const words = message.value.trim();
   if (!words) return message.focus();
   if (busy()) return;
@@ -378,18 +386,18 @@ $("#write").addEventListener("submit", async (event) => {
   pill.textContent = visit ? "He's reading…" : "One moment…";
   // It is always read for danger. If the server can't, the page looks for the words itself.
   const byItself = () => phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? {} : { care })).catch(() => ({}));
-  const answer = visit ? await visit.check(words, who.value).catch(byItself) : await byItself();
+  const answer = visit ? await visit.check(words, who.value, safe).catch(safe ? () => ({}) : byItself) : await byItself();
   pill.textContent = DONE;
   message.readOnly = false;
   busy(false);
-  if (answer.care) return help(answer.care);
+  if (answer.care) return help(answer.care, () => { desk.show("write"); reads(true); });
   if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
   if (answer.shows || answer.missing) return shows(answer);
   clearsTheCheck();
   desk.stage = "ready";
   sayIt();
   goesTo("#ready button");
-});
+}
 const DONE = "I'm done";
 
 /** Nothing stands next to your message any more. */
@@ -464,9 +472,9 @@ async function takes(send) {
   const out = send ? shares(words) : copy(Promise.resolve(words));
   const [copied, answer] = await Promise.all([out.catch(() => false), visit?.finish(words, who.value).catch(() => null)]);
   busy(false);
-  if (answer?.care) return help(answer.care);
-  if (answer?.phase === "write") return hear(answer);
-  finish({ words, copied, shared: send, answer, status: copied ? pasteIt() : send ? didYou() : BLOCKED });
+  const ends = (answer) => (answer?.phase === "write" ? hear(answer) : finish({ words, copied, shared: send, answer, status: copied ? pasteIt() : send ? didYou() : BLOCKED }));
+  if (answer?.care) return help(answer.care, async () => ends(await visit.finish(words, who.value, true).catch(() => null)));
+  ends(answer);
 }
 const BLOCKED = "Copying is blocked here. Hold your finger on the text to copy it.";
 const pasteIt = () => `Copied. Now open your chat with ${them(now.name || who.value.trim())} and paste it.`;
@@ -614,18 +622,23 @@ function keepsLetter({ letter, tickets }) {
 }
 
 let camefrom = "";
+let goesOnWith = null; // what happens next if you are safe
 
-function help(danger) {
+/** goOn: if only our own small AI isn't sure. Then he waits while the page asks you. */
+function help(danger, goOn = null) {
   camefrom = desk.part;
-  if (danger === "asked") visit?.leave().catch(() => {}); // his notes go at once, as after any danger
-  visit = null;
-  now.id = null;
+  // Without an AI at Groq nobody can be sure. Then the page asks, and says why.
+  const perhaps = danger === "maybe";
+  goesOnWith = perhaps && !IS_COPY ? goOn : null;
+  if (!goesOnWith) {
+    visit?.leave().catch(() => {}); // his notes go at once
+    visit = null;
+    now.id = null;
+  }
   his.hush();
   notice.hidden = true;
   $("#keep-mine").hidden = danger === "self";
-  $("#keep-mine").textContent = now.first && camefrom !== "last" ? "I'm safe. Show me my words again" : "I'm safe. Go back";
-  // Without an AI nobody can be sure. Then the page asks, and says why.
-  const perhaps = danger === "maybe";
+  $("#keep-mine").textContent = goesOnWith ? "I'm safe. Go on" : now.first && camefrom !== "last" ? "I'm safe. Show me my words again" : "I'm safe. Go back";
   $("#help h2").textContent = perhaps ? "Are you safe?" : "Let's stop here.";
   $("#perhaps").hidden = !perhaps;
   for (const line of document.querySelectorAll("#help .wrote")) line.hidden = !now.first || perhaps;
@@ -678,7 +691,7 @@ const DOES = {
   cant: () => step(() => visit.cant(who.value)),
   all: () => step(() => visit.finish("", "")),
   help: () => help("asked"),
-  mine: () => (camefrom === "last" ? showTheEnd(now) : now.first ? alone("safe") : begin({ words: say.value })),
+  mine: () => (goesOnWith ? goesOnWith() : camefrom === "last" ? showTheEnd(now) : now.first ? alone("safe") : begin({ words: say.value })),
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
   new: () => begin(),

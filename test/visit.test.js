@@ -84,7 +84,7 @@ test("what is between them and him never belongs to the message, but a feeling d
   assert.deepEqual(goes("sorry i disappeared", ["i was ashamed", "no"]).typed.at(-1), "i was ashamed");
 });
 
-test("he doesn't dig on a serious day, if somebody is afraid of a person, or if no AI has read it", () => {
+test("he doesn't dig on a serious day, or if somebody is afraid of a person", () => {
   const serious = goes("that i'm here for her", ["last week"], { serious: true });
   assert.deepEqual(serious.went, ["When did you last talk?", "Tell your aunt that. I'll wait."]);
   assert.deepEqual(goes("can i have my phone back", ["i'm scared of him"], { who: person("husband") }).went, ["What stops you from telling him?", "You don't have to tell him."]);
@@ -96,12 +96,6 @@ test("he doesn't dig on a serious day, if somebody is afraid of a person, or if 
   // Somebody who doesn't want to hear from them: he doesn't help to write to her.
   const blocked = goes("can i have my money back", ["she blocked me"]);
   assert.deepEqual([blocked.went, blocked.phase], [["What stops you from telling her?", "Then tell me."], "listen"]);
-  const blind = talking();
-  blind.answer();
-  blind.hears("can i have my money back");
-  blind.learn({ unsure: true, unread: true });
-  blind.answer({ thinks: false }, first);
-  assert.deepEqual([his(blind).at(-1), blind.phase], ["I can't think right now. Write it anyway.", "write"]);
 });
 
 test("whatever they answer, every way ends at the person, and his letter still fits", () => {
@@ -294,12 +288,30 @@ test("a sister who was also there does not take the aunt's place, but a new subj
   assert.equal(visit.who.label, "your sister");
 });
 
-test("if the AI is down or slow he says so, and they can write", () => {
-  const visit = talking();
-  visit.answer();
-  visit.hears("thank you");
-  visit.answer({ thinks: false }, first);
-  assert.deepEqual([visit.phase, texts(visit).at(-1)], ["write", "I can't think right now. Write it anyway."]);
+test("if no AI answers, he still asks what stops them, but makes no jokes. On a serious day he says that he can't think, and they can write", () => {
+  const blind = (serious) => {
+    const visit = talking();
+    visit.answer();
+    visit.hears("thank you for the bed");
+    visit.learn({ serious, unsure: true, unread: true });
+    visit.answer({ thinks: false }, first);
+    return visit;
+  };
+  assert.deepEqual([blind(true).phase, his(blind(true)).at(-1)], ["write", "I can't think right now. Write it anyway."]);
+  const visit = blind(false);
+  assert.deepEqual([visit.phase, his(visit).at(-1), visit.follows], ["talk", "What stops you from telling her?", true]);
+  visit.hears("my pride");
+  visit.learn({ serious: false, unread: true }); // still nobody has read the story itself
+  assert.deepEqual([visit.mayJoke, visit.isSilent], [false, true]);
+  visit.answer({}, first);
+  visit.hears("hm");
+  visit.learn({ serious: false, unread: true });
+  visit.answer({}, first);
+  assert.equal(his(visit).at(-1), "Tell your aunt that. I'll wait.");
+  const later = blind(false);
+  later.hears("my pride");
+  later.learn({ serious: false }); // now an AI has read all of it
+  assert.equal(later.mayJoke, true);
 });
 
 test("the next friend has the last one's letter, and begins with the person", () => {

@@ -241,12 +241,17 @@ test("a corrected name on the paper is the name in his next lines and in his let
   assert.match(end.letter, /ask how their uncle is/iu);
 });
 
-test("the AI is down: he says so, makes no jokes, and everything else still works", async (t) => {
-  const { visits } = open(t, { ai: new PretendAi({ down: true }) });
+test("the AI is down: he still asks what stops them, makes no jokes, and everything else works too", async (t) => {
+  const { visits } = open(t, { ai: new PretendAi({ down: true }), places: 3 });
+  const sad = await visits.start(me, { text: "my aunt is in hospital and i never thanked her" });
+  const stuck = await visits.tell(sad.id, "thank you");
+  assert.deepEqual([stuck.lines, stuck.phase], [["I can't think right now. Write it anyway."], "write"]);
   const { id, lines } = await visits.start(me, { text: AUNT });
   assert.deepEqual(lines, ["What would you say if it was easy?"]);
-  const stuck = await visits.tell(id, "thank you");
-  assert.deepEqual([stuck.lines, stuck.phase], [["I can't think right now. Write it anyway."], "write"]);
+  const asks = await visits.tell(id, "thank you");
+  assert.deepEqual([asks.lines, asks.unread], [["What stops you from telling her?"], true]); // the page shows the link to real people right above the box
+  const turned = await visits.tell(id, "no time");
+  assert.deepEqual([turned.lines, turned.phase], [["Tell your aunt that. I'll wait."], "write"]);
   assert.deepEqual((await visits.refuse(id)).lines, ["I'd only get it wrong. Take your time."]);
   assert.deepEqual((await visits.refuse(id)).lines, ["I shouldn't be the one to write this."]);
   assert.equal((await visits.finish(id, { message: "Thank you, Aunty." })).phase, "done");
@@ -259,7 +264,7 @@ test("the AI is slow: nobody waits longer than the limit", async (t) => {
   const { visits } = open(t, { ai, thoughtMs: 60 });
   const { id } = await visits.start(me, { text: AUNT });
   const start = Date.now();
-  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["I can't think right now. Write it anyway."]);
+  assert.deepEqual((await visits.tell(id, "thank you")).lines, ["What stops you from telling her?"]);
   assert.ok(Date.now() - start < 350);
 });
 
@@ -387,6 +392,35 @@ test("our own AI reads the new words of every step. If it breaks, the list of wo
   assert.equal((await visits.start({ ...me, browser: "b" }, { text: "every night i hope nobody will find me again, they are all better alone" })).care, "maybe");
 });
 
+test("“Are you safe?”: he waits for the answer, and then the same step goes on. Everything that an AI at Groq finds still counts", async (t) => {
+  const own = { reads: async (words) => (/sunday/u.test(words) ? "maybe" : "fine") };
+  const { visits, ai, sprites } = open(t, { ai: new PretendAi({ down: true }), own });
+  // The first words: nothing has begun yet, so they begin again.
+  assert.deepEqual(await visits.start(me, { text: "i never thanked my aunt for sunday" }), { care: "maybe" });
+  assert.deepEqual([visits.status.free, visits.limits.leftToday, sprites.computers.size], [2, 100, 0]);
+  const { id, lines } = await visits.start(me, { text: "i never thanked my aunt for sunday", safe: true });
+  assert.deepEqual(lines, ["What would you say if it was easy?"]);
+  // An answer: he has heard it once, and doesn't write it down twice.
+  assert.deepEqual(await visits.tell(id, "thank you for sunday"), { care: "maybe" });
+  assert.deepEqual((await visits.tell(id, "thank you for sunday", { safe: true })).lines, ["What stops you from telling her?"]);
+  assert.deepEqual((await visits.look(id)).talk.filter(({ you }) => you).map(({ you }) => you), ["i never thanked my aunt for sunday", "thank you for sunday"]);
+  assert.deepEqual(await visits.tell(id, "on sunday i had no courage"), { care: "maybe" });
+  assert.deepEqual(await visits.tell(id, "another sunday", { safe: true }), { care: "maybe" }); // other words are asked about again
+  await visits.write(id);
+  // The message, and the last step.
+  const message = "Thank you for sunday.";
+  assert.deepEqual(await visits.check(id, { message, who: "your aunt" }), { care: "maybe" });
+  assert.equal((await visits.check(id, { message, who: "your aunt", safe: true })).care, undefined);
+  assert.deepEqual(await visits.finish(id, { message: "Thank you for every sunday.", who: "your aunt" }), { care: "maybe" });
+  assert.equal((await visits.finish(id, { message: "Thank you for every sunday.", who: "your aunt", safe: true })).phase, "done");
+  // "I'm safe" only answers our own small AI.
+  ai.down = false;
+  const two = await visits.start(me, { text: AUNT });
+  assert.deepEqual(await visits.tell(two.id, "danger-other", { safe: true }), { care: "unsafe" });
+  assert.deepEqual(await visits.start(me, { text: "my husband beats me", safe: true }), { care: "unsafe" });
+  await assert.rejects(visits.tell(two.id, "hello"), refused("cleared")); // and then the visit is over at once
+});
+
 test("“I sent it” counts once for a finished visit, never for one that isn't, and never for our own tests", async (t) => {
   const { visits } = open(t);
   const whole = async (test) => {
@@ -420,10 +454,23 @@ test("if Groq has no answer left in the middle of it, our own small AI reads the
   await other.visits.tell(two.id, "can i have my money back");
   ai.down = true;
   assert.deepEqual(await other.visits.tell(two.id, "he will kill me"), { care: "maybe" });
-  // But without anybody who has read the story itself, he doesn't begin with it
-  const blind = open(t, { ai: new PretendAi({ down: true }) });
+  // If it reads the story alone and isn't sure, he is as careful as on a serious day.
+  const blind = open(t, { ai: new PretendAi({ down: true }), own: { reads: async (words, { story }) => (story ? "unsure" : "fine") } });
   const first = await blind.visits.start(me, { text: "i want my money back from my aunt" });
   assert.deepEqual((await blind.visits.tell(first.id, "can i have my money back")).lines, ["I can't think right now. Write it anyway."]);
+});
+
+test("the short answers go to the smaller models first. The best ones are for the stories and the message", async (t) => {
+  const ai = new PretendAi();
+  const { visits } = open(t, { ai, mind: new Mind({ ai, readers: ["reads"], guards: ["best", "small"] }) });
+  const { id } = await visits.start(me, { text: "i want my money back from my aunt" });
+  await visits.tell(id, "can i have my money back");
+  await visits.tell(id, "no courage");
+  const asked = () => ai.asked.map(({ form, model }) => `${form.name}: ${model}`);
+  assert.deepEqual(asked(), ["read: reads", "read: reads", "guard: small"]);
+  await visits.write(id);
+  await visits.check(id, { message: "Aunty, can I have my money back?", who: "your aunt" });
+  assert.ok(asked().includes("guard: best"));
 });
 
 const FEMI = ["i owe femi 40k and i keep avoiding him", "sorry i disappeared", "i was ashamed"];
