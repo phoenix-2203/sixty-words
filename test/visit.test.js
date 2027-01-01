@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as LINES from "../friend/lines.js";
+import { obstacle } from "../friend/stops.js";
 import { LETTERS } from "../friend/letters.js";
 import { person } from "../server/person.js";
 import { KEPT, LONGEST_TEXT, Visit, clean } from "../friend/visit.js";
@@ -55,12 +56,16 @@ test("he asks what stops them, and goes where their answer leads", () => {
     [["what if i say the wrong thing"], ["What stops you from telling her?", "You've started already. It's on the paper.", "Tell your aunt."]],
     [["i lost her number"], ["What stops you from telling her?", "Write it first. Then find her."]],
     [["she will shout", "i'll just cry"], ["What stops you from telling her?", "And then you say?", "You know her. You'll think of something.", "Tell your aunt."]],
-    [["i'm scared of her answer", "no", "x"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]].map((list, i) => (i ? list : list.slice(0, 2))),
+    [["i'm scared of her answer", "idk"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]],
+    [["it's been so long", "yes", "until tomorrow"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "For how long?", "That's shorter than the waiting.", "Tell your aunt."]],
     [["i'm always busy"], ["What stops you from telling her?", "You've said it already, in 6 words.", "Tell your aunt."]],
     [["i don't know how to start"], ["What stops you from telling her?", "You've started already. It's on the paper.", "Tell your aunt."]],
     [["nothing"], ["What stops you from telling her?", "Then nothing is in the way.", "Tell your aunt."]],
     [["idk", "nothing really"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]],
-    [["do you think she will pay?", "no", "ok"], ["What stops you from telling her?", "I don't know her. You do.", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]].map((list, i) => (i ? list : list.slice(0, 2))),
+    [["do you think she will pay?", "no", "ok"], ["What stops you from telling her?", "I don't know her. You do.", "What's the worst she could say?", "And then you say?", "See? You have an answer.", "Tell your aunt."]], // "no" is the worst that most people can think of
+    [["nothing, i just dont know how she will react", "she will shout", "she will shout more"], ["What stops you from telling her?", "What's the worst she could say?", "And then you say?", "You know her. You'll think of something.", "Tell your aunt."]],
+    [["stop asking me"], ["What stops you from telling her?", "Don't tell me. Tell your aunt."]],
+    [["nothing, i'm ready"], ["What stops you from telling her?", "Don't tell me. Tell your aunt."]],
   ]) {
     const visit = goes(MONEY, answers);
     assert.deepEqual([visit.went, visit.phase], [said, "write"], answers.join(" / "));
@@ -96,6 +101,22 @@ test("he doesn't dig on a serious day, or if somebody is afraid of a person", ()
   // Somebody who doesn't want to hear from them: he doesn't help to write to her.
   const blocked = goes("can i have my money back", ["she blocked me"]);
   assert.deepEqual([blocked.went, blocked.phase], [["What stops you from telling her?", "Then tell me."], "listen"]);
+});
+
+test("the plain rules know what is in the way, and words that only look like it don't fool them", () => {
+  const ways = {
+    nothing: ["nothing", "nothing really", "no", "none"],
+    time: ["no time", "i'm always busy", "i keep forgetting", "i forgot", "too much work", "lazy", "i'm tired", "no airtime"],
+    late: ["it's been so long", "my pride", "i'm ashamed", "she should call first", "she never writes first", "it's my fault", "it's awkward"],
+    told: ["she will be angry", "what if he says no", "she'd laugh", "he has no money", "rejection", "she go vex"],
+    start: ["i don't know how to start", "i can't find the words", "what if i say the wrong thing"],
+    fear: ["no courage", "i'm shy", "i'm scared of her answer", "maybe she forgot me", "we work together", "last time she cried", "we fought last night", "i'm tired of asking", "i don't know how she will react", "she helped me before", "idk", "i don't want a fight"],
+    contact: ["i lost her number", "i don't have his contact"],
+    blocked: ["she blocked me", "he told me not to write"],
+    them: ["i'm scared of him", "he will slap me"],
+    enough: ["stop asking", "i'm ready", "i'll just write it"],
+  };
+  for (const [way, texts] of Object.entries(ways)) for (const text of texts) assert.equal(obstacle(text), way, text);
 });
 
 test("whatever they answer, every way ends at the person, and his letter still fits", () => {

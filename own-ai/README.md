@@ -2,7 +2,7 @@
 
 It reads every text for one thing only: may somebody be in danger? It runs on the server itself, a Fly Sprite with one processor, so it is still there when no AI at Groq answers, and what you type doesn't leave the server for it.
 
-It is a second pair of eyes, not a doctor. When it finds something and an AI at Groq has found nothing, another model at Groq reads the text too. When nobody at Groq answers, it decides alone: he stops, asks "Are you safe?" and shows where to find real people. One tap brings your words back.
+It is a second pair of eyes, not a doctor. When it finds something and an AI at Groq has found nothing, another model at Groq reads the text too. When nobody at Groq answers, it decides alone: the page asks "Are you safe?" and shows where to find real people, and he waits. One tap goes on. If it isn't sure, he is as careful as on a serious day.
 
 | | |
 | - | - |

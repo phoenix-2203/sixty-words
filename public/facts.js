@@ -6,9 +6,9 @@
 /** Each one says only what was found, and links to where it was found. */
 export const FACTS = {
   ask: ["people who asked for help heard yes far more often than they had expected.", "https://pubmed.ncbi.nlm.nih.gov/18605856/"],
-  no: ["people minded a no to their invitation less than the one who said it had feared.", "https://www.apa.org/news/press/releases/2023/12/say-no-invitation"],
+  no: ["a no to an invitation was taken better than people had feared.", "https://www.apa.org/news/press/releases/2023/12/say-no-invitation"],
   thanks: ["a thank-you letter made people happier than its writer had expected, and it felt less awkward to them.", "https://pubmed.ncbi.nlm.nih.gov/29949445/"],
-  miss: ["people were happier to hear from somebody than the one who wrote had expected.", "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"],
+  miss: ["people were happier to hear from somebody than the writer had expected.", "https://www.apa.org/news/press/releases/2022/07/friends-enjoy-being-reached"],
   honest: ["honest talks went better, and hurt less, than people had expected.", "https://news.uchicago.edu/story/people-can-afford-be-more-honest-they-think"],
 };
 

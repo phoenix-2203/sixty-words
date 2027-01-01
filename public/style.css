@@ -183,7 +183,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 
 #check, #ready { display: none; }
 :is([data-stage="asks"], [data-stage="ready"]) :is(#slips, #ways, .rule, #then, #write > .pill) { display: none; }
-[data-stage="asks"] #check, [data-stage="ready"] #check:has(li, #beside p) { display: flex; flex-direction: column; gap: 14px; }
+[data-stage="asks"] #check, [data-stage="ready"] #check:has(li, #beside p, .plan span) { display: flex; flex-direction: column; gap: 14px; }
 [data-stage="ready"] #ready { display: flex; flex-direction: column; gap: 10px; }
 :is([data-stage="asks"], [data-stage="ready"]) #his { min-height: 54px; }
 #check .paper { padding: 13px 16px 14px; rotate: -0.3deg; }
@@ -197,6 +197,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .plan { overflow-wrap: anywhere; }
 .plan span { display: block; }
 #check .plan { margin-top: 11px; padding-top: 10px; border-top: 1.5px solid var(--ink-line); font-size: 17px; line-height: 1.38; }
+#check #in-it:empty ~ .plan { margin-top: 0; padding-top: 0; border-top: 0; }
 #state .plan { max-width: 30rem; margin: 14px auto 0; text-align: center; font-size: 17px; line-height: 1.4; text-wrap: balance; }
 #fact { padding: 2px 0 2px 12px; border-left: 3px solid var(--mark); text-align: left; }
 #fact:empty { display: none; }

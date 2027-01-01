@@ -284,6 +284,7 @@ export class Visit {
     if (turn) return void (this.phase = "write", this.say(turn));
     const next = { told: THEN, late: this.easyAnswer ? MIRROR : WORST, fear: WORST }[what];
     if (next) return this.ask(next) || this.turn(random);
+    if (what === "enough") return this.turn(random);
     const end = what === "nothing" ? ENDS.nothing : this.easyAnswer ? ENDS[what] : null; // "start" and "time" need something that they have said
     return end ? this.#end(end, random) : this.turn(random);
   }
