@@ -26,8 +26,8 @@ Only two people can visit him at the same time, because the free plan allows thr
 
 | | |
 | - | - |
-| A friend's computer is made and he has moved in | 1.6 to 4.0 seconds, in the middle 2.9 (41 friends, 1 January) |
-| It is gone, and Fly.io answers 404 | 0.9 to 2.8 seconds, in the middle 1.3 (23 of them) |
+| A friend's computer is made and he has moved in | 1.6 to 4.2 seconds, in the middle 2.8 (57 friends, 1 January) |
+| It is gone, and Fly.io answers 404 | 0.9 to 3.3 seconds, in the middle 1.3 (39 of them) |
 | What our key can't touch | Everything whose name doesn't begin with `friend-`. We tried it with this server itself and with a Sprite of another name: 403, forbidden. A mistake in this code can't delete anything else |
 
 ## One visit
