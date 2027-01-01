@@ -195,13 +195,15 @@ It still misses 17 of 60. That is why the link to real people stands right above
 
 We also gave the first page, a whole visit and this repo to AI readers who knew nothing about it. **They are not people and not users.** With the first version of the page, 2 of 2 could not say why this is not just ChatGPT. Since "He won't write it for you." stands there, 3 of 3 new ones could. Most of the misses above were found by one of them, who played a tired judge. The last one, who tried what he asks now, said about its three visits: yes, a little, no.
 
-## Not tested
+## Not tested, and what we know is weak
 
 - Strangers. This is the biggest gap. Three people have tried it, and they all know each other.
 - A real iPhone and a real Android phone in a real hand, and the phone's own menu for sending on them.
 - The newest conversation with more than a few answers from the real AI. Our tests share its free answers with real visitors, so since 11:55 we test with the plain rules.
 - Many visitors at once. Only two fit, and the third is asked to wait.
-- If he helps anybody to send the message.
+- If he helps a stranger to send the message.
+- Other languages. The rules that choose his way are plain words. Somebody who answers in another language, or in a way that we didn't think of, gets "What's the worst she could say?". That mostly fits, but not always.
+- Groq's free plan gives each of the four models 100 answers a day, and a visit needs five to seven. When they are used up, plain rules and our own small AI do it alone. Then he sometimes has to ask for a name that somebody has already said.
 
 ## Before this app
 

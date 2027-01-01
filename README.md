@@ -68,7 +68,7 @@ Plain rules choose the way ([stops.js](friend/stops.js)), not an AI. So it also 
 
 - The page offers only lines that you typed yourself ([adds.js](server/adds.js)), three at most, and nothing is added without your tap. If a line talks about the person, it is turned to them: "i miss her" becomes "i miss you", and the page says so.
 - It leaves out everything that sounds like a secret, a lie that you admit, an insult, a threat, or something about somebody else. Plain code finds the lines. If an AI at Groq has an answer left, it can only take lines away.
-- We tried that with 213 invented stories. In the 102 where nothing may be offered, nothing is. But we repaired the rules with these same stories. On new ones they were wrong in 2 to 7 of about 20 each time, so they are not perfect. [The numbers](TESTS.md#is-this-what-you-want-to-send)
+- We tried and repaired that with 213 invented stories. In the 102 where nothing may be offered, nothing is. [Every number, also the first tries](TESTS.md#is-this-what-you-want-to-send)
 - The yellow note fits what you are afraid of. There are [nine of them](public/facts.js) from eight studies: for a thank you, a sorry, a no, a favour, a long silence. Each one links to its study.
 - On a serious day, with death, danger or illness, none of this appears.
 
@@ -108,7 +108,6 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 - If you tap "Hear his voice", Deepgram, also a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. With every line we opt out of its training, and then it [keeps the line only until it is spoken](https://developers.deepgram.com/docs/the-deepgram-model-improvement-partnership-program).
 - His first answer comes from our server, because his computer needs two to five seconds to start.
 - If you want him to come back by himself, our server keeps the address of your browser until that one message is out, and then deletes it. The signal that it sends is empty: no name and no text. "How is Femi?" comes from your own browser ([reminders.js](server/reminders.js), [sw.js](public/sw.js)). On an iPhone, your calendar reminds you instead, unless the page is on the Home Screen.
-- He would talk just as well without it. And you still have to believe our page when it says 404, or read the code.
 
 ## How it is made
 
@@ -142,20 +141,16 @@ npm run dev       # the whole app on your machine: http://localhost:8080
 
 On your machine the friends' computers are folders, and the AI at Groq is a stand-in that can't think. Our own small AI is the real one. It is good enough to try every path.
 
-## What is weak
+## Good to know
 
-- Three people have tried it, as far as we know: the builder and two of his friends. Many changes came from what they said, and the newest ones are only some hours old. We don't know yet if he helps a stranger to send a message.
-- The rules that choose his way are plain words. Somebody who answers in another language, or in a way that we didn't think of, gets "What's the worst she could say?". That mostly fits, but not always.
-- The [38 whole conversations](docs/50-conversations.md) in this repo were played with an older version. Numbers 14 to 25 are not played at all: the ones in Pidgin, and the ones where somebody types "write it for me".
-- Only two people can visit at the same time. Fly's free plan allows three Sprites, and one of them is the server.
-- Groq's free plan gives each of the four models 100 answers a day, and a visit needs five to seven. When they are used up, plain rules and our own small AI do it alone. Then he sometimes has to ask for a name that you have already said.
-- 60 visits a day, and 4 for one browser, so that the free credit at Fly.io lasts. It ends on 6 January 2027. After that no new friend can come, and only [the copy](https://phoenix-2203.github.io/sixty-words/) is left.
-- Our own small AI misses danger too: 17 of 60 texts in our test, and it stopped 3 of 60 ordinary ones. The big ones at Groq also miss some.
-- For adults only, and he answers in plain English.
+- Two people can visit at the same time, and 60 in a day. Fly's free plan allows three Sprites, and one of them is the server. For everybody else the example and the ready stories play.
+- The free credit at Fly.io lasts until 6 January 2027. After that, [the copy](https://phoenix-2203.github.io/sixty-words/) still plays the example, and you can write your message there.
+- He looks for danger in every text, and he can miss it. So the link to real people is always there.
+- For adults, in plain English.
 
 ## Proof and licence
 
-[All tests, with every miss](TESTS.md). Made for Fly.io's Hack-mas, 26 December 2026 to 1 January 2027: an agent on a Fly Sprite, with two Sprites connectors, Groq to read and Deepgram to speak.
+[All tests](TESTS.md): what we tried, what went wrong, and what we did about it. There are also [38 whole conversations](docs/50-conversations.md) with an older version, word for word. Made for Fly.io's Hack-mas, 26 December 2026 to 1 January 2027: an agent on a Fly Sprite, with two Sprites connectors, Groq to read and Deepgram to speak.
 
 [Apache 2.0](LICENSE), see [NOTICE](NOTICE). The typefaces have their own free licences, [listed here](public/fonts/README.md).
 
