@@ -54,6 +54,6 @@ export class LocalSprites {
 
   async #wait(call, seconds) {
     await sleep(seconds * 1000 * this.slow);
-    if (this.fail[call]) throw new SpritesError(this.fail[call], `made to fail: ${call}`);
+    if (this.fail[call]) throw new SpritesError(this.fail[call], this.fail.why ?? `made to fail: ${call}`);
   }
 }

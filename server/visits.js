@@ -355,8 +355,8 @@ export class Visits {
     } catch (error) {
       console.error("start:", error.message);
       this.limits.giveBack(visitor);
-      // Fly refuses when the free credit is over or the token has ended.
-      if ([401, 402, 403].includes(error.status)) this.#closedAt = this.now();
+      // Fly refuses when the free credit is over or the token has ended. But "limited to 3 sprites" is over in a moment.
+      if ([401, 402, 403].includes(error.status) && !/limited to \d+ sprites/iu.test(error.message)) this.#closedAt = this.now();
       return this.#lose(seat);
     }
   }

@@ -267,7 +267,11 @@ test("no computer can be made: the next step says so, the place is free and the 
   await sleep(20);
   await assert.rejects(visits.tell(id, "thank you"), refused("trouble")); // also if they take their time
   assert.deepEqual([visits.status, visits.limits.leftToday], [{ open: true, free: 1, sent: 0 }, 100]);
-  sprites.fail.create = 402; // the free credit is used up
+  Object.assign(sprites.fail, { create: 402, why: "Your $1 Fly.io trial is limited to 3 sprites." }); // one too many for a moment: that closes nothing
+  await visits.start(me, { text: AUNT });
+  await sleep(20);
+  assert.equal(visits.status.open, true);
+  Object.assign(sprites.fail, { create: 402, why: "Your trial has ended." });
   await visits.start(me, { text: AUNT });
   await sleep(20);
   await assert.rejects(visits.start(me, { text: AUNT }), refused("closed"));
