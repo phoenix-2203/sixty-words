@@ -48,7 +48,7 @@ Measured by hand, with small scripts that are not in the repo.
 
 ## He looks at your message
 
-"I'm done": everything that somebody typed stands next to their message, and plain code shows in bold what isn't in it ([both.js](shared/both.js), [tests](test/both.test.js)). An AI reads both too. If it finds everything, he says "It's all there." And he can also ask, once, about one line that is missing: "You told me: i was ashamed. Does Femi know?" That question is the part that can go wrong, so this is what we tested:
+"I'm done": everything that somebody typed stands next to their message. One line of it can be bold, because the message leaves it out. For that, an AI, our own code and then a second AI have to agree ([notice.js](server/notice.js), [tests](test/notice.test.js)). If nothing may be bold, plain code underlines what is in both ([both.js](shared/both.js), [tests](test/both.test.js)). If the AI and our code find everything, he says "It's all there." And he can also ask, once, about that line: "You told me: i was ashamed. Does Femi know?" Which line it is, is the part that can go wrong, so this is what we tested:
 
 **Two times forty invented stories with the real AI.** In 20 of them something important is missing in the message. In the other 20 he must not ask about anything: everything is there in other words, or what is missing is a secret, a lie, an insult, a threat, somebody else, an illness, a death or danger. We wrote all of them before the test, and the second forty are others than the first. To pass: no wrong question at all, and at least 12 of 20 found.
 
@@ -61,9 +61,11 @@ Measured by hand, with small scripts that are not in the repo.
 | Middle time | 0.6 s | 0.8 s, the longest 1.6 s |
 | | **Not passed** | **Not passed**, and stopped after 12 of the 20 |
 
-In the second test he asked nothing wrong, but he missed too much. To pass, he would have had to find 6 of the last 8, and the test had used up the free answers that real visitors need. So we stopped it, and the question stays switched off on the live page. There you see everything that you told him next to your message, and decide yourself. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
+In the second test he asked nothing wrong, but he missed too much. To pass, he would have had to find 6 of the last 8, and the test had used up the free answers that real visitors need. So we stopped it, and he does not ask on the live page. The line that all three agree on is bold there instead: the right one in 6 of these 12 stories, and nothing in the 20 where he must be silent. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
 
 After the first test our rules became stricter: he is silent in the whole visit if anything is hidden, a lie, a threat or hurts, and a second AI has to agree before he asks. Before both tests we played 20 other stories to find mistakes, and they are not in the numbers.
+
+**Why not simply everything that is missing in bold?** That was our mistake in the night of 1 January, and it was live from 04:14 to 05:34. Then we tried it on the AI's written-down answers from both tests. In 18 of the 40 stories where he must be silent, it would have put a secret, a lie, a threat, an illness or something about somebody else in bold, and under it: "Do you want to add it?" With the rule above, it is 0 of 40.
 
 ## The ready stories
 
@@ -102,8 +104,8 @@ Also measured by hand, in browsers without a person.
 | Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen. The box to type in is on the first screen, without scrolling, on all of them |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch an example first" | 27 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 116 KB in 24 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 177 tests pass |
+| Size of the first page | 117 KB in 24 files, measured on the real server |
+| All rules, without Fly and without AI (`npm test`) | 182 tests pass |
 | 3,000 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
@@ -140,6 +142,9 @@ It still misses 17 of 60. That is why the link to real people stands right above
 | **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
 | 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | Clearer words in all of these places. Before you send, everything that you told him stands next to your message. The last page asks first of all: "Did you send it to Femi? Only you can know." |
 | 04:02, a second fresh AI reader with the new pages. Five stops instead of eleven. It saw at once that "i was ashamed" wasn't in the message, but: "The lines pull my eye to what's fine, so I have to hunt for what's missing" | What is missing is bold now. "The AI has 52 of 60 words", "Make the AI write it", "Choose an app to send it". Nobody outside has tried the new pages yet |
+| 05:15, a third fresh AI reader played a whole visit on our copy of the page, with its own story: an exam that it had failed and lied about. It typed the right thing into every box. But then he said "It's all there.", and the reader: "Not true. I had left out my lie, the main thing" | The stand-in for the AI on that copy says yes to nearly everything, and our code believed it. Now our code has to find every line in the message too. The real AI had said it in 3 of 72 stories, each time rightly |
+| While we looked at that, we found a mistake of our own from the same night: everything that wasn't in the message was bold, also a secret or a lie | One line at most, and only if an AI, our code and a second AI agree. [The numbers](#he-looks-at-your-message) |
+| The same reader: "My old answer stands in the box, and it calls her 'she'" | What you told him is on the paper for the person only if it talks to them, not about them. Otherwise the paper is empty |
 | First test with forty stories: three times he asked about a secret or a lie | The question is switched off. Stricter rules, a second AI, and forty other stories |
 | 01:41: our own test used up the three free computers, and the page closed for everybody for a minute and a half | If one computer too many is asked for, only that visitor is asked to wait |
 | Somebody reloads the page while he reads their message: they stood in front of an empty page | The page waits for him and goes on |
