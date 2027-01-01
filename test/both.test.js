@@ -17,6 +17,7 @@ test("your own words that are in your message are underlined on both papers", ()
 
 test("little words alone are not underlined, and strange texts are no problem", () => {
   assert.deepEqual(underlined(inBoth(["i am here and it is what it was"], "it is and i am").message), []);
+  assert.deepEqual(underlined(inBoth(["dad its in may. i want you there"], "Dad, please come. I want you there.").message), ["Dad,", "I want you there."]); // three in a row are your words, however small they are
   for (const [typed, message] of [[[], "hello"], [[""], ""], [["🙂 — ..."], "🙂 —"], [["a\nb  c"], "b  c\n\na"], [["ẹ kú àárọ̀ ma"], "Ẹ kú àárọ̀, ma!"]]) {
     const both = inBoth(typed, message);
     assert.deepEqual([both.typed.map(whole), whole(both.message)], [typed, message]);

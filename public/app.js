@@ -348,6 +348,8 @@ function paper(person) {
   sayIt(person);
   plans();
   facts();
+  // On a serious day, or if no AI can compare it, he only reads it.
+  $("#then").textContent = `Nothing is sent yet. First the AI friend ${now.light && !now.unread ? "compares it with what you told him" : "reads it"}.`;
   desk.show("write");
   helpAbove();
   fits(message);
@@ -380,17 +382,18 @@ async function reads(safe = false) {
   if (!words) return message.focus();
   if (busy()) return;
   const pill = $("#write > .pill");
+  const back = desk.part; // he may be gone already
   busy(true);
   his.hush();
   message.readOnly = true;
   pill.textContent = visit ? "He's reading…" : "One moment…";
   // It is always read for danger. If the server can't, the page looks for the words itself.
-  const byItself = () => phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? {} : { care })).catch(() => ({}));
-  const answer = visit ? await visit.check(words, who.value, safe).catch(safe ? () => ({}) : byItself) : await byItself();
+  const byItself = async () => safe ? {} : phrases().then(({ byPhrases }) => ({ care: byPhrases(words, { alone: true }) })).then(({ care }) => (care === "fine" ? {} : { care })).catch(() => ({}));
+  const answer = visit ? await visit.check(words, who.value, safe).catch(byItself) : await byItself();
   pill.textContent = DONE;
   message.readOnly = false;
   busy(false);
-  if (answer.care) return help(answer.care, () => { desk.show("write"); reads(true); });
+  if (answer.care) return help(answer.care, () => { desk.show(back); helpAbove(); reads(true); });
   if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
   if (answer.shows || answer.missing) return shows(answer);
   clearsTheCheck();
@@ -629,7 +632,7 @@ function help(danger, goOn = null) {
   camefrom = desk.part;
   // Without an AI at Groq nobody can be sure. Then the page asks, and says why.
   const perhaps = danger === "maybe";
-  goesOnWith = perhaps && !IS_COPY ? goOn : null;
+  goesOnWith = perhaps ? goOn : null;
   if (!goesOnWith) {
     visit?.leave().catch(() => {}); // his notes go at once
     visit = null;

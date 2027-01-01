@@ -14,7 +14,7 @@ export const STARTS = {
 const ANSWERS = [
   [/^What stops you/u, "i'm afraid of the answer"],
   [/^What's the worst/u, "no, not now"],
-  [/^And then you say/u, "ok. maybe next month?"],
+  [/^And then you say/u, "ok. i just wanted you to know"],
   [/would you be angry\?$/u, "no, i'd be happy"],
   [/^For how long/u, "maybe a day"],
   [/^Who would you like|^I only do one/u, "my sister"],

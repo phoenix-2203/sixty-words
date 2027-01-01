@@ -9,7 +9,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
 import { cut, notice } from "./notice.js";
-import { asksHim, isSerious, isSurelySerious, mayAskHim, nameIn, notSent, person, personIn } from "./person.js";
+import { asksHim, howItWent, isSerious, isSurelySerious, mayAskHim, nameAtOnce, nameIn, person, personIn } from "./person.js";
 import { addTo } from "../shared/add.js";
 import { isExample } from "../shared/stories.js";
 import { byPhrases } from "../shared/danger.js";
@@ -339,7 +339,7 @@ export class Visits {
    * needs.safe: the page has asked if they are safe, and they are
    */
   async #read(words, talk, until, { form = true, question = false, name = false, follows = false, story = false, safe = false } = {}) {
-    const named = name && words.split(/\s+/u).length < 5 ? nameIn(words) : null;
+    const named = name ? nameAtOnce(words) : null;
     if (named) form = false;
     const guard = (skip = 0) => this.mind.guard(talk, { skip, short: !form, timeoutMs: this.#timeUntil(until) });
     const { danger, read, unsure } = await this.#safe(words, form
@@ -363,7 +363,7 @@ export class Visits {
     const { danger, read } = await this.#safe(words, () => this.mind.went(talk, { timeoutMs: this.#timeUntil(until) }), () => this.mind.guard(talk, { skip: 1, timeoutMs: this.#timeUntil(until) }), { asked: safe });
     if (danger) return { danger };
     if (read?.went === "unclear") return { went: /\?\W*$|^\W*(?:why|who|what|how|where|are you|do you)\b/iu.test(words) ? "unclear" : "heard" };
-    return { went: read?.went ?? (notSent(words) ? "unsent" : "heard"), unread: !read };
+    return { went: read?.went ?? howItWent(words), unread: !read };
   }
 
   /** Makes his computer and moves him in, with the notes of his first minute. */

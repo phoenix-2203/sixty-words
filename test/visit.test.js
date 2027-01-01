@@ -55,7 +55,9 @@ test("he asks what stops them, and goes where their answer leads", () => {
     [["my pride", "hm"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "Don't tell me. Tell your aunt."]],
     [["what if i say the wrong thing"], ["What stops you from telling her?", "You've started already. It's on the paper.", "Tell your aunt."]],
     [["i lost her number"], ["What stops you from telling her?", "Write it first. Then find her."]],
-    [["she will shout", "i'll just cry"], ["What stops you from telling her?", "And then you say?", "You know her. You'll think of something.", "Tell your aunt."]],
+    [["she will shout", "i'll keep quiet"], ["What stops you from telling her?", "And then you say?", "You know her. You'll think of something.", "Tell your aunt."]],
+    [["she'll just go quiet", "id say ok and then cry in the car"], ["What stops you from telling her?", "And then you say?", "Then at least she'll know.", "Tell your aunt."]], // and that is no plan
+    [["i can write that myself"], ["What stops you from telling her?", "Don't tell me. Tell your aunt."]],
     [["i'm scared of her answer", "idk"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]],
     [["it's been so long", "yes", "until tomorrow"], ["What stops you from telling her?", "If she sent you this, would you be angry?", "For how long?", "That's shorter than the waiting.", "Tell your aunt."]],
     [["i'm always busy"], ["What stops you from telling her?", "You've said it already, in 6 words.", "Tell your aunt."]],
@@ -87,6 +89,8 @@ test("what is between them and him never belongs to the message, but a feeling d
   assert.deepEqual(visit.typed, ["i want my money back from my aunt", "can i have my money back"]);
   assert.deepEqual(visit.plan, { fear: "she doesn't have it", answer: "half is fine for now" });
   assert.deepEqual(goes("sorry i disappeared", ["i was ashamed", "no"]).typed.at(-1), "i was ashamed");
+  assert.equal(goes("can i have my money back", ["she'll say no", "then i cry"]).plan, null);
+  assert.deepEqual(goes("can i not just write it myself", []).went, ["Don't tell me. Tell your aunt."]);
 });
 
 test("he doesn't dig on a serious day, or if somebody is afraid of a person", () => {
@@ -114,7 +118,7 @@ test("the plain rules know what is in the way, and words that only look like it 
     contact: ["i lost her number", "i don't have his contact"],
     blocked: ["she blocked me", "he told me not to write"],
     them: ["i'm scared of him", "he will slap me"],
-    enough: ["stop asking", "enough", "i'm ready", "i'll just write it"],
+    enough: ["stop asking", "enough", "i'm ready", "i'll just write it", "i can write that myself", "i dont need you for that"],
   };
   for (const [way, texts] of Object.entries(ways)) for (const text of texts) assert.equal(obstacle(text), way, text);
 });
@@ -328,7 +332,7 @@ test("if no AI answers, he still asks what stops them, but makes no jokes. On a 
   visit.hears("hm");
   visit.learn({ serious: false, unread: true });
   visit.answer({}, first);
-  assert.equal(his(visit).at(-1), "Tell your aunt that. I'll wait.");
+  assert.equal(his(visit).at(-1), "Take your time. Then tell your aunt.");
   const later = blind(false);
   later.hears("my pride");
   later.learn({ serious: false }); // now an AI has read all of it

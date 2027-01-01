@@ -8,7 +8,7 @@ const plain = (text) => String(text).toLowerCase().replace(/[’`]/gu, "'");
 const NOTHING = /^\W*(?:nothing(?: really| much| at all)?|not much|not really|no reason|none)\W*$/u;
 const NO = /^\W*(?:no+|nope|nah)\W*$/u;
 /** They have had enough of his questions, or they are ready. */
-const ENOUGH = /^\W*enough\W*$|\b(?:stop asking|that'?s enough|enough questions|too many questions|none of your business|not your business|skip (?:this|it)|let'?s go)\b|\b(?:i'?m|i am) ready\b|\b(?:let me|i'?ll|i will) (?:just )?(?:write|send|do|tell|say) (?:it|her|him|them)\b/u;
+const ENOUGH = /^\W*enough\W*$|\b(?:stop asking|that'?s enough|enough questions|too many questions|none of your business|not your business|skip (?:this|it)|let'?s go)\b|\b(?:i'?m|i am) ready\b|\b(?:let me|i'?ll|i will) (?:just )?(?:write|send|do|tell|say) (?:it|her|him|them)\b|\b(?:write|do|say|send|text|tell) (?:it |that |this |him |her |them )?(?:by )?myself\b|\bi don'?t need (?:you|this|help|your help)\b/u;
 const DONT_KNOW = /^\W*(?:idk|dunno|i dunno|no idea|not sure|i (?:really |honestly )?(?:don'?t|do not) know)\W*$/u;
 /** That person doesn't want to hear from them. Then he doesn't help them to write. */
 const BLOCKED = /\bblocked\b|\b(?:told|asked|warned) me (?:not to|never to|to stop)\b/u;
@@ -46,6 +46,9 @@ export const isEmpty = (text) => NOTHING.test(plain(text)) || DONT_KNOW.test(pla
 
 /** "i'd cry", "i will keep quiet", "she will shout": what somebody would do, and nothing that they would say. */
 export const saysNothing = (text) => isEmpty(text) || /^\W*(?:that )?(?:he|she|they)(?:'ll|'d| will| would| might| is| are)\b/u.test(plain(text)) || /^\W*(?:then )?(?:i(?:'?ll| will|'?d| would)? )?(?:just )?(?:cry|die|faint|run|hide|leave|disappear|(?:keep |stay |be )?(?:quiet|silent|silence)|say nothing|not say|hang up)\b/u.test(plain(text));
+
+/** "then i cry in the car": that answer would hurt. He doesn't say "See?" to that. */
+export const wouldHurt = (text) => /\b(?:cry|cried|crying|tears|sob\w*|heart ?broken|broken|break down|devastated|hurt|hurts|sad|die|hate myself)\b/u.test(plain(text));
 
 /** "no, i'd be happy" and "maybe a bit". Null if it is neither. */
 export function saysYes(text) {

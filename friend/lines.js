@@ -58,6 +58,7 @@ export const ASKED = "I don't know {him}. You do.";
 export const ENDS = {
   answer: "See? You have an answer.",
   knows: "You know {him}. You'll think of something.",
+  hurt: "Then at least {he}'ll know.",
   mirror: "Then why would {he} be?",
   shorter: "That's shorter than the waiting.",
   longer: "Then begin with sorry.",
@@ -134,7 +135,7 @@ export const ALL_THERE = "It's all there.";
 // ---- "I can't tell him" ----
 
 export const THEN_TELL_ME = "Then tell me.";
-export const TOLD_ME = ["I'm glad you told me.", "I won't add anything.", "That goes with me."];
+export const TOLD_ME = ["I'm glad you told me.", "I won't add anything.", "I'll take that with me."];
 
 // ---- a threat or an insult. He keeps it, and hands nothing back ----
 

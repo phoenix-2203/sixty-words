@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asksHim, isSerious, mayAskHim, nameIn, notSent, person, personIn } from "../server/person.js";
+import { asksHim, howItWent, isSerious, mayAskHim, nameAtOnce, nameIn, notSent, person, personIn } from "../server/person.js";
 import { hello } from "../shared/hello.js";
 
 test("he names a person the way a friend would", () => {
@@ -75,4 +75,34 @@ test("death, danger and illness are serious even if an AI says they are not", ()
 test("what they would say is not a name", () => {
   for (const text of ["sorry i disappeared", "Sorry I disappeared", "thank you", "i was wrong", "please wait", "because of the money", "didnt call"]) assert.equal(person(text), null, text);
   for (const text of ["girl from Spanish class", "Mama Ngozi", "Ada's mum", "old maths teacher", "neighbour with the dog", "Will", "Sam"]) assert.notEqual(person(text), null, text);
+});
+
+test("without an AI: names and “the coach” after words like “sorry to”, and never a word that is no person", () => {
+  const found = (text) => personIn(text)?.label ?? null;
+  const who = {
+    "i want to say sorry to kasia. her mum died and i didnt even go to the funeral": "Kasia", "gotta tell the coach im quiting the team": "your coach", "i owe femi 40k and i keep avoiding him": "Femi",
+    "i miss ada so much": "Ada", "i need to ask tunde for my money": "Tunde", "i never thanked aunty ngozi for the rice": "Aunty Ngozi", "thank mrs bello for not giving up": "Mrs Bello", "tell dad i failed": "your dad",
+    "i want to say sorry to my friend kasia": "your friend", "tell my wife what the doctor said": "your wife",
+  };
+  for (const [text, label] of Object.entries(who)) assert.equal(found(text), label, text);
+  for (const text of ["i want to tell people the truth", "i owe money to the bank", "i want to write to her", "i want to tell everyone goodbye", "kasia died and i never said sorry to kasia", "i want to ask god for help", "i want to tell the world", "sorry to hear that", "i said no to rice", "sorry to bother you", "i want to go back to nigeria", "i need something to eat", "i miss home", "i owe a lot"]) assert.equal(found(text), null, text);
+  assert.deepEqual([person("aunty ngozi").word, person("uncle sam").word, person("brother's wife").word, person("brother's boss").word], ["she", "he", "she", "they"]);
+});
+
+test("the answer to “Who would you like to tell?” may have more words after it", () => {
+  const name = (text) => nameAtOnce(text)?.label ?? null;
+  assert.deepEqual(["kasia?? i just said that", "the coach. can u read", "well, my sister", "her name is kasia", "my sister"].map(name), ["Kasia", "your coach", "your sister", "Kasia", "your sister"]);
+  for (const text of ["no. leave me alone", "i told you already", "to be honest, nobody", "why do you ask?", "idk"]) assert.equal(name(text), null, text);
+});
+
+test("without an AI: how did it go? Only if they say it plainly", () => {
+  const ways = {
+    good: ["she called me right away, wasnt even mad", "he laughed. we are fine again", "good", "she cried and hugged me"], waiting: ["he read it. nothing back", "no answer yet", "she hasn't replied"],
+    bad: ["she said no", "he blocked me", "he was angry"], unsent: ["i didnt send it", "not yet"], heard: ["no idea. ask him", "not good", "it was ok", "she is in hospital", "if only he called me"],
+  };
+  for (const [way, texts] of Object.entries(ways)) for (const text of texts) assert.equal(howItWent(text), way, text);
+});
+
+test("“i can write that myself” doesn't ask him for anything", () => {
+  for (const text of ["idk i can write that myself", "i could just write it", "i will write it"]) assert.equal(asksHim(text), false, text);
 });

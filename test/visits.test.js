@@ -251,7 +251,7 @@ test("the AI is down: he still asks what stops them, makes no jokes, and everyth
   const asks = await visits.tell(id, "thank you");
   assert.deepEqual([asks.lines, asks.unread], [["What stops you from telling her?"], true]); // the page shows the link to real people right above the box
   const turned = await visits.tell(id, "no time");
-  assert.deepEqual([turned.lines, turned.phase], [["Tell your aunt that. I'll wait."], "write"]);
+  assert.deepEqual([turned.lines, turned.phase], [["Take your time. Then tell your aunt."], "write"]);
   assert.deepEqual((await visits.refuse(id)).lines, ["I'd only get it wrong. Take your time."]);
   assert.deepEqual((await visits.refuse(id)).lines, ["I shouldn't be the one to write this."]);
   assert.equal((await visits.finish(id, { message: "Thank you, Aunty." })).phase, "done");

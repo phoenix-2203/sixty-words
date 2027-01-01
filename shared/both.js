@@ -1,6 +1,6 @@
 // Which of your own words ended up in your message? The page underlines them on both papers. Plain code, no AI.
 //
-// Two or more words in a row count, and also one word alone if it is more than a little one like "i" or "the".
+// One word counts if it is more than a little one like "i" or "the". Three words in a row always count: "i want you".
 
 import { LITTLE } from "./little.js";
 
@@ -41,7 +41,7 @@ export function inBoth(typed, message) {
         if (!same(0) || same(-1)) continue; // a run begins here, or it has begun before
         let long = 1;
         while (same(long)) long++;
-        if (words.slice(i, i + long).every(({ word }) => LITTLE.has(word))) continue;
+        if (long < 3 && words.slice(i, i + long).every(({ word }) => LITTLE.has(word))) continue;
         for (let step = 0; step < long; step++) { marked.add(i + step); markedThere.add(j + step); }
       }
     }

@@ -16,7 +16,7 @@ import { couldHurt } from "../shared/harm.js";
 import { hasHisWords } from "../shared/his-words.js";
 import { SHEET, countWords, isToThem } from "../shared/words.js";
 import { fit } from "./fit.js";
-import { asksBack, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes } from "./stops.js";
+import { asksBack, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes, wouldHurt } from "./stops.js";
 
 export const KEPT = 10; // words that he keeps for his letter, whatever happens
 export const MOST_QUESTIONS = 2; // that need an AI to pick them
@@ -260,12 +260,14 @@ export class Visit {
     const last = this.lines.at(-1).you;
     const asked = this.used.at(-1);
     if (couldHurt(last)) return this.#follow("them", random);
+    if (obstacle(last) === "enough") return this.turn(random, 1); // "i can write that myself"
     const ends = (line) => this.#end(line, random);
     const asks = (line) => this.ask(line) || this.turn(random);
     if (asksBack(last) && BETWEEN_US.concat(STOPS).includes(asked) && !this.used.includes(ASKED) && this.say(ASKED)) return asked === STOPS ? asks(WORST) : this.turn(random);
     if (asked === STOPS) return this.#follow(obstacle(last), random);
     if (asked === WORST) return isEmpty(last) ? ends(ENDS.nothing) : asks(THEN);
     if (asked === THEN) {
+      if (wouldHurt(last)) return ends(ENDS.hurt);
       if (saysNothing(last)) return ends(ENDS.knows);
       this.plan = { fear: this.lines.at(-3)?.you ?? "", answer: last };
       return ends(ENDS.answer);
@@ -284,7 +286,7 @@ export class Visit {
     if (turn) return void (this.phase = "write", this.say(turn));
     const next = { told: THEN, late: this.easyAnswer ? MIRROR : WORST, fear: WORST }[what];
     if (next) return this.ask(next) || this.turn(random);
-    if (what === "enough") return this.turn(random);
+    if (what === "enough") return this.turn(random, 1);
     const end = what === "nothing" ? ENDS.nothing : this.easyAnswer ? ENDS[what] : null; // "start" and "time" need something that they have said
     return end ? this.#end(end, random) : this.turn(random);
   }
@@ -296,12 +298,15 @@ export class Visit {
     return this.say(TURNS.short[0]);
   }
 
-  /** He turns them round to the real person. From here on they write, and he doesn't. */
-  turn(random = Math.random) {
+  /**
+   * He turns them round to the real person. From here on they write, and he doesn't.
+   * careful: which line, if he makes no jokes. "Tell her that" doesn't fit after something that was only between them and him
+   */
+  turn(random = Math.random, careful = this.lines.findLast(({ you }) => you)?.aside ? 2 : 0) {
     if (!this.who && this.gone) return this.listen();
     this.phase = "write";
     const list = !this.who ? TURNS.nobody : this.mayJoke ? TURNS.light : TURNS.serious;
-    return this.say(list[0]) || this.say(this.#oneOf(list, random));
+    return this.say(list[list === TURNS.serious ? careful : 0]) || this.say(this.#oneOf(list, random));
   }
 
   cantThink() {

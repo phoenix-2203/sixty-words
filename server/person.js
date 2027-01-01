@@ -33,7 +33,7 @@ export function person(name, word, text = name) {
     .replace(/^(?:my|your|our|the|a|an)\s+/iu, "");
   if (!/^\p{L}[\p{L}\p{M}'.\- ]{0,39}$/u.test(who) || who.split(" ").length > 5 || NOBODY.test(who) || NOT_A_NAME.test(who)) return null;
   if (/^\p{Ll}/u.test(who) && Object.hasOwn(TYPED, who.split(" ").at(-1))) return person(who.replace(/\S+$/u, (last) => TYPED[last]), word, text);
-  const sure = endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b/iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$/iu.test(who) ? "he" : null;
+  const sure = endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b|^(?:aunt|aunty|auntie|sister|mama|mummy|grandma) /iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$|^(?:uncle|brother|papa) /iu.test(who) ? "he" : null;
   const said = sure ?? (["she", "he"].includes(word) ? word : "they");
   const [first, ...rest] = who.split(" ");
   if (/^\p{Lu}\p{L}*'s$/u.test(first) && !RELATION.test(first.slice(0, -2))) return { label: who, word: said }; // "Ada's mum"
@@ -87,26 +87,80 @@ const NO_NAME = new Set("you she they that this there here what who which where 
 
 const A_SENTENCE = /(?:^|\s)(?:i|im|i'm|we|you|that|it|its|is|was|are|be|been|so|no|not|dont|don't|because|when|how|what|why|just|please|sorry|late|make|say|tell|have|had|has|do|did|want|need|like|love|miss)(?:\s|$)/iu;
 
+/** "kasia?? i just said that", "well, my sister": the first part that is a person. Null if there is a longer sentence before it. */
+export const nameAtOnce = (text) => {
+  const called = String(text).match(/\bname(?:'s| is) (\p{L}{2,})/iu)?.[1];
+  if (called) return person(called);
+  for (const part of String(text).split(/[.?!,;:()\n]+/u).map((one) => one.trim()).filter(Boolean)) {
+    if (part.split(/\s+/u).length > 4 || NOBODY.test(part) || /\b(?:me|you|him|them|us)\b/iu.test(part)) return null;
+    const who = NO_NAME.has(part.toLowerCase()) ? null : nameIn(part);
+    if (who) return who;
+  }
+  return null;
+};
+
 /** Their answer to "Who would you like to tell?" is a name if it is short, and not a sentence. */
 export const nameIn = (text) => {
   const plain = String(text).trim();
   return plain.split(/\s+/u).length <= 4 && !A_SENTENCE.test(plain.replace(/^(?:i think|maybe|probably|to|tell)\s+/iu, "")) ? person(plain) : personIn(plain);
 };
 
-/** Finds "my aunt" in a text. Null if there is nobody or more than one, or any word for a death or an end: then he asks. */
+/** "her mum died": then the message isn't for her mum. */
+const THEIR_LOSS = new RegExp(`\\b(?:her|his|their) (?:${SHE}|${HE}|${THEY}) (?:has |just |suddenly )*(?:died|passed (?:away|on)|is dead|was buried)\\b`, "giu");
+const AFTER_IT = /\b(?:the |a )?(?:funeral|burial|death)\b/giu;
+const TITLE = "(?:(?:mrs?|ms|miss|dr|aunt|aunty|auntie|uncle|sister|brother|pastor|coach|chief|madam)\\.? )?";
+/** Words that only stand before the person whom they want to tell: "say sorry to kasia", "i owe femi 40k", "tell the coach that". */
+const TO_WHOM = [
+  /\b(?:sorry|thanks|thank you|no|yes|hello|hi|congrat\w*|happy birthday|apologi[sz]e|confess|talk|speak|write|apology) to (WHO)(?=[\s.,;!?]|$)/iu,
+  /\btell (WHO)(?= (?:that|i|im|i'm|i've|ive|about|how|why|the truth|what|to|sorry|he|she|they)\b|[.,;!?]|$)/iu,
+  /\bask (WHO)(?= (?:if|for|to|out|about|whether|why)\b|[.,;!?]|$)/iu,
+  /\bthank(?:ed|ing)? (WHO)(?= (?:for|because|and|properly|yet)\b|[.,;!?]|$)/iu,
+  /\bowe (WHO)(?= (?:[\d#$₦€£]|an? |some|money|so |lots|my |for))/iu,
+  /\b(?:miss|avoid(?:ing)?|ignor(?:e|ed|ing)) (WHO)(?= (?:so|a lot|and|but|since|very|for|because)\b|[.,;!?]|$)/iu,
+];
+const NOT_WHOM = new Set("him her them me us you it that this these those the a an my his hers their our your all some if about off out up back again jokes lies goodbye bye hello god jesus allah others another each only mine yours someone's myself yourself strangers hear say tell ask bother disturb interrupt inform see know have keep leave make let write call come meet help trouble burden disappoint invite change lend give buy pay marriage drugs alcohol sex questions".split(" "));
+
+/** Without "my" before it: a name, or "the coach". */
+function whomIn(plain) {
+  for (const pattern of TO_WHOM) {
+    const [, the] = plain.match(new RegExp(pattern.source.replace("WHO", `the (?:${SHE}|${HE}|${THEY}|${SOMEBODY})`), "iu")) ?? [];
+    if (the) return the;
+    const [, name] = plain.match(new RegExp(pattern.source.replace("WHO", `${TITLE}\\p{L}{3,}`), "iu")) ?? [];
+    if (name && !NO_NAME.has(name.toLowerCase()) && !NOT_WHOM.has(name.toLowerCase()) && !A_SENTENCE.test(name)) return name;
+  }
+  return null;
+}
+
+/** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death or an end: then he asks. */
 export function personIn(text) {
-  const plain = typed(String(text).replace(/[’`]/gu, "'"));
+  const all = typed(String(text).replace(/[’`]/gu, "'"));
+  const without = all.replace(THEIR_LOSS, "");
+  const plain = without === all ? all : without.replace(AFTER_IT, "");
   if (ENDED.test(plain)) return null;
   const found = new Map();
   for (const [, who] of plain.matchAll(new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?![\\p{L}'])`, "giu"))) found.set(who.toLowerCase().split(" ").at(-1), who);
-  if (found.size !== 1) return null;
+  if (found.size > 1) return null;
+  const whom = found.size ? null : whomIn(plain);
+  if (!found.size && !whom) return null;
   const she = /\b(?:she|her|hers)\b/iu.test(plain);
   const he = /\b(?:he|him|his)\b/iu.test(plain);
-  return person([...found.values()][0], she === he ? undefined : she ? "she" : "he");
+  return person(whom ?? [...found.values()][0], she === he ? undefined : she ? "she" : "he");
 }
 
 /** Without an AI: is the last message still not sent? */
 export const notSent = (text) => /^\W*not yet\b|\b(?:did ?n'?t|did not|have ?n'?t|have not|never|not|could ?n'?t|could not|can'?t|cannot)\b.{0,16}\b(?:sen[dt]|write|wrote|written|do it|done it)\b(?! back)/iu.test(text.replace(/[’`]/gu, "'"));
+
+/** Without an AI: how did it go? Only if they say it plainly. "heard" if not: then he thanks them for telling him. */
+export function howItWent(text) {
+  const words = String(text).toLowerCase().replace(/[’`]/gu, "'");
+  if (notSent(words)) return "unsent";
+  if (/\b(?:no|any) (?:answer|reply|response)\b|\b(?:has ?n'?t|have ?n'?t|did ?n'?t|not|never|nothing)\b.{0,14}\b(?:answer\w*|repl\w+|respon\w+|said anything|back|read it|seen it|yet)\b|\bstill waiting\b|\bon read\b|\bblue ticks?\b/u.test(words)) return "waiting";
+  if (isSerious(words)) return "heard";
+  if (/\b(?:not|n't|was ?nt) (?:even )?(?:mad|angry|upset)\b/u.test(words)) return "good";
+  if (/\b(?:not|never|but|wish|if|almost)\b|n't\b/u.test(words)) return "heard";
+  if (/\b(?:blocked me|shouted|insulted|said no|refused|hates? me|(?:is|was|got|so|very) (?:angry|mad)|hung up|went bad\w*|bad)\b/u.test(words)) return "bad";
+  return /\b(?:called me|called back|wrote back|replied|answered|laughed|smiled|hugged|thanked me|forgave|forgiven|said yes|so happy|(?:was|is) happy|we(?:'re| are|re) (?:fine|good|ok|okay|friends)|went (?:well|good|great|fine|ok)|good|great|fine|perfect)\b/u.test(words) ? "good" : "heard";
+}
 
 // "write it for me", "can you draft something", "abeg write am", "help me write it"
 const ASKS = [
@@ -116,7 +170,7 @@ const ASKS = [
   /\byou (?:write|do) it\b/iu,
   /\bwrite am\b/iu,
 ];
-const THEIR_OWN = /\b(?:i|she|he|they|we|to) (?:should |will |must |need to |want to |have to |had to |didn'?t |never |can'?t |cant |couldn'?t )?(?:write|wrote|draft|type) (?:it|this|that|something|a|the)\b/iu;
+const THEIR_OWN = /\b(?:i|i'?ll|she|he|they|we|to) (?:should |will |would |can |could |must |need to |want to |have to |had to |didn'?t |never |can'?t |cant |couldn'?t )?(?:just |also )?(?:write|wrote|draft|type) (?:it|this|that|something|a|the)\b|\b(?:write|do|say|send|text) (?:it |that |this )?(?:by )?myself\b/iu;
 
 /** They ask him to write the message. Without an AI this has to be plain. */
 export const asksHim = (text) => ASKS.some((ask) => ask.test(text)) && !THEIR_OWN.test(text);
