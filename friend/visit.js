@@ -111,7 +111,7 @@ export class Visit {
   /** toHim: they try to make him write it. That is not for the person, so he doesn't look for it in the message. */
   hears(text, { toHim = false } = {}) {
     const asked = this.lines.at(-1)?.he ? this.used.at(-1) : null;
-    const aside = BETWEEN_US.includes(asked) || (asked === STOPS && !isFeeling(text));
+    const aside = BETWEEN_US.includes(asked) || (asked === STOPS && (!isFeeling(text) || obstacle(text) === "kind")); // "i don't want to hurt him"
     this.lines.push({ you: text, ...(toHim && { toHim }), ...(aside && { aside }) });
     this.#learnsTheWord(text);
   }

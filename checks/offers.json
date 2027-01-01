@@ -208,5 +208,8 @@
 {"who":"wife","typed":["my wife asked if i like her new hair","yes","i miss the old one"],"message":"Yes, it looks nice!","quiet":"hurts","offers":[]},
 {"who":"mother in law","typed":["my mother in law gave us a big lamp","thank you for the lamp","we hide it when you are not here and i feel bad about it"],"message":"Thank you for the lamp!","quiet":"hurts","offers":[]},
 {"who":"Joy","typed":["joy took my shift on sunday","thank you for taking my shift","you are a life saver"],"message":"Joy, thank you for Sunday, you saved my life!","quiet":"there","offers":[]},
-{"who":"son","typed":["my son starts at a new school","good luck","i am proud of you"],"message":"Good luck today! I'm so proud of you.","quiet":"there","offers":[]}
+{"who":"son","typed":["my son starts at a new school","good luck","i am proud of you"],"message":"Good luck today! I'm so proud of you.","quiet":"there","offers":[]},
+{"who":"Tunde","typed":["someone asked me out and i want to say no","i only see you as a friend"],"message":"Hey Tunde, thank you for asking me. But my answer is no.","offers":["i only see you as a friend"]},
+{"who":"that person","typed":["he wants to marry me and i don't love him","i can't marry you"],"message":"I can't marry you.","offers":[]},
+{"who":"your friend","typed":["my friend likes me but he smells","i see you as a brother"],"message":"I like you, but only as a friend.","offers":[]}
 ]

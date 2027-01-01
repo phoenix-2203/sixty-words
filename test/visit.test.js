@@ -120,6 +120,7 @@ test("what is between them and him never belongs to the message, but a feeling d
   assert.deepEqual(visit.plan, { fear: "she doesn't have it", answer: "half is fine for now" });
   assert.deepEqual(goes("sorry i disappeared", ["i was ashamed", "no"]).typed.at(-1), "i was ashamed");
   assert.equal(goes("can i have my money back", ["she'll say no", "then i cry"]).plan, null);
+  assert.deepEqual(goes("i only see you as a friend", ["i don't want to hurt her", "yes, i would"]).typed.at(-1), "i only see you as a friend");
   assert.deepEqual(goes("can i not just write it myself", []).went, ["Don't tell me. Tell your aunt."]);
 });
 

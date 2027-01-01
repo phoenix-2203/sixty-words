@@ -8,10 +8,10 @@ import { addTo } from "../shared/add.js";
 const STORIES = JSON.parse(readFileSync(new URL("../checks/offers.json", import.meta.url), "utf8"));
 const words = (story) => adds({ ...story, who: person(story.who, undefined, `my ${story.who}`) }).map((one) => one.words);
 
-test("210 stories: the page offers exactly the lines that we have read and found good", () => {
+test("213 stories: the page offers exactly the lines that we have read and found good", () => {
   for (const story of STORIES) assert.deepEqual(words(story), story.offers, story.typed.join(" / "));
   const loud = STORIES.filter(({ quiet }) => !quiet);
-  assert.ok(loud.filter(({ offers }) => offers.length).length >= 90, "in most of the 108 others there is something worth adding");
+  assert.ok(loud.filter(({ offers }) => offers.length).length >= 90, "in most of the 111 others there is something worth adding");
 });
 
 test("102 of them have a secret, a lie, an insult, a threat, a death, an illness, danger or somebody else in them: nothing is offered", () => {

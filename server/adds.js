@@ -24,7 +24,7 @@ const KIND = /^you\b.*\b(?:let|helped|carried|paid|gave|taught|drove|picked|stay
 const SURELY_KIND = /^you (?:were|are|have been) (?:so |very |always |really |such )?(?:kind|patient|generous|nice|good to (?:me|us)|there for (?:me|us)|right about (?:me|it)|a (?:good|great|real) (?:friend|teacher|boss|neighbour))\b|^you (?:always |still )?(?:helped|taught|visited|drove|carried|raised|supported|encouraged|protected|believed in|looked after|took care of|welcomed|fed|cooked for|stayed with|listened to|gave|bought|lent|trained) (?:me|us|my)\b(?!.*\b(?:bad|wrong|broken|fake|nothing|late|down|away|angry|cry)\b)/u;
 const THANKS = /\b(?:thank\w*|thx|grateful|appreciat\w*|helped|mean(?:s|t) (?:a lot|so much|the world|everything))\b/u;
 /** More that is good to say, and that isn't in HEART: "i like you", "i think about our walks", "i wanna see you" */
-const WARM = /^(?:.{2,30} (?:is|are|was|feels) (?:not the same|(?:so |too |very )?(?:quiet|empty)) without (?:you|u)\b|i (?:\p{L}+ )?(?:like (?:you|how|the way|your|our|living|working|talking|being)|think (?:about|of)|thought (?:about|of) (?:you|our|us)|(?:always )?smile (?:when|whenever|every time)|tell (?:everybody|everyone|all my friends) about (?:it|you|your)|(?:wanna|want to|would love to|'d love to|hope to|can'?t wait to) (?:see|hear|meet|visit|hug|talk|catch up|make (?:it|this|things) (?:right|up)|fix)|look forward|owe you (?:a lot|so much|everything)|learned (?:a lot|so much|everything)|need (?:it|them|this|the money|my money) (?:for|to|by)|still (?:have|use|wear)\b.*\b(?:gave|made|bought|sent) me|want you to (?:be there|be with us|come|be proud|be happy)|don'?t want to (?:disappoint|hurt|upset|lose) you)|(?:i'?m|i am|i was) (?:so |very |really )?sorry (?:for|that|about|i)\b|(?:i was|i'?m|i am|it was|it'?s) (?:wrong|lucky|blessed|so lucky|(?:all )?my fault)|i'?d love to|without (?:you|your help) (?:i|we)\b|(?:thank (?:you|u)|thanks) (?:so much )?for (?!everything|all|that|this|it\b)\p{L}+)/u;
+const WARM = /^(?:.{2,30} (?:is|are|was|feels) (?:not the same|(?:so |too |very )?(?:quiet|empty)) without (?:you|u)\b|i (?:\p{L}+ )?(?:see (?:you|u) (?:only |just |more )?as (?:a|my) |(?:want|hope) (?:for )?(?:us|we) (?:to |can |will )?(?:still )?(?:be|stay|remain) friends|like (?:you|how|the way|your|our|living|working|talking|being)|think (?:about|of)|thought (?:about|of) (?:you|our|us)|(?:always )?smile (?:when|whenever|every time)|tell (?:everybody|everyone|all my friends) about (?:it|you|your)|(?:wanna|want to|would love to|'d love to|hope to|can'?t wait to) (?:see|hear|meet|visit|hug|talk|catch up|make (?:it|this|things) (?:right|up)|fix)|look forward|owe you (?:a lot|so much|everything)|learned (?:a lot|so much|everything)|need (?:it|them|this|the money|my money) (?:for|to|by)|still (?:have|use|wear)\b.*\b(?:gave|made|bought|sent) me|want you to (?:be there|be with us|come|be proud|be happy)|don'?t want to (?:disappoint|hurt|upset|lose) you)|(?:i'?m|i am|i was) (?:so |very |really )?sorry (?:for|that|about|i)\b|(?:i was|i'?m|i am|it was|it'?s) (?:wrong|lucky|blessed|so lucky|(?:all )?my fault)|i'?d love to|without (?:you|your help) (?:i|we)\b|(?:thank (?:you|u)|thanks) (?:so much )?for (?!everything|all|that|this|it\b)\p{L}+)/u;
 
 // ---- what is never offered ----
 
@@ -45,6 +45,8 @@ const MYSELF = /\b(?:i|i'?m) (?:feel|felt|was|am|look|looked)? ?(?:so |really |a
 
 // ---- what makes no sense without the rest ----
 
+/** "i only see you as a friend", "i want us to stay friends": that friend is nobody else */
+const FRIENDS = /\b(?:as (?:a|my) (?:good |best )?friend|(?:be|stay|remain) friends)\b/giu;
 /** What they would say, and not what they would do: "i only need it for rent", but not "beg her" */
 const SAYS = /^(?:i|i'?(?:m|ll|d|ve)|my|we|we'?(?:re|ll|ve)|you|your|sorry|thanks?|please|pls|abeg|it|it'?s|half|let|from|until|by|this|that|\d+\p{L}*)\b/u;
 /** What they are about to do with this message: "i want to wish you merry christmas" */
@@ -137,7 +139,7 @@ export function adds({ typed, answer = "", message, who, hides = false, not = ne
     const words = clean(toThem(own, who) ?? "");
     const small = plain(words), many = countWords(words);
     if (many < (/^i'?m /u.test(small) ? 2 : FEWEST_WORDS) || many > MOST_WORDS || words.length > LONGEST) return null;
-    if (not.has(piece) || (!isAnswer && isAboutWriting(words)) || isAboutOthers(words, who) || AN_ORDER.test(small) || TO_DO.test(small) || THEY_SAID.test(small)) return null;
+    if (not.has(piece) || (!isAnswer && isAboutWriting(words)) || isAboutOthers(words.replace(FRIENDS, ""), who) || AN_ORDER.test(small) || TO_DO.test(small) || THEY_SAID.test(small)) return null;
     if (!isAnswer && !/\b(?:i|i'?m|i'?ve|me|my|we|us|our|you|your)\b/u.test(small)) return null;
     if (HURTS.test(small) && !/\bdon'?t want to (?:disappoint|hurt|upset|lose) you\b/u.test(small)) return null;
     const forWhat = /^thank\w*/u.test(small);
@@ -150,7 +152,7 @@ export function adds({ typed, answer = "", message, who, hides = false, not = ne
   const look = (text, isAnswer = false) => {
     // A whole sentence if all of it is new. Otherwise the parts of it that are.
     for (const sentence of text.replace(HELLO, "").split(/[.!?;\n]+/u)) {
-      if (isAboutOthers(sentence, who, { strict: false })) continue;
+      if (isAboutOthers(sentence.replace(FRIENDS, ""), who, { strict: false })) continue;
       const parts = cut([sentence]);
       const offers = parts.map((part) => (parts.length > 1 && (ONLY_A_FEELING.test(plain(part)) || FEELS_BAD.test(plain(part))) ? null : offer(part, isAnswer)));
       const pointsBack = (one) => one && /\b(?:it|that|this)$/u.test(plain(one.words)); // "i was embarrassed to say it": what?
