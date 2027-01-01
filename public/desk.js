@@ -69,6 +69,11 @@ export class Desk {
     this.light.day(left, 0);
   }
 
+  /** How many words he has left. */
+  get left() {
+    return this.#left;
+  }
+
   #count(left) {
     this.#left = left;
     this.dots.forEach((dot, i) => dot.classList.toggle("gone", i < SHEET - left));

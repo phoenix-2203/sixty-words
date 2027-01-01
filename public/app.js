@@ -10,7 +10,7 @@ import * as keep from "./keep.js";
 import { wait } from "./motion.js";
 import { canWake, remind, whenHeComes } from "./remind.js";
 import * as his from "./voice.js";
-import { STARTS, what } from "./what.js";
+import { STARTS, isToThem, what } from "./what.js";
 import { addTo } from "./shared/add.js";
 import { hello } from "./shared/hello.js";
 import { hisWordsIn } from "./shared/his-words.js";
@@ -52,7 +52,7 @@ let now = {};
 let STORIES = {}; // the ready stories. They are fetched when somebody wants one
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false, comes: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false, comes: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -144,7 +144,7 @@ const HERE_ALONE = ["Who is it for, and what happened?", "The AI friend can't co
 const FILLED_IN = ["Filled in for this example. Just tap the button", "You can change every word", "your words"];
 /** What to write here, above the box. */
 function asksFor(part, start = "") {
-  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, question: now.his.at(-1), told: now.slips.join(" "), name: now.who ? them(now.who.label) : "" });
+  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, went: now.went, question: now.his.at(-1), told: now.slips.join(" "), name: now.who ? them(now.who.label) : "" });
   $("#asked-for").textContent = label;
   $("#like").textContent = like;
   say.placeholder = empty;
@@ -158,6 +158,7 @@ function begins({ value }) {
   const mine = Object.values(STARTS).reduce((text, { text: start }) => (text.startsWith(start) ? text.slice(start.length) : text), say.value);
   say.value = STARTS[value].text + mine;
   asksFor("first", value);
+  for (const start of $("#starts").children) start.ariaPressed = String(start.value === value);
   fits(say);
   say.focus({ preventScroll: true });
   say.setSelectionRange(say.value.length, say.value.length);
@@ -222,7 +223,7 @@ async function meet(words) {
 async function step(action, words) {
   if (busy()) return;
   if (words) {
-    if (now.easy && countWords(words) > 2) now.own = words; // what you would say if it was easy is nearly the message
+    if (now.easy && countWords(words) > 2 && isToThem(words)) now.own = words; // what you would say if it was easy is nearly the message
     now.slips.push(words);
     ask(desk.part === "listen" ? "listen" : "talk", "");
     desk.slip(words);
@@ -246,7 +247,7 @@ async function step(action, words) {
 }
 
 function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread }) {
-  Object.assign(now, { who: person, easy, more, unread, refused: now.refused || Boolean(refused) });
+  Object.assign(now, { who: person, easy, more, went, unread, refused: now.refused || Boolean(refused) });
   if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
@@ -357,34 +358,47 @@ $("#write").addEventListener("submit", async (event) => {
   busy(false);
   if (answer.care) return help(answer.care);
   if (answer.phase && !answer.list) return hear(answer); // a threat or an insult stays with him
-  if (answer.list?.length) return shows(answer);
+  if (answer.shows || answer.missing) return shows(answer);
+  clearsTheCheck();
   desk.stage = "ready";
   sayIt();
   goesTo("#ready button");
 });
 const DONE = "I'm done";
 
-/** Everything that you told him, next to your message. What is in both is underlined, so you see yourself what is missing. Plain code, no AI. */
-async function besides(complete) {
-  const { inBoth, weighs } = await import("./shared/both.js");
-  const { typed } = inBoth(now.slips, message.value);
-  const loud = (piece) => !piece.both && weighs(piece.text, who.value);
-  // Is something not there? Then that is bold, because it's what you look for. If not: what is there is underlined
-  const missing = !complete && typed.flat().some(loud);
-  $("#in-it").textContent = `What you told the AI friend. ${missing ? "Bold: it's not in your message. Do you want to add it?" : "Underlined: it's in your message."}`;
-  $("#beside").className = missing ? "not-there" : "there";
-  $("#beside").replaceChildren(...typed.map((pieces) => paragraph(missing ? pieces.map((piece) => ({ ...piece, both: !loud(piece) })) : pieces)));
+/** Nothing stands next to your message any more. */
+function clearsTheCheck() {
+  for (const part of ["#in-it", "#beside", "#check ul", "#asks"]) $(part).replaceChildren();
+}
+
+/**
+ * Everything that you told him, next to your message.
+ * out: a line that the message doesn't have, and that may stand out. Then it is bold, and nothing else is marked.
+ * If there is none, what is in both is underlined, and you see yourself what isn't. Plain code, no AI.
+ * complete: he has said that it's all there
+ */
+async function besides(out, complete) {
+  const { inBoth, standsOut, weighs } = await import("./shared/both.js");
+  const marks = now.slips.map((text) => standsOut(text, out));
+  const bold = marks.flat().some((piece) => piece.out);
+  const typed = bold ? marks : inBoth(now.slips, message.value).typed;
+  const any = typed.flat().some(({ both }) => both);
+  const rest = !complete && typed.flat().some((piece) => !piece.both && weighs(piece.text, who.value));
+  const mark = (name, text) => Object.assign(document.createElement(name), { textContent: text });
+  $("#in-it").replaceChildren("What you told the AI friend. ", ...(bold ? [mark("b", "Bold"), ": it's not in your message. Do you want to add it?"]
+    : any ? [mark("u", "Underlined"), `: it's in your message.${rest ? " The rest isn't." : ""}`]
+    : rest ? ["These words are not in your message."] : []));
+  $("#beside").className = bold ? "not-there" : "there";
+  $("#beside").replaceChildren(...typed.map(paragraph));
 }
 
 /** What he has noticed: your own words next to your message, or with ticks if he asks about one that is missing. */
-async function shows({ list, missing = "", lines = [], tickets, left }) {
+async function shows({ list, missing = "", out = [], lines = [], tickets, left = desk.left }) {
   now.missing = now.slips.some((text) => text.replace(/\s+/gu, " ").includes(missing)) ? missing : ""; // nothing but your own words
   now.his.push(...lines);
   desk.stage = missing ? "asks" : "ready";
   sayIt();
-  $("#in-it").textContent = "";
-  $("#beside").replaceChildren();
-  $("#check ul").replaceChildren();
+  clearsTheCheck();
   goesTo(missing ? "#add button" : "#ready button");
   scrollTo({ top: 0, behavior: "instant" });
   const asks = missing ? lines.filter((line) => line.endsWith("?")) : [];
@@ -392,7 +406,7 @@ async function shows({ list, missing = "", lines = [], tickets, left }) {
   desk.speak(first, left + countWords([...asks, ...(missing ? [] : lines)].join(" ")));
   if (missing) said(lines, tickets);
   if (missing) await desk.ticks(list);
-  else await besides(lines.length > 0).catch(() => desk.ticks(list));
+  else await besides(out, lines.length > 0).catch(() => desk.ticks(list));
   if (missing) desk.speak(asks, left, $("#asks"));
   else desk.speak(lines, left);
   if (!missing) said(lines, tickets);
@@ -556,7 +570,7 @@ const counted = (text) => { const words = countWords(text); return `${words} ${w
 /** A text, and in it the pieces that are in both texts, underlined. */
 function paragraph(pieces) {
   const p = document.createElement("p");
-  p.append(...pieces.map(({ text, both }) => (both ? Object.assign(document.createElement("u"), { textContent: text }) : text)));
+  p.append(...pieces.map(({ text, both, out }) => (both || out ? Object.assign(document.createElement(out ? "b" : "u"), { textContent: text }) : text)));
   return p;
 }
 
@@ -690,8 +704,8 @@ say.addEventListener("keydown", (event) => {
 });
 who.addEventListener("input", () => {
   if (who.value === now.who?.label) return;
-  $("[data-does=cant]").textContent = "I can't tell them";
-  sayIt(null);
+  $("[data-does=cant]").textContent = `I can't tell ${short(who.value.trim())}`;
+  sayIt({ label: who.value.trim() });
 });
 who.addEventListener("keydown", (event) => { if (event.key === "Enter") { event.preventDefault(); message.focus(); } });
 

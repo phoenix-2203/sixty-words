@@ -99,7 +99,7 @@ test("the free copy for GitHub Pages has every file that it asks for, and says t
 });
 
 test("above every box stands what to write there, and every question of his has an example that fits", async () => {
-  const { STARTS, exampleFor, what } = await import("../public/what.js");
+  const { STARTS, exampleFor, isToThem, what } = await import("../public/what.js");
   const lines = await import("../friend/lines.js");
   const fill = (line) => line.replace("{Does}", "Does").replace("{he}", "she").replace("{him}", "her").replace("{gone}", "your mum");
   for (const question of [lines.EASY, lines.WHO, lines.NOTHING, lines.ALONE, lines.OTHER, lines.ABOUT_THEM, lines.WHO_ELSE, ...Object.values(lines.SECOND).map(([line]) => line)].map(fill)) {
@@ -112,4 +112,13 @@ test("above every box stands what to write there, and every question of his has 
     assert.ok(what("first", { start })[1].endsWith(text + like));
   }
   assert.deepEqual(what("talk", { more: true }), what("first"));
+  assert.match(what("talk", { more: true, went: "unsent", name: "Femi" }).join(" "), /try it again.* to Femi/u);
+  // Somebody else has paid, so they don't owe anything. Or it is their own money
+  const easy = (told) => exampleFor(lines.EASY, told);
+  assert.match(easy("i owe femi 40k and i keep avoiding him"), /pay/u);
+  assert.match(easy("i want my money back from my cousin. she owes me 20k"), /can you send me/u);
+  for (const told of ["i want to say sorry to my sister. she paid for my exam and i failed", "he spent 20k on my birthday"]) assert.doesNotMatch(easy(told), /pay|send me/u, told);
+  // What stands in their message already is something that they say to the person, never something about them
+  for (const words of ["sorry i disappeared", "thank you for the bed and the rice", "sorry, i can't work on saturday", "i miss our walks", "no, i can't come", "i dont know how to say it but i miss you"]) assert.ok(isToThem(words), words);
+  for (const words of ["that i failed and i lied because i was ashamed", "she did night shifts for me", "i would say sorry", "i'd tell him the truth", "i dont know", "thank him for the ride"]) assert.ok(!isToThem(words), words);
 });

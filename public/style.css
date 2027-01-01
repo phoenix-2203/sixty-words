@@ -216,8 +216,9 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .done { rotate: 1.1deg; margin-top: 16px; font-weight: 480; }
 .both p + p { margin-top: 8px; }
 :is(.both, .there) u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
-.not-there { font-weight: 720; }
-.not-there u { text-decoration: none; font-weight: 400; color: var(--ink-soft); }
+.not-there { color: var(--ink-soft); }
+:is(.not-there, #in-it) b { font-weight: 740; color: var(--ink-deep); }
+#in-it u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
 .rough u { color: var(--ink); font-weight: 560; }
 .both #stamp { width: fit-content; margin: 18px -2px 0 auto; padding: 5px 9px 7px; rotate: -5deg; border: 2.5px solid var(--mark); border-radius: 5px; color: var(--mark); font-size: 16px; font-weight: 780; line-height: 1.12; text-align: center; white-space: pre-line; }
 #stamp:empty { display: none; }
