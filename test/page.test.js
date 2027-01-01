@@ -129,14 +129,14 @@ test("the true sentence before you send: every message gets one that fits, and i
   const { FACTS, factFor } = await import("../public/facts.js");
   const kind = (...typed) => Object.keys(FACTS).find((name) => FACTS[name] === factFor(typed)) ?? null;
   const fits = {
-    ask: [["i want my money back from my aunt", "can i have my money back"], ["my cousin owes me 20k"], ["i want to ask my boss for a raise"], ["my cousin borrowed 200 dollars from me and now acts like nothing happened"]],
+    ask: [["i want my money back from my aunt", "can i have my money back"], ["my cousin owes me 20k"], ["i want to ask my boss for a raise"], ["my cousin borrowed 200 dollars from me and now acts like nothing happened"], ["asking my cousin for the 30k he borrowed"], ["my customer never paid for the cake"]],
     no: [["i have to tell my boss that i can't work on saturday"], ["i have to say no to my sister"]],
     clear: [["i want to say no to a proposal"], ["a guy asked me out and i want to say no"], ["how do i tell him no, he wants to date me"], ["i want to break up with my boyfriend"], ["a boy in my class likes me but i don't like him back"], ["i only see him as a friend"]],
     thanks: [["my aunt let me stay with her for a year. i never thanked her"], ["my big sister practically raised me, i never told her what it meant"]],
-    miss: [["i miss ada"], ["we haven't talked since she moved"], ["my dad and i haven't talked in 3 years"], ["my best friend from uni, we just stopped talking after graduation"]],
-    honest: [["i owe femi 40k and i keep avoiding him", "sorry i disappeared"], ["i lied to my brother about the car"], ["i need to tell my boss i'm quitting", "i'm leaving at the end of the month"], ["i broke my sister's phone"]],
-    sorry: [["my ex. i said horrible things when we broke up and i want to apologise"], ["i shouted at my brother on sunday"]],
-    hello: [["merry christmas to my dad"], ["i want to wish my old teacher a happy new year"], ["i got the job and i want to tell my uncle"], ["i want to invite my old classmates to a party"]],
+    miss: [["i miss ada"], ["we haven't talked since she moved"], ["my dad and i haven't talked in 3 years"], ["my best friend from uni, we just stopped talking after graduation"], ["i haven't replied to my cousin's message for 4 months"]],
+    honest: [["i owe femi 40k and i keep avoiding him", "sorry i disappeared"], ["i lied to my brother about the car"], ["i need to tell my boss i'm quitting", "i'm leaving at the end of the month"], ["i broke my sister's phone"], ["i need to tell my parents i dropped out of uni"], ["i want to quit my job but my boss is like a father to me"]],
+    sorry: [["my ex. i said horrible things when we broke up and i want to apologise"], ["i shouted at my brother on sunday"], ["i hurt my best friend and she wont talk to me"], ["i owe my sister an apology"], ["i want to ask my dad for forgiveness"]],
+    hello: [["merry christmas to my dad"], ["i want to wish my old teacher a happy new year"], ["i got the job and i want to tell my uncle"], ["i want to invite my old classmates to a party"], ["my little sister got into uni and i forgot to congratulate her"], ["i want to tell my mentor that i got promoted"]],
     worst: [["my brother is getting married"], ["my neighbour's music is too loud", "please turn it down after 10"]], // nothing else fits: people who worry are mostly wrong about it
   };
   for (const [name, all] of Object.entries(fits)) for (const typed of all) assert.equal(kind(...typed), name, typed[0]);

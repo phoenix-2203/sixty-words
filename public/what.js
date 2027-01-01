@@ -44,15 +44,22 @@ const SAYS = [
   [/asked me out|propos(?:al|ed)|date me|marry me|likes? me\b/iu, "i like you, but only as a friend"],
   [/\b(?:i|we) (?:still )?owe\b|\bi borrowed\b|\bpay (?:him|her|them|it) back\b|\bmy debt\b/iu, "sorry, i can pay half of it now"],
   [/\bmy money\b|\bowes? me\b|\bpay me\b|\bi lent\b|\bborrowed\b.{0,40}\bfrom me\b/iu, "can you send me half of it this week?"],
-  [/sorry|apologi[sz]|my fault|shouted|horrible|i lied/iu, "sorry for what i said that night"],
+  [/\bcrush\b|ask (?:him|her|them) out|on a date/iu, "do you want to get a coffee with me?"],
+  [/\bmistake\b|\bi (?:broke|lost|ruined|forgot|stole|took|deleted)\b/iu, "it was me. i'm sorry"],
+  [/sorry|apologi[sz]|my fault|shouted|horrible|i lied|snapp|i was (?:so )?(?:mean|rude)/iu, "sorry for what i said that night"],
   [/thank|grateful|help(?:ed|s)? me|raised me|never (?:told|said)|let me stay|paid for|was (?:always )?there for me/iu, "thank you for picking me up that night"],
+  [/\bask (?:him|her|them|my|the)\b|\bfees\b|\ba (?:loan|raise|favou?r)\b/iu, "can you help me with something?"],
+  [/\breturn\b|give (?:it|me|my .{2,20}) back|still has my/iu, "can i have it back?"],
+  [/\bi love\b|mean(?:s|t)? (?:a lot |so much )?to me|proud of/iu, "you mean a lot to me"],
+  [/\b(?:day|days|time|week) off\b/iu, "can i have friday off?"],
+  [/\bkeeps\b|\b(?:he|she|they|who|people) (?:keep|always)\b|to stop\b|too much\b|makes? fun|gossip|eats|too loud|noise|barks|smok|jokes?\b/iu, "please don't do that any more"],
   [/new year|christmas|birthday|congrat|wish (?:him|her|them|my)/iu, "happy new year! how is the family?"],
   [/quit|resign|new job|leaving/iu, "i found something new"],
   [/can'?t|cannot|say no|don'?t want/iu, "i can't do it this week"],
   [/\bmiss\b|moved|called|talk|years|months/iu, "i think about you a lot"],
 ];
 export const exampleFor = (question = "", told = "") => (/^What would you say/u.test(question)
-  ? SAYS.find(([about]) => about.test(told))?.[1] ?? "sorry that i took so long"
+  ? SAYS.find(([about]) => about.test(told))?.[1] ?? "i wanted to tell you this for a while"
   : ANSWERS.find(([begins]) => begins.test(question))?.[1] ?? "");
 
 const FIRST = ["First, just tell the AI friend: who is it for, and what happened?", "Not the message yet. For example: my aunt let me stay with her for a year, and i never said thank you", "who, and what happened"];

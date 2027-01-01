@@ -38,6 +38,15 @@ test("what they practised can be added too, without the “ok” in front of it"
   for (const answer of ["ok", "no problem", "beg her", "ask again tomorrow", "why not?", "see you in court", "i will tell everyone", "i will come to your office", "you will pay for this"]) assert.deepEqual(offers(answer), [], answer);
 });
 
+test("what somebody is afraid of, and what is only true after a no, is never offered", () => {
+  const offers = (typed, answer, message, name) => adds({ typed, answer, message, who: person(name, "she", `my ${name}`) }).map((one) => one.words);
+  assert.deepEqual(offers(["my friend has bad breath", "you need to see a dentist", "she will be embarrassed"], "", "I think you should see a dentist.", "friend"), []);
+  assert.deepEqual(offers(["i still think about you"], "then i'm happy for you", "Can we talk?", "ex").filter((line) => /happy/u.test(line)), []);
+  assert.deepEqual(offers(["can you fix it for free"], "then i go somewhere else", "Can you fix my hair this week?", "barber"), []);
+  assert.deepEqual(offers(["it isn't working with the band"], "you never come to practice", "Can we talk tonight?", "friend"), []);
+  assert.deepEqual(offers(["i can't work on saturday"], "then i come on sunday", "I can't work on Saturday.", "boss"), ["i come on sunday"]);
+});
+
 test("the AI can only take a line away, and never add one", () => {
   const story = { typed: ["i owe femi 40k", "i was ashamed"], message: "sorry i disappeared", who: person("Femi", "he") };
   assert.deepEqual(adds(story).map((one) => one.words), ["i was ashamed"]);

@@ -53,6 +53,8 @@ const SAYS = /^(?:i|i'?(?:m|ll|d|ve)|my|we|we'?(?:re|ll|ve)|you|your|sorry|thank
 const TO_DO = /^i (?:\p{L}+ )?(?:want|wanna|would like|need|have|plan|'?d like) (?:to )?(?:wish|congratulat|greet|invite|celebrate|surprise|write|text|call|tell|say|ask|thank|apologi[sz]e)/u;
 /** What that person asked or said: "you asked if i am happy here" */
 const THEY_SAID = /^you (?:\p{L}+ )?(?:ask|want|think|thought|said|say|told|tell|wonder|love the|like the)\w*\b/u;
+/** What could happen, and not what they want to say: "you will be embarrassed", "i go somewhere else" */
+const COULD_BE = /^you(?:'ll|'d| will| would| might| may| could)(?: \p{L}+)? (?:be|feel|get|think|say|hate|laugh|refuse|reject|shout|cry|leave|block|ignore)\b(?!.*\b(?:proud|happy|glad|pleased)\b)|^you never\b(?! (?:gave up|let|left|complained|judged|asked))|\b(?:go|going) (?:somewhere|someplace) else\b|\b(?:find|look for|go to|get|choose|take) (?:another|a different|a better|someone|somebody)\b/u;
 /** What they told the AI friend to do: "forget the party". And questions, because one of them is mostly the message itself. */
 const AN_ORDER = /^(?:forget|remember|tell|ask|say|do|does|did|don'?t|stop|make|help|write|give|send|go|call|try|keep|look|can|could|would|will|what|who|how|why|when|where|is|are)\b|\?\W*$/u;
 /** "i hope it doesn't rain" is nothing that they would miss. It has to be about the two of them. */
@@ -63,7 +65,9 @@ const FEELS_BAD = /\b(?:asham\w*|embarrass\w*|guilt\w*|silly|stupid|(?:feel|felt
 const ONLY_A_FEELING = /^(?:i|i'?m|it)\b(?: (?:am|was|were|feel|felt|is|be|been|so|very|really|a bit|a little|too|just|also|always|still|now|then|that))* (?!wrong\b|sorry\b)[\p{L}']+$/u;
 
 /** The beginning of a reply. It means nothing if nobody has said anything before: "ok", "i know" */
-const REPLY = /^(?:ok(?:ay)?|k|yes|yeah|yep|no|nah|nope|fine|alright|sure|good|great|well|(?:i know|i understand|i see)(?=\s*(?:$|[,.!;]|but\b))|understood|true|that['’]?s (?:ok(?:ay)?|fine|true|good|fair)|it['’]?s (?:ok(?:ay)?|fine)|no (?:problem|wahala|worries)|never ?mind|whatever|then|why|really|thanks? (?:you )?anyway|see you|another time|maybe|bye)\b[\s,.!:-]*/iu;
+const REPLY = /^(?:ok(?:ay)?|k|yes|yeah|yep|no|nah|nope|fine|alright|sure|good|great|well|(?:i know|i understand|i see)(?=\s*(?:$|[,.!;]|but\b))|understood|true|that['’]?s (?:ok(?:ay)?|fine|true|good|fair)|it['’]?s (?:ok(?:ay)?|fine)|no (?:problem|wahala|worries)|never ?mind|whatever|then|why|really|thanks? (?:you )?anyway|see you|another time|maybe|bye|i['’]?m (?:fine|ok(?:ay)?|good|alright)(?=\s*(?:$|[,.!;])))\b[\s,.!:-]*/iu;
+/** "then i'm happy for you": that is only true if the answer is the one that they fear. Not "then i come on sunday". */
+const ONLY_THEN = /^\W*(?:ok(?:ay)?\W+)?then (?:i'?m|i am|it'?s|good|fine)\b/u;
 /** What comes before the thing itself: "i'd tell her that", "i just want to say" */
 const BEFORE = /^(?:(?:that|because|just|so|and|but|well|maybe|like)\s+)+|^(?:i(?:['’]?d| would|['’]?ll| will| want to| wanna| just want to| just wanna| need to| have to)? (?:just )?(?:like to )?(?:tell|say|let|ask)(?: to)?(?: (?:him|her|them|you))?(?: know)?,?(?: that)?\s+)(?=(?:i|i'?m|you|we|he|she|they|thank|sorry|it)\b)/iu;
 const HELLO = /^(?:aunt(?:y|ie)?|mum(?:my)?|mom(?:my)?|mama|dad(?:dy)?|papa|bro(?:ther)?|sis(?:ter)?|sir|ma|madam|boss|oga|uncle|grandma|grandpa|coach|teacher|dear|hey|hi|hello|babe|baby|my (?:dear|love|guy|friend))\b[\s,]+(?=\p{L})/iu;
@@ -139,7 +143,7 @@ export function adds({ typed, answer = "", message, who, hides = false, not = ne
     const words = clean(toThem(own, who) ?? "");
     const small = plain(words), many = countWords(words);
     if (many < (/^i'?m /u.test(small) ? 2 : FEWEST_WORDS) || many > MOST_WORDS || words.length > LONGEST) return null;
-    if (not.has(piece) || (!isAnswer && isAboutWriting(words)) || isAboutOthers(words.replace(FRIENDS, ""), who) || AN_ORDER.test(small) || TO_DO.test(small) || THEY_SAID.test(small)) return null;
+    if (not.has(piece) || (!isAnswer && isAboutWriting(words)) || isAboutOthers(words.replace(FRIENDS, ""), who) || AN_ORDER.test(small) || TO_DO.test(small) || THEY_SAID.test(small) || COULD_BE.test(small)) return null;
     if (!isAnswer && !/\b(?:i|i'?m|i'?ve|me|my|we|us|our|you|your)\b/u.test(small)) return null;
     if (HURTS.test(small) && !/\bdon'?t want to (?:disappoint|hurt|upset|lose) you\b/u.test(small)) return null;
     const forWhat = /^thank\w*/u.test(small);
@@ -161,7 +165,7 @@ export function adds({ typed, answer = "", message, who, hides = false, not = ne
     }
   };
   for (const text of typed) look(text);
-  if (answer) look(answer, true);
+  if (answer && !ONLY_THEN.test(plain(answer))) look(answer, true);
   const same = (a, b) => plain(a).includes(plain(b)) || plain(b).includes(plain(a));
   return found.filter(({ words }, i) => !found.slice(0, i).some((one) => same(one.words, words)))
     .sort((a, b) => a.place - b.place).slice(0, MOST).map(({ words, from }) => ({ words, from }));
