@@ -290,7 +290,7 @@ function startWriting() {
   if (desk.part !== "write") paper(now.who);
 }
 
-const AGAIN = "Ask him again"; // he has said no
+const AGAIN = "Ask the AI again"; // he has said no
 
 /**
  * What you told him is often about them: "she carried everything". On this paper you talk to them: "you carried everything".
@@ -313,7 +313,7 @@ const short = (label = "") => (label && label.length < 17 ? label.replace(/^your
 /** The paper for the real person. */
 function paper(person) {
   who.value = person?.label ?? "";
-  $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Ask him to write it";
+  $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Make the AI write it";
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   sayIt(person);
   desk.show("write");
@@ -366,9 +366,14 @@ const DONE = "I'm done";
 
 /** Everything that you told him, next to your message. What is in both is underlined, so you see yourself what is missing. Plain code, no AI. */
 async function besides(complete) {
-  const { inBoth } = await import("./shared/both.js");
-  $("#in-it").textContent = `What you told the AI friend. Underlined: it's in your message.${complete ? "" : " Is anything missing?"}`;
-  $("#beside").replaceChildren(...inBoth(now.slips, message.value).typed.map(paragraph));
+  const { inBoth, weighs } = await import("./shared/both.js");
+  const { typed } = inBoth(now.slips, message.value);
+  const loud = (piece) => !piece.both && weighs(piece.text, who.value);
+  // Is something not there? Then that is bold, because it's what you look for. If not: what is there is underlined
+  const missing = !complete && typed.flat().some(loud);
+  $("#in-it").textContent = `What you told the AI friend. ${missing ? "Bold: it's not in your message. Do you want to add it?" : "Underlined: it's in your message."}`;
+  $("#beside").className = missing ? "not-there" : "there";
+  $("#beside").replaceChildren(...typed.map((pieces) => paragraph(missing ? pieces.map((piece) => ({ ...piece, both: !loud(piece) })) : pieces)));
 }
 
 /** What he has noticed: your own words next to your message, or with ticks if he asks about one that is missing. */
@@ -445,7 +450,7 @@ function finish({ words, copied, shared, answer, status }) {
   if (now.letter) proves(friend, now);
 }
 
-const IS_GONE = ({ where, seconds }) => `We deleted the AI friend's computer, with everything you told him. ${where} confirmed it after ${seconds} seconds.`;
+const IS_GONE = ({ where, seconds }) => `The AI friend's computer is deleted, with everything you told him. Only this tab still shows it. ${where}, where his computer was, confirmed it after ${seconds} seconds.`;
 
 /** Is his computer really gone? Fly's answer comes after a few seconds. */
 async function proves(friend, mine) {
@@ -487,7 +492,6 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#to").textContent = name || "them";
   $("#none").hidden = !met || wrote > 0; // only if it is true
   $("#copy").textContent = now.copied ? "Copy it again" : "Copy";
-  $("#share").textContent = "Choose an app again";
   $("#share").hidden = !CAN_SEND || !now.shared; // after a copy it would only be one more thing to press
   $("#sent").hidden = !now.letter || now.sent || Boolean(now.story);
   $("#last .people").hidden = true;

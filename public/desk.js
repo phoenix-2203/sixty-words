@@ -73,7 +73,6 @@ export class Desk {
     this.#left = left;
     this.dots.forEach((dot, i) => dot.classList.toggle("gone", i < SHEET - left));
     $("#sheet .count b").textContent = left;
-    $("#sheet .count .unit").textContent = `of his ${SHEET} words left`;
   }
 
   /** Your own words, one after the other, each with a tick if your message holds it too. */

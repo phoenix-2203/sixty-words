@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inBoth } from "../shared/both.js";
+import { inBoth, weighs } from "../shared/both.js";
 import { hisWordsIn } from "../shared/his-words.js";
 
 const underlined = (pieces) => pieces.filter(({ both }) => both).map(({ text }) => text);
@@ -31,4 +31,11 @@ test("the stamp says how many words of the message are really his", () => {
   assert.equal(hisWordsIn("sorry i disappeared", his), 0);
   assert.equal(hisWordsIn("sorry. femi would know they were mine, ok?", his), 6);
   assert.equal(hisWordsIn("femi would know", his), 0); // three in a row can be chance
+});
+
+test("only words that somebody would miss are shown as missing", () => {
+  assert.equal(weighs("i was ashamed", "Femi"), true);
+  assert.equal(weighs(" and i keep avoiding him", "Femi"), true);
+  for (const nothing of ["i ", " and ", " femi ", "", "…"]) assert.equal(weighs(nothing, "Femi"), false, nothing);
+  assert.equal(weighs("your brother", "your brother"), false);
 });

@@ -51,7 +51,7 @@
     <!-- his side -->
     <div id="sheet" data-in="hello talk write listen">
       <div class="dots" aria-hidden="true"></div>
-      <p class="count"><span>He has</span> <b>60</b> <span class="unit">of his 60 words left</span></p>
+      <p class="count"><span>The AI has</span> <b>60</b> <span>of 60 words <span class="left">left</span></span></p>
     </div>
     <div id="his" data-in="hello talk write listen" aria-live="polite"></div>
     <p id="notice" class="paper" role="status" hidden></p>
@@ -103,9 +103,9 @@
       <p class="small under" id="then" data-in="write">Nothing is sent yet. First the AI friend compares it with what you told him.</p>
       <button type="submit" class="pill">I'm done</button>
       <div id="ready">
-        <button type="button" class="pill" data-does="send" id="send">Send it</button>
+        <button type="button" class="pill" data-does="send" id="send">Choose an app to send it</button>
         <button type="button" class="pill second" data-does="take" id="take">Copy</button>
-        <p class="small under" id="how-to-send">“Send it” opens your own apps. There you choose the person, and only you can send it.</p>
+        <p class="small under" id="how-to-send">It opens your own apps. There you choose the person, and only you can send it.</p>
       </div>
     </form>
 
@@ -114,7 +114,7 @@
       <button type="button" class="quiet" data-does="stories" data-in="first" id="try">Try a ready story</button>
       <button type="button" class="quiet" data-does="now" data-in="talk">Skip to my message</button>
       <button type="button" class="quiet" data-does="voice" data-in="talk">Hear his voice</button>
-      <button type="button" class="quiet" data-does="refuse" data-in="write">Ask him to write it</button>
+      <button type="button" class="quiet" data-does="refuse" data-in="write">Make the AI write it</button>
       <button type="button" class="quiet" data-does="cant" data-in="write">I can't tell them</button>
       <button type="button" class="quiet" data-does="all" data-in="listen">That was all</button>
       <button type="button" class="quiet" data-does="other" data-in="hello">Another message</button>
@@ -132,7 +132,10 @@
       <!-- first of all: is it sent? We can't see that, so the page says it, and you can tell us -->
       <div id="state">
         <p id="copied" role="status"></p>
-        <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
+        <div class="quiets">
+          <button type="button" class="quiet" data-does="sent" id="sent" hidden>I sent it</button>
+          <button type="button" class="quiet" data-does="share" id="share" hidden>Not yet. Choose an app</button>
+        </div>
         <p class="people" role="status" hidden></p>
       </div>
       <div class="both">
@@ -154,7 +157,6 @@
       </div>
       <p id="comes" role="status"></p>
       <div class="quiets">
-        <button type="button" class="quiet" data-does="share" id="share">Send it</button>
         <button type="button" class="quiet" data-does="copy" id="copy">Copy it again</button>
         <button type="button" class="quiet" data-does="letter">His letter (stays in this browser)</button>
         <button type="button" class="quiet" data-does="new" id="meet">Meet the next friend</button>

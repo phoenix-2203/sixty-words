@@ -141,7 +141,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .dots i.gone::after { scale: 0.1; opacity: 0; }
 .count { flex: none; width: 74px; font-size: 14px; line-height: 1.12; text-align: center; }
 .count b { display: block; font: 400 40px / 0.95 var(--hand); }
-.count span:first-child { position: absolute; clip-path: inset(50%); } /* "He has": only for the ears, the place is small */
+.count .left { position: absolute; clip-path: inset(50%); } /* "left": only for the ears, the place is small */
 
 /* ---- what he says ---- */
 
@@ -214,7 +214,9 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .rough { rotate: -1.7deg; color: var(--ink-soft); }
 .done { rotate: 1.1deg; margin-top: 16px; font-weight: 480; }
 .both p + p { margin-top: 8px; }
-:is(.both, #beside) u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+:is(.both, .there) u { text-decoration: underline 2px; text-underline-offset: 0.2em; }
+.not-there { font-weight: 720; }
+.not-there u { text-decoration: none; font-weight: 400; color: var(--ink-soft); }
 .rough u { color: var(--ink); font-weight: 560; }
 .both #stamp { width: fit-content; margin: 18px -2px 0 auto; padding: 5px 9px 7px; rotate: -5deg; border: 2.5px solid var(--mark); border-radius: 5px; color: var(--mark); font-size: 16px; font-weight: 780; line-height: 1.12; text-align: center; white-space: pre-line; }
 #stamp:empty { display: none; }
@@ -291,7 +293,7 @@ dialog form { margin-top: 20px; gap: 4px; }
   .dots i::after { inset: 34%; }
   .count { width: auto; margin-top: 10px; font-size: 17px; text-align: right; }
   .count b { display: inline; font-size: 40px; }
-  .count span:first-child { position: static; clip-path: none; }
+  .count .left { position: static; clip-path: none; }
 
   [data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"] { grid-template-areas: "sheet his" "sheet slips" "sheet paper" "sheet ways" "sheet reader" "sheet links"; }
   [data-part="alone"] { grid-template-areas: "notice paper" "slips paper" "ways paper" "links paper"; }

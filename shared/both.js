@@ -49,3 +49,9 @@ export function inBoth(typed, message) {
   });
   return { typed: before, message: pieces(message, inMessage, markedThere) };
 }
+
+/** Is there anything in these words that somebody would miss? Not in "i" or "and", and not in the name of the person. */
+export const weighs = (text, who = "") => {
+  const name = new Set(wordsOf(who).map(({ word }) => word));
+  return wordsOf(text).some(({ word }) => word && !LITTLE.has(word) && !name.has(word));
+};
