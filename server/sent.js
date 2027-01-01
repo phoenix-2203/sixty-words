@@ -1,4 +1,4 @@
-// How many people have pressed "I sent it". One number in one small file, and nothing else:
+// How often "I sent it" has been pressed. One number in one small file, and nothing else:
 // no name, no text, no time, and nothing that says who it was.
 
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";

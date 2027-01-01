@@ -607,10 +607,10 @@ async function iSentIt() {
   people((await api.visit(now.computer).sent().catch(() => ({}))).sent);
 }
 
-/** The number, as long as it isn't 0. */
+/** The number, as long as it isn't 0. It counts messages and not people: nobody knows who pressed it. */
 function people(sent) {
   for (const line of document.querySelectorAll(".people")) {
-    line.textContent = `${sent === 1 ? "1 person has" : `${sent} people have`} pressed “I sent it”.`;
+    line.textContent = `“I sent it” has been pressed ${sent === 1 ? "once" : `${sent} times`}.`;
     line.hidden = !sent;
   }
 }

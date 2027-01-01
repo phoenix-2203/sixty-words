@@ -29,7 +29,7 @@ async function call(method, path, body, seconds = 12) {
 /** The first words. A friend answers, and his computer starts. */
 export const start = (first) => call("POST", "/visits", first);
 
-/** How many people have pressed "I sent it". */
+/** How often "I sent it" has been pressed. */
 export const status = () => call("GET", "/status", undefined, 6);
 
 /** The next friend comes back by himself (remind.js). */

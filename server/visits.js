@@ -57,7 +57,7 @@ export class Visits {
     this.quietMs = quietMinutes * MINUTE;
   }
 
-  /** Is there a place for somebody new? And how many people have pressed "I sent it"? */
+  /** Is there a place for somebody new? And how often has "I sent it" been pressed? */
   get status() {
     const free = Math.max(0, this.places - this.#computers.size);
     const { number: sent } = this.sent;
