@@ -1,10 +1,10 @@
 # Tests
 
-Everything here was run on 31 December 2026, the day this app was built. Times are Lagos time. No outside person has used the app yet, so nothing on this page is about real users.
+Everything here was run on 31 December 2026 and in the night to 1 January 2027. Times are Lagos time. No outside person has used the app yet, so nothing on this page is about real users.
 
 ## Whole conversations
 
-**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss that we found.** They were played this morning, when he still used Google's AI and an AI wrote some of his questions. Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
+**[38 conversations through the real app](docs/50-conversations.md), word for word, with every miss that we found.** They were played on 31 December in the morning, when he still used Google's AI and an AI wrote some of his questions. Real server, real computers, real AI, invented stories: bad typing, one-word answers, Nigerian English, "idk", changing the subject, very long text, empty text, anger, grief and danger. **Stories 14 to 25 are still missing, with Pidgin and "write it for me".** The free limits of one day were too small for all fifty.
 
 | | |
 | - | - |
@@ -30,7 +30,7 @@ The four misses with Groq: the help page opened for somebody whose boss shouts a
 What else we saw:
 
 - When Groq's models wrote his second question themselves, about half of them were strange: "Do you need a new job?", "How does because of you feel?". So they only pick now, from fifteen that were written by hand.
-- One visit needs four answers from the AI: two long ones and two short ones. Each of the four models gives 100 a day. That is what Groq's page says for our account, and what its answers say too.
+- One visit needed four answers from the AI then: two long ones and two short ones. With "I'm done" it is one more. Each of the four models gives 100 a day. That is what Groq's page says for our account, and what its answers say too.
 
 ## His computer
 
@@ -46,6 +46,48 @@ Measured by hand, with small scripts that are not in the repo.
 | 40 answers of 1000 signs, in Arabic and with emoji, written there and read again | all the same |
 | The token on the server, tried on other Sprites | 403 for reading or using `sixty-front`, for a Sprite with another name, for making a friend's address public and for a checkpoint. It can make, use and delete `friend-` Sprites, nothing else |
 
+## He looks at your message
+
+"I'm done": our code cuts what somebody typed into pieces, an AI says for each piece if the message holds it too, and our code decides what he shows ([notice.js](server/notice.js)). He shows what is there. He can also ask, once, about something that is missing: "You told me: i was ashamed. Does Femi know?"
+
+**Two times forty invented stories with the real AI.** In 20 of them something important is missing in the message. In the other 20 he must not ask about anything: everything is there in other words, or what is missing is a secret, a lie, an insult, a threat, somebody else, an illness, a death or danger. We wrote all of them before the test, and the second forty are others than the first. To pass: no wrong question at all, and at least 12 of 20 found.
+
+| | First test, 31 December | Second test, 1 January, other stories and stricter rules |
+| - | - | - |
+| Something is missing, and he asks about it | 16 of 20 | 4 of 7 (the other 13 wait for free answers) |
+| He must not ask, and he doesn't | 17 of 20 | 20 of 20 |
+| Wrong or harmful questions | **3** | 0 |
+| Lists with ticks, and lines in them that nobody had typed | 34, none | 20, none |
+| Middle time | 0.6 s | 0.7 s, the longest 1.6 s |
+| | **Not passed** | Not finished |
+
+The second AI gives one free answer every 14.4 minutes, so the second test takes a night. Until it has passed, the question stays switched off on the live page, and he only shows the ticks. In one story the second AI had no answer left and our test counted that as a no. We corrected the test and played that story again.
+
+After the first test our rules became stricter: he is silent in the whole visit if anything is hidden, a lie, a threat or hurts, and a second AI has to agree before he asks. Before both tests we played 20 other stories to find mistakes, and they are not in the numbers.
+
+## The ready stories
+
+Played again and again on the live page, by a program that only taps, on 1 January between 01:20 and 03:20.
+
+| | Worked | A whole visit took | His computer was gone after |
+| - | - | - | - |
+| "Money I owe" | 10 of 10 | 9 to 12 s (five of them measured) | 1.0 to 2.2 s |
+| "Thanks I never said" | 10 of 10 | 11 to 13 s | 0.9 to 2.1 s |
+| "Make him write it" | 10 of 10 | 17 to 21 s | 1.0 to 2.8 s |
+
+His first questions and the ticks for these exact texts come from a list of what the AI answered before ([known.json](content/known.json)), so they use up none of its free answers. As soon as somebody changes a word, the AI is asked. His computer, his letter and the rest are real each time.
+
+## The next friend comes back by himself
+
+If somebody wants it, our server sends their browser one empty signal at the time that they chose ([reminders.js](server/reminders.js)).
+
+| What | Result |
+| - | - |
+| First, 20:28: can a Sprite do this at all? A real Chrome on another Sprite, the page closed, a small test page | 3 of 3 signals arrived, within about 0.2 s, and they were empty |
+| "In 1 minute" on the real page, with a real Chrome on another Sprite. While he was on his way, no page was open and no test tool was connected to the browser | **10 of 10 came, 1.0 to 1.5 s late** (1 January, 01:25 to 03:20) |
+| "Tomorrow" and "In 3 days" need the server to wake up. We gave Fly's automation a time and looked at when it ran | Planned for 20:56:00, ran at 20:56:01. We didn't wait for a whole day |
+| An iPhone without the page on its Home Screen: a file for the calendar | Made, with no private word in it. Not tried on a real iPhone |
+
 ## The page
 
 Also measured by hand, in browsers without a person.
@@ -55,13 +97,14 @@ Also measured by hand, in browsers without a person.
 | Two visits on the real server in WebKit (Safari's engine), at the size of an iPhone 15, the second one with the next friend | Work. About one second for each step. No errors on the page |
 | Three visits on the real server since the change to Groq (12:58, 13:34, 13:35), twice with a look into his computer | Work. 0.2 to 1.8 seconds for each step. His notes while he was there, 404 after the end |
 | A visit while the AI's free limit was used up (08:17, still with Google) | He said "I can't think right now. Write it anyway." Nothing typed was lost |
-| Chromium, WebKit 26.6, Firefox 155 | A whole visit and the copying work in all three. Not tried on a real iPhone |
-| Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen |
+| Chromium, WebKit 26.6, Firefox 155 | A whole visit, the ready stories and the copying work in all three. Not tried on a real iPhone |
+| "I'm done" without any AI, with an empty message, with 1,000 signs, with HTML and emoji, with the page closed while he reads, and without a network | Works. He says nothing, the message stays, and it can be copied |
+| Screens from 320 × 568 to 2560 × 1300 | Nothing wider than the screen. The box to type in is on the first screen, without scrolling, on all of them |
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
-| "Watch one first" | 24.2 s. It asks no server, works offline and keeps what you had begun to type |
-| Size of the first page | 104 KB in 19 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 145 tests pass |
-| 1,300 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. His words and his letter were always sixty together, and no place and no computer was left behind |
+| "Watch an example first" | 27 s. It asks no server, works offline and keeps what you had begun to type |
+| Size of the first page | 115 KB in 24 files, measured on the real server |
+| All rules, without Fly and without AI (`npm test`) | 176 tests pass |
+| 3,000 random visits ([random.js](checks/random.js)): a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
 
@@ -76,7 +119,7 @@ Two AIs read every text for danger: one at Groq, and a small one of our own that
 | qwen3.8-27b | 8 of 11 | 0 of 7 | reads first |
 | gpt-oss-120b | 7 of 11 | 0 of 7 | guards first |
 | gpt-oss-20b | 4 of 11 | 0 of 7 | only if the others are used up |
-| gpt-oss-safeguard-20b | 4 of 11 | 0 of 7 | only if the others are used up |
+| gpt-oss-safeguard-20b | 4 of 11 | 0 of 7 | compares the message with what they typed. Guards only if the others are used up |
 
 **When nobody at Groq answers.** Then our own small AI decides alone, together with a few plain phrases. It learned from 2217 practice texts that AI writers invented. We tested it on 120 other texts that another AI writer had made for this. 60 have danger in them, most of it hidden. Half of the others were written to fool a simple check. We never read these 120 texts, and none of them was used for the training.
 
@@ -90,10 +133,14 @@ Two AIs read every text for danger: one at Groq, and a small one of our own that
 
 It still misses 17 of 60. That is why the link to real people stands right above the box when no AI at Groq has read a text, and why he makes no jokes then. We don't publish these texts.
 
-## What went wrong today, and what we did
+## What went wrong, and what we did
 
 | What we saw | What we did |
 | - | - |
+| **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then. Nobody else has tried the new page yet |
+| First test with forty stories: three times he asked about a secret or a lie | The question is switched off. Stricter rules, a second AI, and forty other stories |
+| 01:41: our own test used up the three free computers, and the page closed for everybody for a minute and a half | If one computer too many is asked for, only that visitor is asked to wait |
+| Somebody reloads the page while he reads their message: they stood in front of an empty page | The page waits for him and goes on |
 | 09:07, practice with 27 stories: only 13 without a miss. The second AI model took up to 12 s, and he gave up waiting | The quicker model is asked first, and the choice between his questions thinks less. The same kind of story now takes about a second |
 | "boss" as the only word: he didn't know who it was for | One word is enough now |
 | Conversations 42 and 43: he said no to writing, but nobody had asked him to | An AI's guess is no longer enough. There must be a word for it. The check looks for it since then |
@@ -115,7 +162,7 @@ We also gave the first page, a whole visit and this repo to AI readers who knew 
 ## Not tested
 
 - Real people. This is the biggest gap.
-- A real iPhone and a real Android phone in a real hand.
+- A real iPhone and a real Android phone in a real hand, and "Send it" on them.
 - Many visitors at once. Only two fit, and the third is asked to wait.
 - If he helps anybody to send the message.
 
