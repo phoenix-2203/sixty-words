@@ -36,6 +36,15 @@ test("if everything is in the message, it is complete", () => {
   assert.deepEqual([all.list.length, all.missing, all.complete], [3, "", true]);
 });
 
+test("he never says that it's all there only because an AI says so", () => {
+  const all = { ...RIGHT, "i was ashamed": "yes" };
+  assert.equal(look(all).complete, false); // no word about it in the message
+  assert.equal(look(all, { message: `${MESSAGE} i felt so bad` }).complete, true); // another word for the same feeling
+  const many = Array.from({ length: 10 }, (_, i) => `thank you for the ${["rice", "bed", "lift", "book", "song", "bread", "phone", "shoes", "soup", "walk"][i]}`);
+  const pieces = cut(many);
+  assert.equal(notice({ typed: many, pieces, message: many.join(". "), who: FEMI, found: answers(Object.fromEntries(pieces.map((words) => [words, "yes"])), pieces), ask: 0 }).complete, false); // perhaps there was more than he can compare
+});
+
 test("no wrong tick: the AI and the message have to agree", () => {
   const shown = (all) => look(all).list.map(({ words }) => words);
   assert.deepEqual(shown({ "i was ashamed": "yes" }), []); // the AI says yes, and nothing in the message says so

@@ -36,14 +36,14 @@ for (const [id, story] of Object.entries(STORIES)) {
   }
   steps.push({ message: story.message });
   const seen = await call(`${visit}/check`, { message: story.message, who });
-  const { list, lines = [], left = steps.findLast((step) => step.he).left, missing = "" } = seen;
-  steps.push({ done: { list, lines, left, missing } });
+  const { list, lines = [], left = steps.findLast((step) => step.he).left, missing = "", shows = false, out = [] } = seen;
+  steps.push({ done: { list, lines, left, missing, shows, out } });
   const end = await call(`${visit}/finish`, { message: missing ? addTo(story.message, missing) : story.message, who });
   const { proof } = await call(`${visit}/proof`);
   if (!proof) throw new Error(`${id}: nobody has confirmed that his computer is gone`);
   steps.push({ end: { name: end.who?.label ?? who, letter: end.letter, seconds: proof.seconds } }, { next: end.who ?? whoIn(end.letter) });
   runs[id] = steps;
-  console.log(id, "seen:", list.length, "missing:", missing || "-", "gone after", proof.seconds, "s");
+  console.log(id, "seen:", list.length, "missing:", missing || "-", "bold:", out[0] ?? "-", "gone after", proof.seconds, "s");
 }
 
 const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });

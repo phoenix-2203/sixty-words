@@ -34,6 +34,7 @@ const visits = new Visits({
   awake,
   places: config.PLACES,
   quietMinutes: config.QUIET_MINUTES,
+  asks: config.ASKS,
 });
 
 const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.SENTENCES_PER_DAY });

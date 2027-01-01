@@ -45,9 +45,10 @@ export class Visits {
   /**
    * own: our own small AI, which looks for danger (own-ai.js). Without it, a list of words does that.
    * thoughtMs: nobody waits longer than this for a question.
+   * asks: may he ask about a line that is missing in the message? If not, it only stands out on the page.
    */
-  constructor({ sprites, friends, mind, own = LIST, limits, sent, awake, places, quietMinutes, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
-    Object.assign(this, { sprites, friends, mind, own, limits, sent, awake, places, thoughtMs, now, pollMs, random });
+  constructor({ sprites, friends, mind, own = LIST, limits, sent, awake, places, quietMinutes, asks = true, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
+    Object.assign(this, { sprites, friends, mind, own, limits, sent, awake, places, asks, thoughtMs, now, pollMs, random });
     this.quietMs = quietMinutes * MINUTE;
   }
 
@@ -166,17 +167,19 @@ export class Visits {
 
   /**
    * "I'm done." The message is read for danger, and next to everything that they typed before.
-   * Then he asks about one thing that is missing, or says that it's all there, or nothing. Nobody keeps the message:
-   * the server only remembers a fingerprint of it, so that the same text isn't read twice.
+   * Then one line that is missing stands out or he asks about it, or he says that it's all there, or nothing of this.
+   * Nobody keeps the message: the server only remembers a fingerprint of it, so that the same text isn't read twice.
+   * shows: may the page put what they typed next to it? Not on a serious day, and not if no AI has read it.
+   * out: the line that stands out there. It has passed the same two looks as one that he asks about
    */
   check(id, { message, who }) {
     return this.#step(id, async (seat, until) => {
       const words = clean(message);
       if (!words) throw new Refusal("empty");
-      if (seat.fine.includes(print(words))) return { list: [] };
+      if (seat.fine.includes(print(words))) return { list: [], shows: seat.shows };
       const to = person(who);
-      const { typed, quiet } = await this.#does(seat, "compare");
-      const pieces = quiet ? [] : cut(typed);
+      const { typed, silent, again } = await this.#does(seat, "compare");
+      const pieces = silent || again ? [] : cut(typed);
       const guard = this.#guardOf(words, until);
       const [{ danger, cruel, read }, found] = await Promise.all([
         this.#safe(words, guard(0), guard(1)),
@@ -185,11 +188,13 @@ export class Visits {
       if (danger) return this.#stop(seat, danger);
       if (cruel) return this.#does(seat, "keep");
       seat.fine = [print(words)];
-      if (!found || !read || read.serious) return { list: [] };
-      const { list, missing, complete } = found;
-      if (!list.length) return { list };
-      if (missing) seat.fine.push(print(addTo(words, missing)));
-      return { ...(await this.#does(seat, "notice", { who: to, missing, complete })), list, missing };
+      seat.shows = !silent && Boolean(read) && !read.serious;
+      if (!found || !seat.shows) return { list: [], shows: seat.shows };
+      const { list, missing: line, complete } = found;
+      const missing = this.asks ? line : "";
+      if (line) seat.fine.push(print(addTo(words, line)));
+      const answer = await this.#does(seat, "notice", { who: to, missing, complete });
+      return { ...answer, list, missing, shows: true, out: line && !missing ? [line] : [] };
     });
   }
 

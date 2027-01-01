@@ -95,20 +95,21 @@ const mayBeAsked = (words, typed, who) => typed.every((text) => !isHarmful(text)
  * @param {number} ask  the number of the one that it would ask about
  * @returns {{list: {words: string, there: boolean}[], missing: string, complete: boolean}}
  *   list: at most five lines, in the order in which they were typed. missing: the one line that he asks about, or "".
- *   complete: true if every piece is in the message
+ *   complete: true if every piece is in the message: an AI says so, and this code finds each of them there too
  */
 export function notice({ typed, pieces, message, who, found, ask }) {
   const hides = found.some(({ kind }) => ["secret", "lie", "insult", "threat"].includes(kind));
   const others = new Set(found.filter(({ kind }) => kind === "somebody else").map(({ n }) => pieces[n - 1]));
   const beside = (words) => typed.some((text) => { const all = cut([text]); return all.includes(words) && all.some((piece) => others.has(piece)); });
   const has = said(message, who?.label);
+  const inMessage = (content) => content.filter((word) => has.some((other) => alike(word, other))).length;
   const lines = [];
   const isIn = new Map(found.map((one) => [one.n, one]));
   for (const [i, words] of pieces.entries()) {
     const { there, kind } = isIn.get(i + 1) ?? {};
     if (kind !== "fine" || !mayBeShown(words, who)) continue;
     const content = said(words, who?.label);
-    const both = content.filter((word) => has.some((other) => alike(word, other))).length;
+    const both = inMessage(content);
     if (there === "yes" && both > content.length / 2) lines.push({ words, there: true });
     const isMissing = there === "no" && content.length && !both && HEART.test(plain(words)) && !saysTheFeeling(plain(words), plain(message));
     if (isMissing && !hides && mayBeAsked(words, typed, who) && !beside(words)) lines.push({ words, there: false, first: ask === i + 1 });
@@ -117,5 +118,9 @@ export function notice({ typed, pieces, message, who, found, ask }) {
   const asked = missing.find(({ first }) => first) ?? missing[0];
   const shown = lines.filter((line) => line.there).slice(0, MOST_LINES - (asked ? 1 : 0));
   const list = lines.filter((line) => line === asked || shown.includes(line)).map(({ words, there }) => ({ words, there }));
-  return { list, missing: asked?.words ?? "", complete: shown.length > 0 && pieces.every((_, i) => isIn.get(i + 1)?.there === "yes") };
+  const isThere = (words, i) => {
+    const content = said(words, who?.label);
+    return isIn.get(i + 1)?.there === "yes" && (inMessage(content) >= content.length / 2 || saysTheFeeling(plain(words), plain(message)));
+  };
+  return { list, missing: asked?.words ?? "", complete: shown.length > 0 && pieces.length < MOST_PIECES && pieces.every(isThere) };
 }

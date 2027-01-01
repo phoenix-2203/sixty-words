@@ -246,9 +246,9 @@ export class Visit {
     return this.lines.slice(this.from).filter(({ you, toHim }) => you && !toHim).map(({ you }) => you);
   }
 
-  /** He says nothing about their message: on a serious day, if no AI has understood it, and the second time. */
-  get isQuiet() {
-    return !this.mayJoke || this.unread || this.noticed !== null;
+  /** Nothing is said or shown about their message: on a serious day, and if no AI has understood it. */
+  get isSilent() {
+    return !this.mayJoke || this.unread;
   }
 
   /**

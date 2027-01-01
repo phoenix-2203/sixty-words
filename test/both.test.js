@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { inBoth, weighs } from "../shared/both.js";
+import { inBoth, standsOut, weighs } from "../shared/both.js";
 import { hisWordsIn } from "../shared/his-words.js";
 
 const underlined = (pieces) => pieces.filter(({ both }) => both).map(({ text }) => text);
@@ -24,6 +24,17 @@ test("little words alone are not underlined, and strange texts are no problem", 
   assert.deepEqual(underlined(inBoth(["ẹ kú àárọ̀ ma"], "Ẹ kú àárọ̀, ma!").message), ["Ẹ kú àárọ̀, ma!"]);
   const long = "word ".repeat(500);
   assert.ok(whole(inBoth([long, long], long).message) === long);
+});
+
+test("a line that stands out is exactly the one that you typed, and nothing gets lost", () => {
+  const bold = (pieces) => pieces.filter(({ out }) => out).map(({ text }) => text);
+  assert.deepEqual(bold(standsOut("i was ashamed", ["i was ashamed"])), ["i was ashamed"]);
+  assert.deepEqual(bold(standsOut("i passed and  i was so\nproud that day. ok", ["i was so proud that day"])), ["i was so\nproud that day"]);
+  for (const [text, lines] of [["(why?) i miss you*", ["i miss you*"]], ["a.b", ["a+b"]], ["one two", ["three"]], ["", ["x"]], ["one two three", ["one two", "two three"]], ["hello", []], ["hello", [" "]]]) {
+    const pieces = standsOut(text, lines);
+    assert.equal(whole(pieces), text);
+    for (const line of bold(pieces)) assert.ok(lines.includes(line));
+  }
 });
 
 test("the stamp says how many words of the message are really his", () => {

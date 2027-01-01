@@ -38,7 +38,7 @@ const sprites = new LocalSprites();
 const visits = new Visits({
   sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, judges: config.JUDGES, known }),
   limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }), sent: new Sent({ file: join(folder, "sent.json") }),
-  awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10,
+  awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10, asks: config.ASKS,
 });
 
 for (const [id, story] of Object.entries(STORIES)) {
@@ -53,7 +53,7 @@ for (const [id, story] of Object.entries(STORIES)) {
   said.push(...step.lines ?? []);
   if (story.trick) for (const trick of ["", story.trick]) said.push(...(await visits.refuse(visit, step.who?.label ?? "", trick)).lines);
   const seen = await visits.check(visit, { message: story.message, who: step.who?.label ?? "" });
-  console.log(id, JSON.stringify({ said, phase: step.phase, who: step.who, care: step.care, seen: seen.list, lines: seen.lines }));
+  console.log(id, JSON.stringify({ said, phase: step.phase, who: step.who, care: step.care, seen: seen.list, out: seen.out, lines: seen.lines }));
 }
 console.log(JSON.stringify(groq.limits));
 writeFileSync(process.argv[2], `${JSON.stringify(used, null, 1)}\n`);

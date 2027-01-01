@@ -39,6 +39,7 @@ const visits = new Visits({
   awake: new Awake({ call: () => {} }),
   places: Number(process.env.PLACES ?? config.PLACES),
   quietMinutes: Number(process.env.QUIET ?? config.QUIET_MINUTES),
+  asks: config.ASKS || process.env.ASKS === "yes",
 });
 
 const voice = new Voice({ recorded: recordings(folder("../voice")), find: () => Promise.reject(new Error("only on the Sprite")) });
