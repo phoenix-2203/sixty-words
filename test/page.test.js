@@ -23,7 +23,7 @@ test("his words can never get into your message box: the page only puts your own
   assert.deepEqual([...new Set(puts(app, "now").concat([...app.matchAll(/now\.own\s*([+?&|]*=)(?!=)\s*([^;]+);/gu)].map(([, how, value]) => (how === "=" ? value.trim() : how))))].sort(), ['""', "words"]);
   // The lines to tap: only if you have typed them, and the text comes from the button that you have tapped
   assert.match(app, /const mine = \[\.\.\.now\.slips, now\.plan\?\.answer \?\? ""\][\s\S]{0,120}const own = adds\.filter\(\(\{ from \}\) => mine\.some\(\(text\) => text\.includes\(from\)\)\);/u);
-  assert.match(app, /const chip = target\.closest\("button"\);\s+if \(!chip\) return;\s+const words = chip\.textContent, before = message\.value\.trimEnd\(\), isIn = before\.includes\(words\);/u);
+  assert.match(app, /const chip = target\.closest\("button"\);\s+if \(!chip\) return;\s+const words = chip\.textContent, before = message\.value\.trimEnd\(\), isIn = contains\(before, words\);/u);
   // The check itself has to notice it if somebody lets him write.
   for (const trick of ['message.value = now.line;', '$("#message").value = now.line;', "message.value += line;", 'message.setRangeText(line);', "message.textContent = line;"]) assert.ok(puts(trick, "message").some((value) => !allowed.includes(value)), trick);
   // The example types its own story. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.
@@ -125,21 +125,25 @@ test("above every box stands what to write there, and every question of his has 
   for (const words of ["that i failed and i lied because i was ashamed", "she did night shifts for me", "i would say sorry", "i'd tell him the truth", "i dont know", "thank him for the ride"]) assert.ok(!isToThem(words), words);
 });
 
-test("the true sentence before you send: it fits the message, or there is none, and it only links to the study", async () => {
+test("the true sentence before you send: every message gets one that fits, and it links to the study", async () => {
   const { FACTS, factFor } = await import("../public/facts.js");
   const kind = (...typed) => Object.keys(FACTS).find((name) => FACTS[name] === factFor(typed)) ?? null;
-  assert.deepEqual([
-    kind("i want my money back from my aunt", "can i have my money back"), kind("my cousin owes me 20k"), kind("i want to ask my boss for a raise"),
-    kind("i have to tell my boss that i can't work on saturday"), kind("i have to say no to my sister"),
-    kind("my aunt let me stay with her for a year. i never thanked her"), kind("i miss ada"), kind("we haven't talked since she moved"),
-    kind("i owe femi 40k and i keep avoiding him", "sorry i disappeared"), kind("i lied to my brother about the car"),
-    kind("i need to tell my boss i'm quitting", "i'm leaving at the end of the month"),
-    kind("merry christmas to my dad"), kind("i broke my sister's phone"), kind("my dad and i haven't talked in 3 years"),
-    kind("my brother is getting married"), kind("she paid for my exam"), kind("my neighbour's music is too loud", "please turn it down after 10"), kind(""),
-  ], ["ask", "ask", "ask", "no", "no", "thanks", "miss", "miss", "honest", "honest", "honest", "hello", "honest", "miss", null, null, null, null]);
+  const fits = {
+    ask: [["i want my money back from my aunt", "can i have my money back"], ["my cousin owes me 20k"], ["i want to ask my boss for a raise"], ["my cousin borrowed 200 dollars from me and now acts like nothing happened"]],
+    no: [["i have to tell my boss that i can't work on saturday"], ["i have to say no to my sister"]],
+    clear: [["i want to say no to a proposal"], ["a guy asked me out and i want to say no"], ["how do i tell him no, he wants to date me"], ["i want to break up with my boyfriend"], ["a boy in my class likes me but i don't like him back"], ["i only see him as a friend"]],
+    thanks: [["my aunt let me stay with her for a year. i never thanked her"], ["my big sister practically raised me, i never told her what it meant"]],
+    miss: [["i miss ada"], ["we haven't talked since she moved"], ["my dad and i haven't talked in 3 years"], ["my best friend from uni, we just stopped talking after graduation"]],
+    honest: [["i owe femi 40k and i keep avoiding him", "sorry i disappeared"], ["i lied to my brother about the car"], ["i need to tell my boss i'm quitting", "i'm leaving at the end of the month"], ["i broke my sister's phone"]],
+    sorry: [["my ex. i said horrible things when we broke up and i want to apologise"], ["i shouted at my brother on sunday"]],
+    hello: [["merry christmas to my dad"], ["i want to wish my old teacher a happy new year"], ["i got the job and i want to tell my uncle"], ["i want to invite my old classmates to a party"]],
+    worst: [["my brother is getting married"], ["my neighbour's music is too loud", "please turn it down after 10"]], // nothing else fits: people who worry are mostly wrong about it
+  };
+  for (const [name, all] of Object.entries(fits)) for (const typed of all) assert.equal(kind(...typed), name, typed[0]);
+  assert.equal(kind(""), null);
   for (const [afraid, found, address] of Object.values(FACTS)) {
     assert.match(afraid, /^(?:Afraid|Is it) .*\?$/u); // it says why this note is there
-    assert.match(found, /^[a-z].*\.$/u);
-    assert.match(address, /^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov|www\.apa\.org|news\.uchicago\.edu)\//u);
+    assert.match(found, /^In (?:experiments|a study), [a-z].*\.$/u); // and where the sentence comes from
+    assert.match(address, /^https:\/\/(?:(?:pubmed|pmc)\.ncbi\.nlm\.nih\.gov|www\.apa\.org|news\.uchicago\.edu|en\.unimib\.it|www\.jbs\.cam\.ac\.uk)\//u);
   }
 });

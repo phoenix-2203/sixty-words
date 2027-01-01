@@ -37,10 +37,21 @@
       <button type="button" class="quiet" data-does="how">How it works</button>
     </header>
 
-    <div id="front" data-in="first">
+    <div class="front" data-in="first">
       <h1 tabindex="-1">Which message do you keep putting off?</h1>
       <p>An AI friend that helps you finally send it, in your own words. He won't write it for you.</p>
     </div>
+
+    <!-- you have written to several people: one letter for each -->
+    <section id="letters" data-in="first">
+      <div class="front">
+        <h1 tabindex="-1">Which message is it about?</h1>
+        <p>Each one left a letter here. The next AI friend opens the one that you tap, and asks how it went.</p>
+      </div>
+      <ul></ul>
+      <button type="button" class="pill" data-does="other">Write another message</button>
+      <button type="button" class="quiet" data-does="empty">Delete all letters</button>
+    </section>
 
     <!-- where you are, and what comes next -->
     <ol id="steps" data-in="first talk write">
@@ -116,6 +127,7 @@
       <button type="button" class="quiet" data-does="cant" data-in="write">I can't tell them</button>
       <button type="button" class="quiet" data-does="all" data-in="listen">That was all</button>
       <button type="button" class="quiet" data-does="other" data-in="hello">Another message</button>
+      <button type="button" class="quiet" data-does="letters" data-in="hello">Another letter</button>
       <button type="button" class="quiet" data-does="letter" data-in="hello">How does the AI know that?</button>
       <button type="button" class="quiet" data-does="again" data-in="alone">Try him again</button>
     </div>
@@ -143,7 +155,7 @@
       </div>
       <p id="none">He wrote none of this.</p>
       <p id="proof" class="small"></p>
-      <p id="back"><span id="next">When you come back, the next AI friend will ask how it went.</span></p>
+      <p id="back"><span id="next">When you come back, the next AI friend will ask how it went.</span> <span id="all-letters"></span></p>
       <div id="remind" hidden>
         <p>Should the next AI friend ask you how it went?</p>
         <div class="quiets">
@@ -214,7 +226,7 @@
     <h3>Why only sixty words?</h3>
     <p>They have to last for his whole life. Every word he says to you is missing from the letter that he leaves for the next AI friend. Only his words count, not yours, and there is no clock.</p>
     <h3>What happens to your words?</h3>
-    <p>He lives on a small computer that is made just for him. We keep what you tell him only there, and when you finish, that computer is deleted. What you typed stays in this tab until you close it, and his letter stays in this browser. If the next friend should ask you later, we keep a number for your browser until his message is out, and nothing else.</p>
+    <p>He lives on a small computer that is made just for him. We keep what you tell him only there, and when you finish, that computer is deleted. What you typed stays in this tab until you close it, and his letters stay in this browser until you delete them. If the next friend should ask you later, we keep a number for your browser until his message is out, and nothing else.</p>
     <div id="look" hidden>
       <button type="button" class="quiet" data-does="look">Look into his computer</button>
       <pre id="computer" tabindex="0" aria-live="polite" hidden></pre>

@@ -17,6 +17,7 @@ const ANSWERS = [
   [/^And then you say/u, "ok. i just wanted you to know"],
   [/would you be angry\?$/u, "no, i'd be happy"],
   [/^For how long/u, "maybe a day"],
+  [/^If it was you/u, "yes, i would"],
   [/^Who would you like|^I only do one/u, "my sister"],
   [/^Who is on your mind/u, "my old teacher"],
   [/^Who was kind/u, "the woman at the bakery"],
@@ -40,11 +41,15 @@ const ANSWERS = [
 ];
 /** His first question fits everybody, so its example goes by what you have told him. */
 const SAYS = [
-  [/thank|grateful|help(?:ed|s)? me/iu, "thank you for picking me up that night"],
-  [/\bmy money\b|\bowes? me\b|\bpay me\b|\bi lent\b/iu, "can you send me half of it this week?"],
+  [/asked me out|propos(?:al|ed)|date me|marry me|likes? me\b/iu, "i like you, but only as a friend"],
   [/\b(?:i|we) (?:still )?owe\b|\bi borrowed\b|\bpay (?:him|her|them|it) back\b|\bmy debt\b/iu, "sorry, i can pay half of it now"],
-  [/can'?t|cannot|quit|say no|don'?t want/iu, "i can't do it this week"],
-  [/\bmiss\b|moved|called|talked/iu, "i think about you a lot"],
+  [/\bmy money\b|\bowes? me\b|\bpay me\b|\bi lent\b|\bborrowed\b.{0,40}\bfrom me\b/iu, "can you send me half of it this week?"],
+  [/sorry|apologi[sz]|my fault|shouted|horrible|i lied/iu, "sorry for what i said that night"],
+  [/thank|grateful|help(?:ed|s)? me|raised me|never (?:told|said)|let me stay|paid for|was (?:always )?there for me/iu, "thank you for picking me up that night"],
+  [/new year|christmas|birthday|congrat|wish (?:him|her|them|my)/iu, "happy new year! how is the family?"],
+  [/quit|resign|new job|leaving/iu, "i found something new"],
+  [/can'?t|cannot|say no|don'?t want/iu, "i can't do it this week"],
+  [/\bmiss\b|moved|called|talk|years|months/iu, "i think about you a lot"],
 ];
 export const exampleFor = (question = "", told = "") => (/^What would you say/u.test(question)
   ? SAYS.find(([about]) => about.test(told))?.[1] ?? "sorry that i took so long"

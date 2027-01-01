@@ -27,7 +27,7 @@ a { color: inherit; font-weight: 600; text-underline-offset: 0.2em; }
 
 /* The light lies on everything that belongs to the desk. Words that lie on the desk itself stay above it. */
 #light { position: fixed; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; z-index: 5; }
-header, #front, #steps, .what, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yours h2 { position: relative; z-index: 10; }
+header, .front, #steps, .what, #his, .pill, .quiets, #links, .small, .people, #none, #back, #yours h2 { position: relative; z-index: 10; }
 
 /* ---- the desk: one column on a phone ---- */
 
@@ -36,9 +36,9 @@ header, #front, #steps, .what, #his, .pill, .quiets, #links, .small, .people, #n
 header { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
 .name { font: 27px / 1 var(--hand); }
 
-#front { margin-top: min(1.6vh, 14px); }
+.front { margin-top: min(1.6vh, 14px); }
 h1 { font-size: var(--size-title); line-height: 1.04; }
-#front p { margin: 9px 0 4px; font-size: var(--size-promise); line-height: 1.34; }
+.front p { margin: 9px 0 4px; font-size: var(--size-promise); line-height: 1.34; }
 
 /* where you are: tell him, he asks, you write it */
 #steps { display: grid; grid-template-columns: 0.95fr 1.05fr 1.05fr; gap: 9px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -67,6 +67,23 @@ h1 { font-size: var(--size-title); line-height: 1.04; }
   #starts .quiet { flex: none; }
 }
 @media (max-height: 690px) and (max-width: 899px) { #steps span { display: none; } }
+
+/* You have written to several people: one envelope for each. The names are in his handwriting */
+#letters { display: none; }
+[data-stage="letters"] > :is(.front, #steps, #mine, #ways, #reader, [data-in="first hello"]:not(header)) { display: none; }
+[data-stage="letters"] #letters { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+#letters .front p { margin-bottom: 0; }
+#letters ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(148px, 100%), 1fr)); gap: 13px; width: 100%; margin: 0; padding: 0; list-style: none; }
+#letters li:nth-child(odd) { rotate: -0.8deg; }
+#letters li:nth-child(even) { rotate: 0.9deg; }
+#letters li button { --flap: var(--ink-line) calc(50% + 0.8px), transparent calc(50% + 1.6px); display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; width: 100%; min-height: 116px; padding: 52px 12px 10px; border: 0; border-radius: 3px;
+  background: linear-gradient(to top right, transparent calc(50% - 0.8px), var(--flap)) 0 0 / 50% 44px no-repeat, linear-gradient(to top left, transparent calc(50% - 0.8px), var(--flap)) 100% 0 / 50% 44px no-repeat, var(--paper) url("art/paper.webp");
+  box-shadow: 0 0 1px var(--shadow-near), 0 8px 16px -4px var(--shadow-near); text-align: center; transition: translate 0.18s var(--ease); }
+#letters li button:active { translate: 0 2px; }
+@media (hover: hover) and (pointer: fine) { #letters li button:hover { translate: 0 -3px; } }
+#letters li b { font: 400 27px / 1 var(--hand); overflow-wrap: anywhere; }
+#letters li span { font-size: 14.5px; line-height: 1.3; }
+#letters li span:empty { display: none; }
 
 /* "Try a ready story": what is filled in is marked as an example, the whole time */
 #story { position: relative; z-index: 10; display: flex; align-items: center; gap: 9px; margin-bottom: -4px; font-size: 15px; }
@@ -149,13 +166,13 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #sheet { position: absolute; z-index: 10; top: calc(var(--street) - 27px); left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 560; line-height: 25px; }
 .count b { font: 400 25px / 1 var(--hand); }
 
-@media (max-width: 379px) { #steps li { font-size: 12.5px; column-gap: 4px; } #front p { font-size: 16.5px; } }
+@media (max-width: 379px) { #steps li { font-size: 12.5px; column-gap: 4px; } .front p { font-size: 16.5px; } }
 @media (max-width: 899px) {
   #desk { --street: 222px; --windows: 156px; }
   #desk[data-part="first"] { --street: calc(72px + 2.08 * var(--size-title) + var(--windows)); }
   #desk:is([data-stage="ready"], [data-part="alone"]) { --street: 158px; }
   #desk[data-stage="ready"] #steps { display: none; }
-  [data-part="first"] #front { margin-top: -8px; }
+  [data-part="first"] .front { margin-top: -8px; }
   [data-part="first"] h1 { margin-bottom: calc(20px + var(--windows)); }
   #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"], [data-part="last"]) { padding-top: calc(var(--street) + 12px); }
   :is([data-part="talk"], [data-part="write"]) #steps, [data-part="hello"] header { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: min(100% - 32px, 438px); }
@@ -308,7 +325,7 @@ dialog form { margin-top: 20px; gap: 4px; }
   [data-part="first"] > :not(#street) { grid-column: 1 / -1; width: min(100%, 820px); }
   [data-part="first"] :is(header, #story) { width: auto; }
   [data-part="first"] #steps { gap: 22px; margin-bottom: 8px; }
-  #front p { text-wrap: balance; }
+  .front p { text-wrap: balance; }
   #steps li { font-size: 17px; }
   :is([data-part="talk"], [data-part="write"]) #steps { position: fixed; top: 26px; left: 40px; }
   :is([data-part="talk"], [data-part="write"]) #steps li { font-size: 15px; }
@@ -317,9 +334,11 @@ dialog form { margin-top: 20px; gap: 4px; }
   [data-part="first"] .what { text-align: center; }
   [data-part="first"] #starts { justify-content: center; }
   .under { text-align: left; }
-  #front { margin: 0; text-align: center; }
-  #front p { margin: 20px 0 8px; }
+  .front { margin: 0; text-align: center; }
+  .front p { margin: 20px 0 8px; }
   #reader { text-align: center; }
+  #letters ul { grid-template-columns: repeat(auto-fit, minmax(170px, 190px)); justify-content: center; gap: 20px; }
+  #letters li b { font-size: 32px; }
 
   [data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"] { grid-template-areas: "his" "slips" "paper" "ways" "reader" "links"; }
   #desk[data-part="alone"] { grid-template-areas: "notice" "slips" "paper" "ways" "links"; }
@@ -335,9 +354,9 @@ dialog form { margin-top: 20px; gap: 4px; }
   :is([data-part="first"], [data-part="last"], [data-part="yours"]) #links { grid-area: auto; grid-column: 1 / -1; justify-self: center; }
   /* the first page: the house on both sides of the question */
   #desk[data-part="first"] { --street: clamp(276px, 34vh, 350px); align-content: start; gap: 18px; padding-top: 0; }
-  [data-part="first"] #front { position: relative; z-index: 10; height: var(--street); display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--on-wall); }
+  [data-part="first"] .front { position: relative; z-index: 10; height: var(--street); display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--on-wall); }
   [data-part="first"] h1 { max-width: 11.6em; }
-  [data-part="first"] #front p { max-width: 27em; margin: 14px 0 0; }
+  [data-part="first"] .front p { max-width: 27em; margin: 14px 0 0; }
 
   /* a visit: the window on the left, and your desk on the right */
   #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"]) { --view: 46vw; width: 100%; grid-template-columns: minmax(0, 640px); justify-content: center; padding: 44px 56px 44px calc(var(--view) + 56px); }

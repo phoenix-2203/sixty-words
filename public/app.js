@@ -49,16 +49,22 @@ const REASONS = {
 /** Only needed if the server can't read your message. It is fetched while you talk, so the first page stays small. */
 const phrases = () => import("./shared/danger.js");
 
+/** What lies here for the next friend: a letter that he should ask about now, the only one, or null. Undefined: you choose. */
+function nextLetter() {
+  const all = keep.letters.all();
+  return all.find(({ asks }) => asks && asks <= Date.now()) ?? (all.length > 1 ? undefined : all[0] ?? null);
+}
+
 let now = {};
 let STORIES = {}; // the ready stories. They are fetched when somebody wants one
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, afraid: false, copied: false, shared: false, over: 0, computer: null, sent: false, plan: null, light: false, serious: false, told: 0, story: "", tricked: false, gaveUp: false, comes: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, afraid: false, copied: false, shared: false, over: 0, computer: null, sent: false, plan: null, light: false, serious: false, told: 0, story: "", tricked: false, gaveUp: false, comes: null, from: null, same: false, letterAt: null, letterFor: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
 
-function begin({ next = keep.letter.read(), words = "", story = "" } = {}) {
+function begin({ next = nextLetter(), words = "", story = "" } = {}) {
   now = blank();
   now.story = story;
   marksStory();
@@ -70,11 +76,39 @@ function begin({ next = keep.letter.read(), words = "", story = "" } = {}) {
   desk.fresh();
   now.next = next?.who ?? null;
   now.before = next?.text ?? "";
+  now.from = next?.at ?? null;
   if (now.next) {
+    if (next.asks) keep.letters.change(next.at, { asks: null });
     now.his.push(hello(now.next));
     desk.speak(now.his, 60 - countWords(now.his[0]));
   }
+  desk.stage = "";
   ask(now.next ? "hello" : "first", words);
+  $("[data-does=letters]").hidden = !now.next || keep.letters.all().length < 2;
+  if (next === undefined) whichOne();
+}
+
+/** You have written to several people, and there is one letter for each. You say which one he opens. */
+function whichOne() {
+  desk.stage = "letters";
+  $("#letters ul").replaceChildren(...keep.letters.all().map(({ who, at, sent, example }) => {
+    const row = document.createElement("li");
+    const letter = Object.assign(document.createElement("button"), { type: "button", value: at });
+    letter.dataset.does = "opens";
+    letter.append(...[["b", who.label], ["span", [example ? "example" : whenWas(at), sent ? "sent" : ""].filter(Boolean).join(", ")]].map(([tag, textContent]) => Object.assign(document.createElement(tag), { textContent })));
+    row.append(letter);
+    return row;
+  }));
+  $("#letters h1").focus({ preventScroll: true });
+}
+
+/** "today 11:02", "yesterday 18:40", "28 Dec 09:10" */
+function whenWas(at) {
+  if (!at) return "";
+  const [day, today] = [new Date(at), new Date()].map((date) => new Date(date).setHours(0, 0, 0, 0));
+  const ago = Math.round((today - day) / 86_400_000);
+  const name = ["today", "yesterday"][ago] ?? new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `${name} ${new Date(at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
 }
 
 // ---- "Try a ready story": every text is filled in, and the rest is a real visit ----
@@ -268,7 +302,8 @@ async function step(action, words, safe = false) {
 
 function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread, afraid, light, serious, plan }) {
   Object.assign(now, { who: person, easy, more, went, unread, afraid, light, serious, plan: plan ?? null, refused: now.refused || Boolean(refused) });
-  if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
+  now.same ||= went === "unsent"; // it's still that message, so the next letter takes the place of the last one
+  if (["good", "bad", "heard", "unclear"].includes(went)) keep.letters.drop(now.from); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
@@ -321,7 +356,7 @@ async function facts(serious) {
   if (!fact || desk.stage !== "ready") return;
   const [afraid, found, address] = fact;
   const note = document.createElement("p");
-  note.append(`In experiments, ${found} `, Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noopener noreferrer", textContent: "The study" }));
+  note.append(`${found} `, Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noopener noreferrer", textContent: "The study" }));
   $("#fact").replaceChildren(Object.assign(document.createElement("h3"), { textContent: afraid }), note);
 }
 
@@ -332,7 +367,7 @@ function plans() {
     span.append(Object.assign(document.createElement("b"), { textContent: label }), ` “${words}”`);
     return span;
   };
-  const both = () => [line("If this comes back:", now.plan.fear), line("You say:", now.plan.answer)];
+  const both = () => [line("If this comes back:", theySay(now.plan.fear, "What's the worst") || now.plan.fear), line("You say:", now.plan.answer)];
   for (const place of document.querySelectorAll(".plan")) place.replaceChildren(...(now.plan ? both() : []));
 }
 
@@ -358,7 +393,7 @@ const short = (label = "") => (label && label.length < 17 ? label.replace(/^your
 
 /** The paper for the real person. */
 function paper(person) {
-  who.value = person?.label ?? "";
+  who.value = person && person.label !== "that person" ? person.label : ""; // "someone asked me out": here is the place for the name
   $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Make the AI write it";
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   sayIt(person);
@@ -449,7 +484,7 @@ const turnedFrom = (own) => own.flatMap(({ words, from }) => (from.match(/\b(?:h
 $("#more .quiets").addEventListener("click", ({ target }) => {
   const chip = target.closest("button");
   if (!chip) return;
-  const words = chip.textContent, before = message.value.trimEnd(), isIn = before.includes(words);
+  const words = chip.textContent, before = message.value.trimEnd(), isIn = contains(before, words);
   message.value = isIn ? before.replace(chip.dataset.added ?? words, "") : addTo(message.value, words);
   if (!isIn) chip.dataset.added = message.value.slice(before.length); // with the full stop before it, if it needed one
   marks();
@@ -457,7 +492,9 @@ $("#more .quiets").addEventListener("click", ({ target }) => {
   remember();
 });
 /** A line that is in your message has a tick. */
-const marks = () => { for (const chip of $("#more .quiets").children) chip.ariaPressed = String(message.value.includes(chip.textContent)); };
+const marks = () => { for (const chip of $("#more .quiets").children) chip.ariaPressed = String(contains(message.value, chip.textContent)); };
+/** In "I was ashamed." stands "i was ashamed". */
+const contains = (text, words) => text.toLowerCase().includes(words.toLowerCase());
 
 /** "Send it" or "Copy". Only here your words leave this page, and only because you tap. He writes his letter, and goes. */
 async function takes(send) {
@@ -485,7 +522,10 @@ const shares = (words) => navigator.share({ text: words }).then(() => false, ({ 
 function finish({ words, copied, shared, answer, status }) {
   Object.assign(now, { message: words, name: answer?.who?.label ?? who.value.trim(), letter: answer?.letter ?? null, copied, shared, over: Date.now() });
   now.said = answer?.tickets ? [{ line: answer.letter, ticket: answer.tickets[0] }] : []; // he reads it if you open it
-  if (now.letter) keep.letter.write({ text: now.letter, who: answer.who });
+  if (now.letter && answer.who) {
+    Object.assign(now, { letterAt: now.over, letterFor: answer.who });
+    keep.letters.add({ text: now.letter, who: answer.who, at: now.over, ...(now.story && { example: true }) }, now.same ? now.from : null);
+  }
   showTheEnd(now, status);
   const friend = visit;
   visit = null;
@@ -556,6 +596,7 @@ const SENT = "Good. That was the hard part.";
 /** "I sent it": one more in the public number, and nothing else is kept. */
 async function iSentIt() {
   now.sent = true;
+  keep.letters.change(now.letterAt, { sent: true });
   desk.street.rings();
   $("#sent").hidden = true;
   $("#copied").textContent = SENT;
@@ -581,8 +622,10 @@ function asksToRemind(calendar = !canWake()) {
   $("#remind").dataset.calendar = calendar ? "yes" : "";
   for (const button of document.querySelectorAll("#remind button")) button.hidden = button.value !== "" && !can.includes(button.value);
   $("#remind .small").textContent = calendar ? "Your calendar will remind you. There is nothing private in it." : KEEPS;
-  $("#comes").textContent = now.comes ? `${now.comes} “${hello(keep.letter.read()?.who ?? { label: "it" })}” You can close this page.` : "";
+  $("#comes").textContent = now.comes ? `${now.comes} “${hello(now.letterFor ?? { label: "it" })}” You can close this page.` : "";
   $("#next").hidden = !now.letter || !$("#remind").hidden || Boolean(now.comes);
+  const names = now.letter && !watching ? keep.letters.all().map(({ who }) => who.label) : [];
+  $("#all-letters").textContent = names.length > 1 ? `${names.length} letters wait here now: ${names.slice(0, -1).join(", ")} and ${names.at(-1)}. You choose which one he opens.` : "";
 }
 const KEEPS = $("#remind .small").textContent;
 
@@ -591,8 +634,10 @@ async function reminds(when) {
   else if ($("#remind").dataset.calendar) {
     location.href = `reminder.ics?when=${when}`; // a file for the calendar. The page stays
     now.comes = "";
-  } else if (await remind(when, hello(keep.letter.read().who))) now.comes = `${TIMES[when].says} he asks you:`;
-  else return asksToRemind(true);
+  } else if (await remind(when, hello(now.letterFor))) {
+    now.comes = `${TIMES[when].says} he asks you:`;
+    keep.letters.change(now.letterAt, { asks: Date.now() + TIMES[when].ms - 5000 }); // then he opens this one, without a question
+  } else return asksToRemind(true);
   remember();
   asksToRemind();
 }
@@ -692,6 +737,13 @@ const DOES = {
   mine: () => (goesOnWith ? goesOnWith() : camefrom === "last" ? showTheEnd(now) : now.first ? alone("safe") : begin({ words: say.value })),
   again: () => begin({ words: now.first }),
   other: () => begin({ next: null }),
+  letters: () => begin(),
+  opens: (button) => begin({ next: keep.letters.all().find(({ at }) => String(at) === button.value) }),
+  empty: (button) => {
+    if (button.dataset.sure) return void (keep.letters.write([]), begin());
+    button.dataset.sure = "yes";
+    button.textContent = "Really delete them all?";
+  },
   new: () => begin(),
   remind: (button) => reminds(button.value),
   stories: () => $("#stories").showModal(),
@@ -707,9 +759,9 @@ const DOES = {
   voice: () => { his.isOn() ? his.stop() : his.start(now.said); voiceButtons(); },
   read: () => { if (!his.isOn()) DOES.voice(); else his.say(now.said); },
   letter: () => {
-    const text = keep.letter.read()?.text ?? now.letter ?? "";
-    $("#letter-text").textContent = text;
     const back = desk.part === "hello"; // a new one has just asked about somebody. This is how he knows
+    const text = (back ? now.before : now.letter) ?? "";
+    $("#letter-text").textContent = text;
     $("#letter-title").textContent = back ? "The last AI friend left this letter" : "His letter to the next AI friend";
     $("#missing").textContent = `He had sixty words for his whole life. He said ${SHEET - countWords(text)} to you. These are the rest.`;
     $("#knows").textContent = `${back ? "It's all that the new AI friend knows about you." : "When you come back, it's all that the next AI friend knows about you."} So he can ask how it went.`;
@@ -727,7 +779,7 @@ $("#stories").addEventListener("close", () => { if ($("#stories").returnValue) c
 $("#letter").addEventListener("close", () => {
   his.hush();
   if ($("#letter").returnValue !== "forget") return;
-  keep.letter.write(null);
+  keep.letters.drop(desk.part === "hello" ? now.from : now.letterAt);
   now.letter = null;
   if (desk.part === "hello") begin();
   else showTheEnd(now);
@@ -790,7 +842,10 @@ async function comeBack() {
   const before = keep.unfinished.read();
   if (before?.part === "last" && isOver(before, performance.getEntriesByType("navigation")[0]?.type === "navigate")) return begin();
   if (before?.part === "help") return begin();
-  if (!before?.first) return begin({ words: before?.say ?? "" });
+  if (!before?.first) { // nothing is told yet. The same page again, if something stood in its box
+    const same = before?.part === "hello" ? keep.letters.all().find(({ at }) => at === before.from) : before?.say ? null : undefined;
+    return begin({ ...(same !== undefined && { next: same }), words: before?.say ?? "" });
+  }
   desk.fresh();
   now = { ...blank(), ...before };
   if (now.story) ({ STORIES } = await import("./shared/stories.js"));
