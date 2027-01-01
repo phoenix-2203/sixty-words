@@ -83,6 +83,15 @@ test("a reason, a thing, a verb or a helpful friend is never the person", () => 
   for (const text of ["hey there, sorry", "hi guys, can you help", "hello friend, i have a problem", "a friend told me to be honest", "the teacher said i should write", "my mother died", "we lost touch after she got married"]) assert.equal(found(text), null, text);
 });
 
+test("every way to answer “Who would you like to tell?”", () => {
+  const said = (text) => nameAtOnce(text) ?? nameIn(text);
+  const answers = { "my brother tunde": ["Tunde", "he"], "my two sisters": ["your two sisters", "they"], "mum and dad": ["your mum and dad", "they"], "both my parents": ["your parents", "they"], "ada and tunde": ["Ada and Tunde", "they"], "my prof": ["your prof", "they"], "this guy": ["the guy", "he"], "to ada": ["Ada", "they"], "my boss i think": ["your boss", "they"] };
+  for (const [text, [label, word]] of Object.entries(answers)) assert.deepEqual(said(text), { label, word }, text);
+  for (const text of ["it's a secret", "nobody", "me", "everyone", "why do you ask", "her", "idk"]) assert.equal(said(text), null, text);
+  assert.deepEqual(["your two sisters", "your mum and dad", "Ada and Tunde", "your sister"].map((label) => hello({ label })), ["How are your two sisters?", "How are your mum and dad?", "How are Ada and Tunde?", "How is your sister?"]);
+  assert.equal(personIn("i need to tell my mum and dad that i failed").label, "your parents");
+});
+
 test("somebody asked them out, and they don't say who: then it is that person", () => {
   const found = (text) => personIn(text)?.label ?? null;
   const said = { "a guy asked me out and i want to say no": "the guy", "this guy at work asked me out": "the guy", "someone asked me out": "that person", "i want to say no to a proposal": "that person", "he wants to date me and i don't": "that person", "a boy in my class likes me but i don't like him back": "the boy", "i want to reject a proposal from tunde": "Tunde" };

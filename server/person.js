@@ -5,16 +5,16 @@ import { isSerious } from "../shared/serious.js";
 
 const SHE = "aunt|aunty|auntie|mum|mom|mummy|mommy|mama|mumsy|mother|sister|sis|grandma|gran|granny|nana|grandmother|wife|daughter|girlfriend|gf|niece|landlady|stepmother|stepmum|stepmom|stepsister|goddaughter|stepdaughter|mother.in.law|sister.in.law|daughter.in.law|godmother|madam";
 const HE = "dad|daddy|popsie|father|papa|brother|bro|uncle|grandpa|grandad|granddad|grandfather|husband|hubby|son|boyfriend|bf|nephew|stepfather|stepdad|stepbrother|godson|stepson|father.in.law|brother.in.law|son.in.law|godfather";
-const THEY = "team lead(?:er)?|mentor|dentist|pharmacist|accountant|team.?mates?|employer|employee|intern|assistant|buddy|bff|pal|line manager|head of department|headmaster|headmistress|principal|crush|parents|grandparents|in.laws|kids|children|siblings|cousins?|friends?|mate|bestie|twin|partner|fianc[eé]e?|ex|oga|boss|manager|supervisor|colleagues?|co.?workers?|team|neighbou?rs?|flatmates?|roommates?|housemates?|landlord|teachers?|lecturer|professor|tutor|coach|pastor|imam|priest|doctors?|nurses?|therapist|clients?|customers?|tenants?|classmates?|students?|child|baby|babe|boo|sweetheart|darling|spouse|family";
+const THEY = "team lead(?:er)?|mentor|dentist|pharmacist|accountant|team.?mates?|employer|employee|intern|assistant|buddy|bff|pal|line manager|head of department|headmaster|headmistress|principal|crush|parents|grandparents|in.laws|kids|children|siblings|cousins?|friends?|mate|bestie|twin|partner|fianc[eé]e?|ex|oga|boss|manager|supervisor|colleagues?|co.?workers?|team|neighbou?rs?|flatmates?|roommates?|housemates?|landlord|teachers?|lecturer|prof|professor|tutor|coach|pastor|imam|priest|doctors?|nurses?|therapist|clients?|customers?|tenants?|classmates?|students?|child|baby|babe|boo|sweetheart|darling|spouse|family";
 const SOMEBODY = "girl|woman|lady|guy|man|boy|kid|person|one|driver|cleaner|tailor|barber|hairdresser|postman|guard|gateman|lawyer|plumber|mechanic|waiter|waitress|cook|chef|trainer|instructor|agent|seller|nanny|babysitter|stranger";
 /** "my guy", "my tailor". Not "my one chance" */
 const MY_OWN = "girl|lady|guy|man|driver|cleaner|tailor|barber|hairdresser|lawyer|plumber|mechanic|trainer|instructor|nanny|babysitter";
 const BEFORE = "(?:(?:old|former|first|best|good|close|big|little|small|older|younger|elder|eldest|only|dear|late|new|ex|baby|twin|half|step|foster|family|childhood|school|work|church|gym|uni|university|college|primary|secondary|high|music|football|maths?|english|science|history|driving|class|form|room|online|guy|girl|male|female|\\p{L}+(?:'s|s'))[ -])*";
 
-const RELATION = new RegExp(`^(?:${BEFORE}|(?:[\\p{L}-]+ ){1,2})(?:${SHE}|${HE}|${THEY})$`, "iu"); // also "old maths teacher"
+const RELATION = new RegExp(`^(?:${BEFORE}|(?:[\\p{L}-]+ ){1,2})(?:${SHE}|${HE}|${THEY})s?$`, "iu"); // also "old maths teacher" and "two sisters"
 const endsWith = (list) => new RegExp(`(?:^|[ -])(?:${list})$`, "iu");
 const SOMEBODY_THERE = new RegExp(`^(?:(?:new|old|nice|young|bus|taxi|school)[ -])?(?:${SOMEBODY})(?: |$)`, "iu");
-const NOBODY = /^(?:nobody .*|no.?one .*|he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
+const NOBODY = /^(?:nobody .*|no.?one .*|he|him|she|her|they|them|it|this|that|these|those|someone|somebody|anyone|anybody|person|people|nobody|no.?one|none|everyone|everybody|me|myself|i|you|we|us|secret|private|idk|i ?d(?:o|u)n'?t know|dunno|not sure|nothing|no idea|no|yes|test|lol|haha)$/iu;
 
 /** "sorry i disappeared" is what they would say, and not a name, even if an AI thinks so. */
 const NOT_A_NAME = /(?:^|\s)(?:i|i'm|im|i've|ive|you|sorry|thanks?|please|pls|because|am|was|were|did|didn'?t|don'?t|can'?t|won'?t)(?:\s|$)/iu;
@@ -32,18 +32,19 @@ const typed = (text) => text.replace(MISTAKES, (_, my, word) => my + TYPED[word.
  */
 export function person(name, word, text = name) {
   const who = String(name ?? "").replace(/[“”"«»]/gu, "").replace(/[’`]/gu, "'").replace(/\s+/gu, " ").trim()
-    .replace(/^(?:(?:to|tell|for|maybe|probably|i think|i guess|just|only|um+|its|it's|it is|thats|that's)\s+)+/iu, "")
+    .replace(/^(?:(?:to|tell|for|maybe|probably|i think|i guess|just|only|both|all|um+|its|it's|it is|thats|that's)\s+)+(?:of )?/iu, "")
     .replace(/[.,!?;:]+$/u, "")
-    .replace(/^(?:my|your|our|the|a|an)\s+/iu, "");
+    .replace(/^(?:my|your|our|the|a|an|this)\s+/iu, "");
   if (/^that person$/iu.test(who)) return { label: "that person", word: "they" };
   if (!/^\p{L}[\p{L}\p{M}'.\- ]{0,39}$/u.test(who) || who.split(" ").length > 5 || NOBODY.test(who) || NOT_A_NAME.test(who)) return null;
   if (/^\p{Ll}/u.test(who) && Object.hasOwn(TYPED, who.split(" ").at(-1))) return person(who.replace(/\S+$/u, (last) => TYPED[last]), word, text);
-  const sure = endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b|^(?:aunt|aunty|auntie|sister|mama|mummy|grandma) /iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$|^(?:uncle|brother|papa) /iu.test(who) ? "he" : null;
+  const sure = / and /iu.test(who) ? "they" : endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b|^(?:aunt|aunty|auntie|sister|mama|mummy|grandma) /iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$|^(?:uncle|brother|papa) /iu.test(who) ? "he" : null;
   const said = sure ?? (["she", "he"].includes(word) ? word : "they");
   const [first, ...rest] = who.split(" ");
   if (/^\p{Lu}\p{L}*'s$/u.test(first) && !RELATION.test(first.slice(0, -2))) return { label: who, word: said }; // "Ada's mum"
   if (/^(?:his|her|their)$/iu.test(first) && rest.length) return { label: who.toLowerCase(), word: said }; // "her friend"
   if (RELATION.test(who)) return { label: `your ${small(who)}`, word: said };
+  if (/^\p{L}+ and \p{L}+$/u.test(who)) return { label: who.replace(/\p{L}+/gu, (part) => (part === "and" ? part : capital(part))), word: "they" }; // "ada and tunde"
   if (SOMEBODY_THERE.test(who)) return { label: `${new RegExp(`\\b(?:my|your) ${who}`, "iu").test(text) ? "your" : "the"} ${who}`, word: said };
   return { label: [capital(first), ...rest.map((part) => (rest.length < 3 && !SMALL_WORD.test(who) ? capital(part) : part))].join(" "), word: said };
 }
@@ -99,6 +100,8 @@ export const nameAtOnce = (text) => {
 /** Their answer to "Who would you like to tell?" is a name if it is short, and not a sentence. */
 export const nameIn = (text) => {
   const plain = String(text).trim();
+  const named = withAName(plain.replace(/[’`]/gu, "'")); // "my brother tunde"
+  if (named) return person(named, person(plain.slice(0, plain.indexOf(named)))?.word);
   return plain.split(/\s+/u).length <= 4 && !A_SENTENCE.test(plain.replace(/^(?:i think|maybe|probably|to|tell)\s+/iu, "")) ? person(plain) : personIn(plain);
 };
 
@@ -188,9 +191,12 @@ const NO_PERSON = new Set("hey yo sup test testing debt loan fees salary exam bi
 const A_REASON = /\b(?:because|bc|bcs|bcos|cos|coz|cuz) of (?:my|the|an?|his|her|their) (?:\p{L}+ )?\p{L}+/giu;
 const ONE_OF = /\bone of my ((?:\p{L}+ )?(?:friend|colleague|co.?worker|cousin|classmate|brother|sister|teacher|neighbou?r|student|aunt|uncle|client|customer|roommate|flatmate|niece|nephew|son|daughter))s\b/giu;
 
+const A_PARENT = "mum|mummy|mom|mommy|mother|mama|dad|daddy|father|papa";
+const BOTH = new RegExp(`\\bmy (?:${A_PARENT}) and (?:my )?(?:${A_PARENT})\\b`, "giu");
+
 /** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death: then he asks. */
 export function personIn(text) {
-  const words = String(text).replace(ONE_OF, "my $1");
+  const words = String(text).replace(ONE_OF, "my $1").replace(BOTH, "my parents");
   const without = words.replace(A_REASON, "");
   return without === words || ENDED.test(words) ? find(words) : find(without) ?? find(words);
 }
