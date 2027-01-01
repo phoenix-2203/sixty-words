@@ -24,7 +24,7 @@ const MOST_AT_ALL = 6; // with the ones about what stops them
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALL_THERE, ALONE, ASKED, CANT_THINK, DO_THEY_KNOW, EASY, ENDS, HOW_LONG, KEEPS_THEM, KNOWS, MIRROR, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, STOPS, THEN, THEN_TELL_ME, TOLD, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE, WORST } = LINES;
+const { ABOUT_THEM, ALL_THERE, ALONE, ASKED, CANT_THINK, EASY, ENDS, HOW_LONG, KEEPS_THEM, MIRROR, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, STOPS, THEN, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE, WORST } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 /** Of the questions that an AI can pick, these look for something that makes a warm message better. After them he asks what stops them. */
@@ -66,7 +66,7 @@ export class Visit {
   questions = 0;
   refused = 0;
   plan = null; // { fear, answer }: what could come back, and what they would say then. Both in their own words
-  noticed = null; // what they told him and left out of the message, in their own words. "" if he found nothing. He looks only once
+  looked = false; // he has read the message next to what they told him. He does that only once
 
   static from(json) {
     return Object.assign(new Visit(), json);
@@ -328,23 +328,15 @@ export class Visit {
     return this.lines.slice(this.from).filter(({ you, toHim, aside }) => you && !toHim && !aside).map(({ you }) => you);
   }
 
-  /** Nothing is said or shown about their message: on a serious day, and if no AI has understood it. */
+  /** He says nothing about their message: on a serious day, and if no AI has understood the story. */
   get isSilent() {
     return !this.mayJoke || this.unread;
   }
 
-  /**
-   * He has read the message next to everything that they typed.
-   * missing: their own words that are not in it. complete: he is sure that nothing is missing
-   */
-  notices({ missing = "", complete = false }) {
-    this.noticed = missing;
-    if (missing) {
-      this.say(TOLD);
-      this.say(this.who ? KNOWS : DO_THEY_KNOW);
-    } else if (complete) {
-      this.say(ALL_THERE);
-    }
+  /** He has read the message next to everything that they typed. complete: he is sure that nothing is missing */
+  looksAtIt({ complete = false }) {
+    this.looked = true;
+    if (complete) this.say(ALL_THERE);
   }
 
   /** The person has died, is dangerous, or it just can't be said. Nobody asks why. */

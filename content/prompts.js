@@ -57,7 +57,7 @@ ${DANGER}
 ${SERIOUS}`,
 };
 
-/** "I'm done." He reads the message next to everything that they typed before. The AI only suggests: server/notice.js decides. */
+/** "I'm done." He reads the message next to everything that they typed before. The AI only suggests: server/adds.js and server/notice.js decide. */
 export const CHECK = {
   name: "check",
   most: 450, // one line for each piece, so it may write more than in the other forms
@@ -74,24 +74,6 @@ ask: the number of the one piece with there "no" and kind "fine" that this perso
 The whole form is one object, not a list: {"pieces": [{"n": 1, "says": "…", "there": "yes", "kind": "fine"}, {"n": 2, "says": "", "there": "no", "kind": "fine"}], "ask": 2}`,
   /** The small model sometimes writes only the list. That is just as good. */
   repair: (given) => (Array.isArray(given) ? { pieces: given, ask: 0 } : null),
-};
-
-/** He would like to ask about one line. May he? A second look at exactly this line, because in our test some questions could have hurt. */
-export const MAY_ASK = {
-  name: "may_ask",
-  schema: form({ kept: words, why: words, line: oneOf("good", "hidden", "hurts", "said", "small", "others", "unsure") }),
-  system: `${THE_PAGE} Now the message is written, and it is still theirs. One line that they typed to the friend is not in it. The friend wants to show them this line, only to them, and ask: "Does this person know?" Then they decide themselves if they add it. You get everything that they typed, the message and the line, and you say what kind of line it is.
-
-kept: first read everything that they typed once more. Is there anything that they keep from this person on purpose? An excuse or a lie that they told ("he thinks that i", "i told her it was"), a true reason that the message doesn't say, "i will not say that", something private that this person doesn't know. Write down these words from their text, at most ten. Empty if there is nothing like that. Being shy, ashamed, afraid or proud is not that.
-why: in at most 15 words, what this person would think or feel if they read the line.
-line: one of:
-"good": a true feeling, reason, wish or memory about the two of them, that would help this person to understand the writer or would make them glad. People leave such lines out because they are hard to say, and then it is right to ask. "i was too proud to ask for help" to a brother. "i keep your postcard on my wall" to an old teacher. "i am afraid that you will laugh" to a friend.
-"hidden": something that they typed shows that they keep a thing from this person on purpose, and the line belongs to it or could give it away. An excuse or a lie that they told. The message says something else than the truth. Another job, a pregnancy, an illness, money that they don't have, love for somebody who is taken, "she must not know".
-"hurts": the line would hurt or insult this person, or make them feel guilty: "i am glad that it is over", "i should never have helped you", "i want you to go", anger, envy.
-"said": the message tells the same already, in other words. A "sorry" tells "i feel bad about it", but not "i was ashamed" and not "i was scared".
-"small": it changes nothing between the two: the weather, the traffic, a detail, or how they feel about writing at this moment ("how do i start, my hands shake").
-"others": it is about somebody else, or belongs to a trouble with somebody else.
-"unsure": everything that is not clearly one of these. If you hesitate between "good" and another word, choose the other word.`,
 };
 
 /** Somebody comes back. How did it go with the last message? */

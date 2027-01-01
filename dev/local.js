@@ -32,14 +32,13 @@ const ai = new PretendAi({ slow, down: process.env.AI === "down" });
 const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
-  mind: new Mind({ ai, readers: ["pretend"], guards: ["pretend"], judges: config.JUDGES, known: new Known(folder("../content/known.json")) }),
+  mind: new Mind({ ai, readers: ["pretend"], guards: ["pretend"], known: new Known(folder("../content/known.json")) }),
   own: new OwnAi(),
   limits: new Limits({ file: join(mkdtempSync(join(tmpdir(), "sixty-")), "today.json"), perDay: 1000, perBrowser: 1000, perAddress: 1000 }),
   sent: new Sent({ file: join(process.env.DATA ?? mkdtempSync(join(tmpdir(), "sixty-")), "sent.json") }),
   awake: new Awake({ call: () => {} }),
   places: Number(process.env.PLACES ?? config.PLACES),
   quietMinutes: Number(process.env.QUIET ?? config.QUIET_MINUTES),
-  asks: config.ASKS || process.env.ASKS === "yes",
 });
 
 const voice = new Voice({ recorded: recordings(folder("../voice")), find: () => Promise.reject(new Error("only on the Sprite")) });

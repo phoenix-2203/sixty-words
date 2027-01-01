@@ -126,10 +126,7 @@ export const CANT_THINK = ["I can't think right now. Write it anyway.", "Nothing
 
 // ---- "I'm done": he has read the message next to everything that they typed ----
 
-/** Their own words stand under it, word for word. They cost him nothing. */
-export const TOLD = "You told me:";
-export const KNOWS = "{Do} {who} know?";
-export const DO_THEY_KNOW = "Do they know?"; // nobody has said a name
+/** Only if nothing is missing. Otherwise the page offers them their own words, and he says nothing: they are theirs. */
 export const ALL_THERE = "It's all there.";
 
 // ---- "I can't tell him" ----

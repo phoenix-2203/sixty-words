@@ -19,7 +19,7 @@ export function makeCopy(folder) {
     page = page.replace(from, to);
   };
   change('<html lang="en">', '<html lang="en" data-copy>'); // app.js looks for this
-  change('<p id="reader" class="small" data-in="first hello">An AI reads this, at the company Groq. It isn\'t stored or used for training. 18+.</p>',
+  change('<p id="reader" class="small" data-in="first hello">An AI reads this. It isn\'t stored or used for training. 18+.</p>',
     '<p id="reader" class="small" data-in="first hello">This is a copy. The AI friend can\'t come here, and nothing that you type is sent.</p>');
   change('<h2 id="how-title" tabindex="-1">How it works</h2>',
     '<h2 id="how-title" tabindex="-1">How it works</h2>\n    <p>This is a copy of the page, without the AI friend. This is how the real one works:</p>');

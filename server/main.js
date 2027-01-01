@@ -27,14 +27,13 @@ const ai = new Groq();
 const visits = new Visits({
   sprites,
   friends: new Friends({ sprites }),
-  mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, judges: config.JUDGES, known: new Known(folder("../content/known.json")) }),
+  mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, known: new Known(folder("../content/known.json")) }),
   own: ownAi(),
   limits: new Limits({ file: `${config.DATA}/today.json`, perDay: config.VISITS_PER_DAY, perBrowser: config.VISITS_PER_BROWSER, perAddress: config.VISITS_PER_ADDRESS }),
   sent: new Sent({ file: `${config.DATA}/sent.json` }),
   awake,
   places: config.PLACES,
   quietMinutes: config.QUIET_MINUTES,
-  asks: config.ASKS,
 });
 
 const voice = new Voice({ recorded: recordings(folder("../voice")), perDay: config.SENTENCES_PER_DAY });

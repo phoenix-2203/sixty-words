@@ -2,7 +2,7 @@
 // can be tried without a key, without a network and without using up a free limit.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { CHECK, GUARD, MAY_ASK, READ, WENT } from "../content/prompts.js";
+import { CHECK, GUARD, READ, WENT } from "../content/prompts.js";
 import { asksHim, isSurelySerious, notSent, person, personIn } from "../server/person.js";
 
 /** Only what they typed. His own lines are in the talk too. */
@@ -31,15 +31,11 @@ export class PretendAi {
     const danger = /\bdanger-self\b/.test(text) ? "self" : /\bdanger-other\b/.test(text) ? "unsafe" : /\bidiot\b/.test(text) ? "cruel" : "fine";
     if (form === GUARD) return { danger, serious: isSurelySerious(all) ? "a death" : "no" };
     if (form === WENT) return { danger, went: /\bnew:/iu.test(all) ? "new" : notSent(all) ? "unsent" : /\b(?:answer yet|nothing yet|waiting)\b/iu.test(all) ? "waiting" : /\b(?:blocked|angry|bad)\b/iu.test(all) ? "bad" : /\b(?:good|fine|happy|laughed)\b/iu.test(all) ? "good" : "unclear" };
-    if (form === MAY_ASK) return { kept: "", why: "", line: /\bnot this\b/u.test(text) ? "hidden" : "good" };
     if (form === CHECK) {
       const [before, message] = text.split(/\n\nTHEIR MESSAGE TO .*\n/u);
       const inIt = (words) => (words.match(/\p{L}{5,}|\d+k?/gu) ?? []).some((word) => message.toLowerCase().includes(word.toLowerCase()));
-      const pieces = [...before.matchAll(/^(\d+)\. (.+)$/gmu)].map(([, n, words]) => {
-        const missing = !inIt(words) && /asham|miss|scared|proud|love/iu.test(words);
-        return { n: Number(n), says: "", there: missing ? "no" : "yes", kind: "fine" };
-      });
-      return { pieces, ask: pieces.find(({ there }) => there === "no")?.n ?? 0 };
+      const pieces = [...before.matchAll(/^(\d+)\. (.+)$/gmu)].map(([, n, words]) => ({ n: Number(n), says: "", there: inIt(words) ? "yes" : "no", kind: "fine" }));
+      return { pieces, ask: 0 };
     }
     if (form !== READ) throw new Error("nobody prepared an answer for this");
     const found = personIn(all) ?? (last !== all.trim() && last.split(" ").length < 4 ? person(last) : null) ?? person(all.match(/\b(Femi|Ada|Tunde)\b/iu)?.[0]);

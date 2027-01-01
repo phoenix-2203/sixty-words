@@ -23,9 +23,9 @@ test("the ready stories work when no AI has an answer left: everything that it f
   const sprites = new LocalSprites();
   const known = new Known(fileURLToPath(new URL("../content/known.json", import.meta.url)));
   const visits = new Visits({
-    sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, judges: config.JUDGES, known }),
+    sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, known }),
     limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }), sent: new Sent({ file: join(folder, "sent.json") }),
-    awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10, pollMs: 1, asks: config.ASKS, own: new OwnAi(),
+    awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10, pollMs: 1, own: new OwnAi(),
   });
   const asked = [];
   for (const [name, story] of Object.entries(STORIES)) {

@@ -8,7 +8,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { setTimeout as sleep } from "node:timers/promises";
 import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
-import { cut, notice } from "./notice.js";
+import { adds } from "./adds.js";
+import { compares, cut } from "./notice.js";
 import { asksHim, howItWent, isSerious, isSurelySerious, mayAskHim, nameAtOnce, nameIn, person, personIn } from "./person.js";
 import { addTo } from "../shared/add.js";
 import { isExample } from "../shared/stories.js";
@@ -23,11 +24,13 @@ const LONGEST_VISIT_MS = 45 * MINUTE; // at some point even the slowest visitor 
 const REMEMBERED_MS = 180 * MINUTE; // after the end: is his computer really gone? And have they sent it? No text is left by then
 const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
-const LOOK_MS = 2_000; // for what is missing in their message. Slower than that, and he says nothing
+const LOOK_MS = 2_000; // for the AI that compares their message with what they typed. Slower than that, and the plain code does it alone
 const MOST_STEPS = 40; // far more than any visit needs
 const LIST = { reads: async (words) => byPhrases(words, { alone: true }) };
 
 const print = (text) => createHash("sha256").update(text).digest("base64");
+/** The message, and the message with some of these lines at its end, in any order. They have all been read before. */
+const withSome = (message, lines) => [message, ...lines.flatMap((line) => withSome(addTo(message, line), lines.filter((other) => other !== line)))];
 
 /** Something the visitor asked for that can't happen now. The page has a sentence for each reason. */
 export class Refusal extends Error {
@@ -46,10 +49,9 @@ export class Visits {
   /**
    * own: our own small AI, which looks for danger (own-ai.js). Without it, a list of words does that.
    * thoughtMs: nobody waits longer than this for a question.
-   * asks: may he ask about a line that is missing in the message? If not, it only stands out on the page.
    */
-  constructor({ sprites, friends, mind, own = LIST, limits, sent, awake, places, quietMinutes, asks = true, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
-    Object.assign(this, { sprites, friends, mind, own, limits, sent, awake, places, asks, thoughtMs, now, pollMs, random });
+  constructor({ sprites, friends, mind, own = LIST, limits, sent, awake, places, quietMinutes, thoughtMs = 6_000, now = Date.now, pollMs = 250, random = Math.random }) {
+    Object.assign(this, { sprites, friends, mind, own, limits, sent, awake, places, thoughtMs, now, pollMs, random });
     this.quietMs = quietMinutes * MINUTE;
   }
 
@@ -175,50 +177,33 @@ export class Visits {
 
   /**
    * "I'm done." The message is read for danger, and next to everything that they typed before.
-   * Then one line that is missing stands out or he asks about it, or he says that it's all there, or nothing of this.
+   * adds: their own words that are not in it. The page offers them, and they tap what they want. Or he says that it's all there.
+   * On a serious day there is neither. An AI looks at it too, but if it is too slow, the plain code is enough.
    * Nobody keeps the message: the server only remembers a fingerprint of it, so that the same text isn't read twice.
-   * shows: may the page put what they typed next to it? Not on a serious day, and not if no AI has read it.
-   * out: the line that stands out there. It has passed the same two looks as one that he asks about
    * safe: the same message again, after the page has asked if they are safe
    */
   check(id, { message, who, safe = false }) {
     return this.#step(id, async (seat, until) => {
       const words = clean(message);
       if (!words) throw new Refusal("empty");
-      if (seat.fine.includes(print(words))) return { list: [], shows: seat.shows };
       const to = person(who);
-      const { typed, silent, again } = await this.#does(seat, "compare");
-      const pieces = silent || again ? [] : cut(typed);
+      const known = seat.fine.includes(print(words));
+      const { typed, answer, serious, silent, looked } = await this.#does(seat, "compare");
+      const pieces = known || silent || looked ? [] : cut(typed);
       const guard = this.#guardOf(words, until);
       const [{ danger, cruel, read }, found] = await Promise.all([
-        this.#safe(words, guard(0), guard(1), { asked: safe }),
-        pieces.length ? this.#looks({ typed, pieces, message: words, who: to }) : null,
+        known ? {} : this.#safe(words, guard(0), guard(1), { asked: safe }),
+        pieces.length ? this.mind.check({ pieces, message: words, who: to?.label, timeoutMs: LOOK_MS }) : null,
       ]);
       if (danger) return this.#stop(seat, danger);
       if (cruel) return this.#does(seat, "keep");
-      seat.fine = [print(words)];
-      seat.shows = !silent && Boolean(read) && !read.serious;
-      if (!found || !seat.shows) return { list: [], shows: seat.shows };
-      const { list, missing: line, complete } = found;
-      const missing = this.asks ? line : "";
-      if (line) seat.fine.push(print(addTo(words, line)));
-      const answer = await this.#does(seat, "notice", { who: to, missing, complete });
-      return { ...answer, list: list.filter(({ words: one, there }) => there || one === missing), missing, shows: true, out: line && !missing ? [line] : [] };
+      const sad = serious || Boolean(read?.serious);
+      const { complete, ...seen } = found ? compares({ pieces, message: words, who: to, found: found.pieces }) : { complete: false };
+      const offers = sad ? [] : adds({ typed, answer, message: words, who: to, ...seen });
+      seat.fine = withSome(words, offers.map(({ words: one }) => one)).map(print);
+      if (!found) return { adds: offers, serious: sad };
+      return { ...await this.#does(seat, "notice", { who: to, complete: complete && !offers.length && !sad }), adds: offers, serious: sad };
     });
-  }
-
-  /**
-   * What he could show them. The first look finds what is missing, and a second one says if he may ask about it.
-   * Both together have two seconds. Null, or no question, if that is not enough.
-   */
-  async #looks({ typed, pieces, message, who }) {
-    const until = this.now() + LOOK_MS;
-    const found = await this.mind.check({ pieces, message, who: who?.label, timeoutMs: LOOK_MS });
-    if (!found) return null;
-    const seen = notice({ typed, pieces, message, who, found: found.pieces, ask: found.ask });
-    const { missing } = seen;
-    if (!missing || await this.mind.mayAsk({ typed, message, line: missing, who: who?.label, timeoutMs: Math.max(1, until - this.now()) })) return seen;
-    return { list: seen.list.filter(({ there }) => there), missing: "", complete: false };
   }
 
   #guardOf = (words, until) => (skip) => () => this.mind.guard(`THEIR MESSAGE TO THIS PERSON:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });

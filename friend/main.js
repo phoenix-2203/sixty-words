@@ -36,8 +36,8 @@ const DOES = {
   listen: [["talk", "write"], (visit, { who }) => { visit.rename(who); visit.listen(); }],
   keep: [["write"], (visit) => void visit.keepsItHere()],
   /** What is needed to read the message next to it. The message itself never comes here. */
-  compare: [["write"], (visit) => ({ typed: visit.typed, silent: visit.isSilent, again: visit.noticed !== null })],
-  notice: [["write"], (visit, { who, missing, complete }) => { visit.rename(who); visit.notices({ missing, complete }); }],
+  compare: [["write"], (visit) => ({ typed: visit.typed, answer: visit.plan?.answer ?? "", serious: visit.serious, silent: visit.isSilent, looked: visit.looked })],
+  notice: [["write"], (visit, { who, complete }) => { visit.rename(who); visit.looksAtIt({ complete }); }],
   /** The end: all the words that he has left. */
   leave: [["write", "listen"], (visit, { who }, random) => { visit.rename(who); return { letter: visit.letter(random), who: visit.who }; }],
   look: [["talk", "write", "listen"], (visit) => ({ lines: visit.lines })],
@@ -55,6 +55,7 @@ export const view = (visit, from = 0, refused = 0) => ({
   unread: visit.unread,
   afraid: visit.afraid,
   light: visit.mayJoke, // on a serious day the page is quiet too
+  serious: visit.serious,
   aside: Boolean(visit.lines.findLast(({ you }) => you)?.aside), // what they typed last is between them and him
   plan: visit.plan,
 });

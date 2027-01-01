@@ -11,6 +11,7 @@ import { Mind } from "../server/mind.js";
 import { Friends } from "../server/friends.js";
 import { Sent } from "../server/sent.js";
 import { Visits } from "../server/visits.js";
+import { addTo } from "../shared/add.js";
 import { countWords } from "../shared/words.js";
 
 const me = { address: "1.1.1.1", browser: "a" };
@@ -483,62 +484,67 @@ async function talked(visits, [first, ...more]) {
   return id;
 }
 
-test("“I'm done”: he shows their own words, and asks once about the one that is missing", async (t) => {
+test("“I'm done”: the page gets their own words that are not in the message. He says nothing, and a tap needs no second look", async (t) => {
   const { visits, ai, page } = open(t);
   const id = await talked(visits, FEMI);
   const { left } = await visits.look(id);
   const seen = await visits.check(id, { message: MESSAGE, who: "Femi" });
-  assert.deepEqual(seen.list.map(({ words, there }) => `${there ? "+" : "-"} ${words}`), ["+ i owe femi 40k", "+ sorry i disappeared", "- i was ashamed"]);
-  assert.deepEqual([seen.lines, seen.missing, seen.left], [["You told me:", "Does Femi know?"], "i was ashamed", left - 6]); // their words are free, his cost him
+  assert.deepEqual([seen.adds, seen.lines, seen.left, seen.serious], [[{ words: "i was ashamed", from: "i was ashamed" }], [], left, false]);
   assert.doesNotMatch(readFileSync(page(), "utf8"), /10k a month/u); // the message is not in his notes
   const asked = ai.asked.length;
-  assert.deepEqual(await visits.check(id, { message: `${MESSAGE} i was ashamed`, who: "Femi" }), { list: [], shows: true }); // added with one tap: nobody has to read it again
+  await visits.check(id, { message: `${MESSAGE} i was ashamed`, who: "Femi" }); // added with one tap: nobody has to read it again
   assert.equal(ai.asked.length, asked);
-  assert.deepEqual((await visits.check(id, { message: "something else, and i was ashamed", who: "Femi" })).list, []); // he asks only once
+  await visits.check(id, { message: "something else, and i was ashamed", who: "Femi" });
   assert.equal(ai.asked.length, asked + 1); // but a new text is read for danger
   assert.equal((await visits.finish(id, { message: "something else, and i was ashamed", who: "Femi" })).phase, "done");
   assert.equal(ai.asked.length, asked + 1);
 });
 
+test("“I'm done”: two or three lines can be tapped in any order, and the message is still known", async (t) => {
+  const { visits, ai } = open(t);
+  const id = await talked(visits, ["my aunt let me stay with her for a year", "i miss your soup. i think about our evenings"]);
+  const { adds } = await visits.check(id, { message: "Aunty, thank you", who: "aunt" });
+  assert.deepEqual(adds.map(({ words }) => words), ["i miss your soup", "i think about our evenings", "you let me stay with you for a year"]);
+  const asked = ai.asked.length;
+  const message = [2, 0, 1].reduce((text, i) => addTo(text, adds[i].words), "Aunty, thank you");
+  assert.equal((await visits.finish(id, { message, who: "aunt" })).phase, "done");
+  assert.equal(ai.asked.length, asked);
+});
+
 test("“I'm done”: if nothing is missing, he says so", async (t) => {
   const { visits } = open(t);
   const seen = await visits.check(await talked(visits, FEMI), { message: `${MESSAGE} i was so ashamed`, who: "Femi" });
-  assert.deepEqual([seen.lines, seen.missing, seen.list.every(({ there }) => there)], [["It's all there."], "", true]);
+  assert.deepEqual([seen.lines, seen.adds], [["It's all there."], []]);
 });
 
-test("“I'm done”: on a serious day, or if the AI is too slow, he says nothing, and they go on", async (t) => {
+test("“I'm done”: what they practised is offered too", async (t) => {
+  const { visits } = open(t);
+  const id = await talked(visits, ["i want my money back from my aunt", "can i have my money back", "she will say i don't respect her", "aunty i respect you, i only need it for rent"]);
+  const { adds } = await visits.check(id, { message: "Aunty, can I have my money back?", who: "aunt" });
+  assert.deepEqual(adds.map(({ words }) => words), ["i respect you, i only need it for rent"]);
+});
+
+test("“I'm done”: on a serious day nothing is offered, and he says nothing", async (t) => {
   const { visits } = open(t);
   const sad = await talked(visits, ["my aunt is in hospital and i was ashamed to call", "sorry i disappeared"]);
-  assert.deepEqual(await visits.check(sad, { message: "sorry i disappeared", who: "aunt" }), { list: [], shows: false });
+  const seen = await visits.check(sad, { message: "hey, how are you?", who: "aunt" });
+  assert.deepEqual([seen.adds, seen.lines ?? [], seen.serious], [[], [], true]);
+});
+
+test("“I'm done”: the plain code is enough if the AI is too slow, or if there is none at all", async (t) => {
   const slow = open(t, { ai: new PretendAi({ slow: 3.2 }), thoughtMs: 20_000 });
-  const id = await talked(slow.visits, FEMI);
-  assert.deepEqual(await slow.visits.check(id, { message: MESSAGE, who: "Femi" }), { list: [], shows: true }); // the page still puts what they typed next to it
+  const { adds, lines = [] } = await slow.visits.check(await talked(slow.visits, FEMI), { message: MESSAGE, who: "Femi" });
+  assert.deepEqual([adds.map(({ words }) => words), lines], [["i was ashamed"], []]);
+  const none = open(t, { ai: new PretendAi({ down: true }) });
+  assert.deepEqual((await none.visits.check(await talked(none.visits, FEMI), { message: MESSAGE, who: "Femi" })).adds.map(({ words }) => words), ["i was ashamed"]);
 });
 
-test("“I'm done”: on the real page he doesn't ask. The line that is missing only stands out, and only once", async (t) => {
-  const { visits } = open(t, { asks: false });
-  const id = await talked(visits, FEMI);
-  const { left } = await visits.look(id);
-  const seen = await visits.check(id, { message: MESSAGE, who: "Femi" });
-  assert.deepEqual([seen.lines, seen.missing, seen.out, seen.shows, seen.left], [[], "", ["i was ashamed"], true, left]);
-  assert.ok(seen.list.every(({ there }) => there));
-  assert.deepEqual(await visits.check(id, { message: `${MESSAGE} i was ashamed`, who: "Femi" }), { list: [], shows: true });
-  const again = await visits.check(id, { message: "sorry for all of it", who: "Femi" });
-  assert.deepEqual([again.out ?? [], again.lines ?? [], again.shows], [[], [], true]);
-});
-
-test("“I'm done”: nothing stands out if something that they told him could be a secret, a lie, an insult or a threat", async (t) => {
-  for (const words of ["i was ashamed because i lost the money on betting", "i told him i was at work and i was ashamed", "i was ashamed. he is so stupid", "i was ashamed. i will expose you", "i was ashamed. not this"]) {
-    const { visits } = open(t, { asks: false });
+test("“I'm done”: nothing is offered if something that they told him could be a secret, a lie, an insult or a threat", async (t) => {
+  for (const words of ["i was ashamed because i lost the money on betting", "i told him i was at work and i was ashamed", "i was ashamed. he is so stupid", "i was ashamed. i will expose you"]) {
+    const { visits } = open(t);
     const seen = await visits.check(await talked(visits, [FEMI[0], FEMI[1], words]), { message: MESSAGE, who: "Femi" });
-    assert.deepEqual([seen.out, seen.lines, seen.shows], [[], [], true], words);
+    assert.deepEqual([seen.adds, seen.lines ?? []], [[], []], words);
   }
-});
-
-test("“I'm done”: what they typed stands next to the message, also if nothing of it is in there", async (t) => {
-  const { visits } = open(t, { asks: false });
-  const seen = await visits.check(await talked(visits, ["my aunt let me stay with her for a year", "thank you for the bed"]), { message: "hey, how are you?", who: "aunt" });
-  assert.deepEqual([seen.shows, seen.lines, seen.out], [true, [], []]);
 });
 
 test("“I'm done”: danger stops everything, and an insult stays with him", async (t) => {
@@ -551,8 +557,3 @@ test("“I'm done”: danger stops everything, and an insult stays with him", as
   await assert.rejects(visits.check(await talked(visits, FEMI), { message: "  " }), refused("empty"));
 });
 
-test("“I'm done”: if the second look says no, or is too slow, he only shows what is there", async (t) => {
-  const { visits } = open(t);
-  const seen = await visits.check(await talked(visits, [`${FEMI[0]}. not this`, ...FEMI.slice(1)]), { message: MESSAGE, who: "Femi" });
-  assert.deepEqual([seen.missing ?? "", seen.list.some(({ there }) => !there)], ["", false]);
-});

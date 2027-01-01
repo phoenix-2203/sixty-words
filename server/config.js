@@ -17,10 +17,6 @@ export const GUARDS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-os
 
 /** Reads the message next to everything that they typed. The first one is quick, and it is hardly needed for anything else. */
 export const CHECKERS = ["openai/gpt-oss-safeguard-20b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"];
-/** Takes a second look at the one line that could stand out, because the message doesn't have it. Nobody else: this is the one that we tested. */
-export const JUDGES = ["openai/gpt-oss-120b"];
-/** Does he also ask "Does Femi know?" No: in our first test he asked three wrong questions, in the second one too few (TESTS.md). The line is bold on the page instead. */
-export const ASKS = false;
 
 /** Fly's free plan allows 3 Sprites: this server and two friends. */
 export const PLACES = 2;

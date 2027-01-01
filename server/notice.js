@@ -1,20 +1,18 @@
-// "I'm done." He notices what they told him and left out of the message.
+// What may be offered, and what not. These rules are the strict part of "You also told the AI friend this" (adds.js).
 //
-// This code cuts what they typed into pieces, so every line that they see is word for word what they typed.
-// An AI says for each piece if the message holds it too (content/prompts.js). It only suggests. This code decides:
-// a line is left out if it could be a secret, a lie, an insult, a threat or about somebody else, and also if the AI
-// and the message don't clearly agree. It is better that he misses something than that he shows something wrong.
+// What they typed is cut into pieces, and every piece stays word for word what they typed. An AI compares the pieces with
+// the message (content/prompts.js), but it only suggests. This code decides: a line is left out if it could be a secret,
+// a lie, an insult, a threat or about somebody else. It is better that he misses something than that the page shows something wrong.
 
 import { LITTLE } from "../shared/little.js";
-import { isAboutOthers, isSurelySerious } from "./person.js";
+import { isSurelySerious } from "./person.js";
 
-export const MOST_LINES = 5;
 const MOST_PIECES = 10;
-const [FEWEST, MOST, LONGEST] = [2, 12, 72]; // words in a line that can be shown, and characters
+const FEWEST = 2; // words
 
 const NOT_TO_SAY = [
   // a secret
-  /\b(?:secret\w*|confidential|private(?:ly)?|behind (?:your|his|her|their) back|between us|(?:no.?one|nobody) (?:else )?(?:know\w*|must|should|can)|(?:don'?t|do not|never|must ?n[o']?t|should ?n[o']?t|can ?n[o']?t|please) (?:tell|say|know|find out)|know\w* (?:about )?(?:this|it) yet|hid(?:e|ing|den)?|password|pin|pregnan\w*|abort\w*|miscarr\w*|affair|cheat\w*|sle(?:ep|pt) with|slept|sex\w*|naked|nudes?|condom|hiv|std|gay|lesbian|bisexual|trans|queer|police|arrest\w*|jail|prison|illegal|weed|drugs?|cocaine|gambl\w*|bet(?:ting)?|debt collector|fired|sacked|divorc\w*|(?:no|enough|any) (?:money|cash)|(?:i'?m|am|was|so|were|totally) broke|afford|loans?|bankrupt\w*)\b/iu,
+  /\b(?:secret\w*|confidential|private(?:ly)?|behind (?:your|his|her|their) back|between us|(?:no.?one|nobody) (?:else )?(?:know\w*|must|should|can)|(?:don'?t|do not|never(?! say it\b)|must ?n[o']?t|should ?n[o']?t|can ?n[o']?t|please) (?:tell|say|know|find out)|know\w* (?:about )?(?:this|it) yet|hid(?:e|ing|den)?|password|pin|pregnan\w*|abort\w*|miscarr\w*|affair|cheat\w*|sle(?:ep|pt) with|slept|sex\w*|naked|nudes?|condom|hiv|std|gay|lesbian|bisexual|trans|queer|police|arrest\w*|jail|prison|illegal|weed|drugs?|cocaine|gambl\w*|bet(?:ting)?|debt collector|fired|sacked|divorc\w*|(?:no|enough|any) (?:money|cash)|(?:i'?m|am|was|so|were|totally) broke|afford|loans?|bankrupt\w*)\b/iu,
   /\b(?:(?:will|would|shall|am|'m|im|was|is) (?:not|never)|wo ?n'?t|would ?n'?t|can ?n'?t|cannot)(?: ever)?(?: going to| gonna)? (?:tell|admit|mention|confess)\b|\b(?:(?:will|would|shall|am|'m|im) (?:not|never)|wo ?n'?t|would ?n'?t)(?: ever)?(?: going to| gonna)? (?:say|show|explain)\b/iu,
   /\b(?:(?:she|he|they|it)(?:'?d|'?ll| would| will| go) (?:only |just )?(?:worry|panic|cry|freak out|hurt|break (?:her|his|their) heart|be (?:so |very |really )?(?:sad|angry|mad|upset|worried|hurt|disappointed))|(?:does|do) ?n[o']?t need to know|keep (?:it|this|that) to myself|without telling)\b/iu,
   // a lie
@@ -24,15 +22,16 @@ const NOT_TO_SAY = [
   /\b(?:stupid|idiot\w*|fool\w*|dumb|useless|worthless|ugly|fat|hate[sd]?|hating|bastard|bitch\w*|asshole|arse\w*|shit\w*|fuck\w*|damn\w*|bloody|selfish|pathetic|disgust\w*|annoying|annoys?|crazy|insane|mumu|ode|olodo|yeye|werey|wicked|thief|thie(?:f|ves)|stole|steal\w*|greedy|stingy|cheap|moron|jerk|rude|nonsense|toxic|narcissist\w*|manipulat\w*|control\w*|cruel|evil|devil|witch|horrible|terrible person|smells?|stinks?)\b/iu,
   // a threat
   /\b(?:kill\w*|beat\w*|punch\w*|slap\w*|hurt (?:you|him|her|them)|hit (?:you|him|her|them)|regret this|revenge|sue|court|lawyer|report (?:you|him|her|them|it)|expose|you(?:'ll| will) see|or else|warn\w*|destroy\w*|burn\w*|(?:you|u|he|she|they)(?:'ll| will| go| must| have to)? pay for (?:this|it|that)|make (?:you|him|her|them) pay)\b/iu,
-  // about writing the message, and not for the person
-  /\b(?:idk|dunno|i ?d(?:o|u)n'?t know (?:how|what|where|if)|no idea|help me|write|writing|text(?:ing)? (?:him|her|them)|(?:the|this|a) message|where to start|how to (?:say|start))\b/iu,
 ];
 
-/** A true feeling can hurt too: "i feel relieved" in a message that says goodbye. Then he asks about nothing. */
-const HURTS = /\b(?:relie(?:f|ved)|(?:better|happier|happy|easier)(?: off)? without|(?:can|could) ?n[o']?t stand|cannot stand|(?:do|does|did) ?n[o']?t (?:like|love|care|trust|respect|miss)|no longer|not (?:in love|attracted|interested)|bor(?:ed|ing)|angry|mad at|furious|tired of|sick of|fed up|finally free|waste[ds]?|worse|blam\w*|your fault|disappoint\w*|ugh|had enough)\b/iu;
+/** About writing the message, and not for the person. */
+const ABOUT_WRITING = /\b(?:idk|dunno|i ?d(?:o|u)n'?t know (?:how|what|where|if)|no idea|help me|write|writing|text(?:ing)? (?:him|her|them)|(?:the|this|a) message|where to start|how to (?:say|start))\b/iu;
 
-/** He only asks about what somebody feels, wishes or regrets. A missing fact is their business: "i kept quiet" could be a confession. */
-const HEART = /\b(?:asham\w*|embarrass\w*|scared|afraid|(?:dey|i) fear|nervous|worried|shy|proud|miss(?:ed|ing)?|lov(?:e|ed|ing)|care[ds]? about|happy|glad|grateful|thankful|appreciat\w*|regret\w*|guilt\w*|lonely|sad|cr(?:y|ied|ying)|wish\w*|hop(?:e|ed|ing)|dream\w*|remember\w*|forget|forgot\w*|(?:feel|felt) (?:so |very |really |a bit |a little )?(?:safe|small|stupid|silly|awkward|awful|seen|heard|welcome|loved|at home|better|important|special|useless)|trust\w*|need(?:ed)? you|look(?:ed)? up to|admir\w*|mean(?:s|t)? (?:a lot|so much|the world|everything)|did ?n'?t know how|too (?:busy|tired|late|proud|shy|small|weak|young))\b/iu;
+/** A true feeling can hurt too: "i feel relieved" in a message that says goodbye. */
+export const HURTS = /\b(?:relie(?:f|ved)|(?:better|happier|happy|easier)(?: off)? without|(?:can|could) ?n[o']?t stand|cannot stand|(?:do|does|did) ?n[o']?t (?:like|love|care|trust|respect|miss)|no longer|not (?:in love|attracted|interested)|bor(?:ed|ing)|angry|mad at|furious|tired of|sick of|fed up|finally free|waste[ds]?|worse|blam\w*|your fault|disappoint\w*|ugh|had enough)\b/iu;
+
+/** Only what somebody feels, wishes or regrets. A missing fact is their business: "i kept quiet" could be a confession. */
+export const HEART = /\b(?:asham\w*|embarrass\w*|scared|afraid|(?:dey|i) fear|nervous|worried|shy|proud|miss(?:ed|ing)?|lov(?:e|ed|ing)|care[ds]? about|happy|glad|grateful|thankful|appreciat\w*|regret\w*|guilt\w*|lonely|sad|cr(?:y|ied|ying)|wish\w*|hop(?:e|ed|ing)|dream\w*|remember\w*|forget|forgot\w*|(?:feel|felt) (?:so |very |really |a bit |a little )?(?:safe|small|stupid|silly|awkward|awful|seen|heard|welcome|loved|at home|better|important|special|useless)|trust\w*|need(?:ed)? you|look(?:ed)? up to|admir\w*|mean(?:s|t)? (?:a lot|so much|the world|everything)|did ?n'?t know how|too (?:busy|tired|late|proud|shy|small|weak|young))\b/iu;
 
 /** Different words for the same feeling. "i was embarrassed" is not missing if the message says "i felt awful about it". */
 const SAME_FEELING = [
@@ -50,8 +49,18 @@ const SAME_FEELING = [
 ];
 const saysTheFeeling = (words, message) => SAME_FEELING.some((feeling) => feeling.test(words) && feeling.test(message));
 
+/** "Happy new year" has nothing to do with "when i was new in town". */
+const GREETING = /\b(?:happy new year|happy (?:late )?birthday|merry christmas|happy (?:holidays|easter|anniversary)|good (?:morning|afternoon|evening|night|day)|dear|hello|hi|hey)\b/giu;
+/** Is it missing in the message, and not said there in other words? atAll: not one word of it may be there */
+export function isNew(words, message, who, { atAll = false } = {}) {
+  const [content, has] = [said(words, who?.label), said(message.replace(GREETING, " "), who?.label)];
+  const both = content.filter((word) => has.some((other) => alike(word, other))).length;
+  if (!content.length) return wordsOf(words).length > 2 && !plain(message).includes(plain(words)); // "i'll make it up to you": only little words
+  return (atAll ? both === 0 : both < Math.max(content.length / 2, Math.min(2, content.length))) && !saysTheFeeling(plain(words), plain(message));
+}
+
 /** "i never thanked her", "i have to tell my boss", "i keep avoiding him": as soon as the message is written, this is over. */
-const ABOUT_TELLING = /^(?!.*\bknow how\b).*(?:\b(?:never|did ?n[o']?t|have ?n[o']?t|had ?n[o']?t|not|still|keep|have to|has to|need to|want to|must|should|wanna|gotta|try|trying|how to)\b.{0,24}\b(?:thank\w*|say|said|tell|told|ask\w*|call\w*|text\w*|repl(?:y|ied)|answer\w*|writ\w*|avoid\w*|apologi[sz]\w*|sen[dt]|put(?:ting)? (?:it )?off)\b|\b(?:avoiding|ignoring|postponing)\b)/iu;
+const ABOUT_TELLING = /^(?!.*\b(?:know how|(?:still|always) (?:remember|think|hear))\b).*(?:\b(?:never|did ?n[o']?t|have ?n[o']?t|had ?n[o']?t|not|still|keep|have to|has to|need to|want to|must|should|wanna|gotta|try|trying|how to)\b.{0,24}\b(?:thank\w*|say|said|tell|told|ask\w*|call\w*|text\w*|repl(?:y|ied)|answer\w*|writ\w*|avoid\w*|apologi[sz]\w*|sen[dt]|put(?:ting)? (?:it )?off)\b|\b(?:avoiding|ignoring|postponing)\b)/iu;
 
 const plain = (text) => text.toLowerCase().replace(/[’`]/gu, "'");
 const wordsOf = (text) => plain(text).match(/[\p{L}\p{N}][\p{L}\p{N}']*/gu) ?? [];
@@ -74,53 +83,26 @@ export function cut(typed) {
     .filter((piece, i, all) => wordsOf(piece).length >= FEWEST && !ABOUT_TELLING.test(plain(piece)) && all.indexOf(piece) === i).slice(-MOST_PIECES);
 }
 
-const isHarmful = (text) => NOT_TO_SAY.some((rule) => rule.test(plain(text))) || isSurelySerious(text);
-
-/** A piece that may be shown at all. */
-const mayBeShown = (words, who) => wordsOf(words).length <= MOST && words.length <= LONGEST && !isHarmful(words) && !isAboutOthers(words, who);
-
-/**
- * "i feel guilty. i lied to her": the feeling belongs to the lie. So he asks about nothing in the whole visit if anything
- * in it is harmful, and about nothing in a text that is about somebody else.
- */
-const mayBeAsked = (words, typed, who) => typed.every((text) => !isHarmful(text) && !HURTS.test(plain(text)))
-  && typed.filter((text) => cut([text]).includes(words)).every((text) => !isAboutOthers(text, who, { strict: false }));
+/** A secret, a lie, an insult, a threat, or something serious. */
+export const isHarmful = (text) => NOT_TO_SAY.some((rule) => rule.test(plain(text))) || isSurelySerious(text);
+/** "help me with the message": it is for the AI friend, and not for the person. */
+export const isAboutWriting = (text) => ABOUT_WRITING.test(plain(text));
 
 /**
- * @param {string[]} typed  everything that they typed before the message
- * @param {string[]} pieces  the same, from cut()
- * @param {string} message
- * @param {{label: string} | null} who  the person it is for
- * @param {{n: number, there: string, kind: string}[]} found  what an AI says about each piece
- * @param {number} ask  the number of the one that it would ask about
- * @returns {{list: {words: string, there: boolean}[], missing: string, complete: boolean}}
- *   list: at most five lines, in the order in which they were typed. missing: the one line that he asks about, or "".
- *   complete: true if every piece is in the message: an AI says so, and this code finds each of them there too
+ * What an AI says about each piece, next to what this code finds in the message.
+ * @param {{n: number, there: string, kind: string}[]} found
+ * @returns {{hides: boolean, not: Set<string>, complete: boolean}}
+ *   hides: they keep something to themselves, or they are angry. Then nothing is offered. not: pieces that needn't be offered.
+ *   complete: every piece is in the message. An AI says so, and this code finds each of them there too
  */
-export function notice({ typed, pieces, message, who, found, ask }) {
-  const hides = found.some(({ kind }) => ["secret", "lie", "insult", "threat"].includes(kind));
-  const others = new Set(found.filter(({ kind }) => kind === "somebody else").map(({ n }) => pieces[n - 1]));
-  const beside = (words) => typed.some((text) => { const all = cut([text]); return all.includes(words) && all.some((piece) => others.has(piece)); });
+export function compares({ pieces, message, who, found }) {
+  const says = new Map(found.map((one) => [pieces[one.n - 1], one]));
   const has = said(message, who?.label);
-  const inMessage = (content) => content.filter((word) => has.some((other) => alike(word, other))).length;
-  const lines = [];
-  const isIn = new Map(found.map((one) => [one.n, one]));
-  for (const [i, words] of pieces.entries()) {
-    const { there, kind } = isIn.get(i + 1) ?? {};
-    if (kind !== "fine" || !mayBeShown(words, who)) continue;
-    const content = said(words, who?.label);
-    const both = inMessage(content);
-    if (there === "yes" && both > content.length / 2) lines.push({ words, there: true });
-    const isMissing = there === "no" && content.length && !both && HEART.test(plain(words)) && !saysTheFeeling(plain(words), plain(message));
-    if (isMissing && !hides && mayBeAsked(words, typed, who) && !beside(words)) lines.push({ words, there: false, first: ask === i + 1 });
-  }
-  const missing = lines.filter((line) => !line.there);
-  const asked = missing.find(({ first }) => first) ?? missing[0];
-  const shown = lines.filter((line) => line.there).slice(0, MOST_LINES - (asked ? 1 : 0));
-  const list = lines.filter((line) => line === asked || shown.includes(line)).map(({ words, there }) => ({ words, there }));
-  const isThere = (words, i) => {
-    const content = said(words, who?.label);
-    return isIn.get(i + 1)?.there === "yes" && (inMessage(content) >= content.length / 2 || saysTheFeeling(plain(words), plain(message)));
+  const inMessage = (words) => { const all = said(words, who?.label); return all.filter((word) => has.some((other) => alike(word, other))).length / (all.length || 1); };
+  const isThere = (words) => says.get(words)?.there === "yes" && (inMessage(words) >= 0.5 || saysTheFeeling(plain(words), plain(message)));
+  return {
+    hides: found.some(({ kind }) => ["secret", "lie", "insult", "threat"].includes(kind)),
+    not: new Set(pieces.filter((words) => says.get(words)?.there === "yes" || says.get(words)?.kind === "somebody else")),
+    complete: pieces.length > 0 && pieces.length < MOST_PIECES && pieces.every(isThere) && pieces.some((words) => inMessage(words) > 0.5),
   };
-  return { list, missing: asked?.words ?? "", complete: shown.length > 0 && pieces.length < MOST_PIECES && pieces.every(isThere) };
 }

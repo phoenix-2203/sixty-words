@@ -1,7 +1,7 @@
 // Many visitors who press everything in any order and type anything. No Fly and no AI: folders and the stand-in.
 // It looks for things that must never happen, whatever people do.
 //
-//   node checks/random.js [how many visits] [seed] [asks]     asks: he may ask about a missing line, as in test/visits.test.js
+//   node checks/random.js [how many visits] [seed]
 
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -15,8 +15,7 @@ import { Mind } from "../server/mind.js";
 import { Refusal, Visits } from "../server/visits.js";
 import { countWords } from "../shared/words.js";
 
-const [howMany = "500", seed = String(Date.now() % 100_000), asks = ""] = process.argv.slice(2);
-const ASKS = asks === "asks";
+const [howMany = "500", seed = String(Date.now() % 100_000)] = process.argv.slice(2);
 let state = Number(seed);
 const random = () => { state = (state * 1_103_515_245 + 12_345) % 2_147_483_648; return state / 2_147_483_648; };
 const oneOf = (list) => list[Math.floor(random() * list.length)];
@@ -37,7 +36,7 @@ sprites.run = (...what) => (random() < 0.01 ? Promise.reject(Object.assign(new E
 const visits = new Visits({
   sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: ["one"], guards: ["one"] }),
   limits: new Limits({ file: join(folder, "today.json"), perDay: 1e9, perBrowser: 1e9, perAddress: 1e9 }), sent: new Sent({ file: join(folder, "sent.json") }),
-  awake: { hold() {}, release() {} }, places: 30, quietMinutes: 10, pollMs: 1, random, asks: ASKS,
+  awake: { hold() {}, release() {} }, places: 30, quietMinutes: 10, pollMs: 1, random,
 });
 
 const wrong = [];
@@ -116,11 +115,11 @@ async function visitor(number) {
     if (["tell", "trick"].includes(what) && answer) typed.push(words);
     if (!answer || what === "proof") continue;
     must(what !== "sent", "“I sent it” before the end");
-    for (const line of answer.list ?? []) must(typed.some((one) => one.replace(/\s+/gu, " ").includes(line.words)), `nobody typed: ${line.words}`);
-    must(!answer.missing || answer.list.some((line) => !line.there && line.words === answer.missing), `he asks about ${answer.missing}`);
-    must(ASKS || !answer.missing, "he asks about a line, and he may not");
-    for (const line of answer.out ?? []) must(answer.shows && typed.some((one) => one.replace(/\s+/gu, " ").includes(line)), `nobody typed what stands out: ${line}`);
-    if (answer.out?.length) ends["(a line stood out)"] = (ends["(a line stood out)"] ?? 0) + 1;
+    for (const { words, from } of answer.adds ?? []) {
+      must(typed.some((one) => one.replace(/[’`]/gu, "'").replace(/\s+/gu, " ").includes(from)), `nobody typed what the page offers: ${from}`);
+      must(!/\b(?:he|she|him|his|her|they|them)\b/iu.test(words), `offered, and not turned to them: ${words}`);
+      ends["(a line was offered)"] = (ends["(a line was offered)"] ?? 0) + 1;
+    }
     if (what === "check" && !answer.care && !answer.lines) continue; // he says nothing
     if (what === "look") { must(answer.left === 60 - said, `after a reload he has ${answer.left} words`); continue; }
     if (answer.care) return void (visits.leave(first.id), ends.help = (ends.help ?? 0) + 1);

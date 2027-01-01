@@ -37,14 +37,16 @@ for (const [id, story] of Object.entries(STORIES)) {
   }
   steps.push({ message: story.message });
   const seen = await call(`${visit}/check`, { message: story.message, who });
-  const { list, lines = [], left = steps.findLast((step) => step.he).left, missing = "", shows = false, out = [] } = seen;
-  steps.push({ done: { list, lines, left, missing, shows, out, plan: answer.plan } });
-  const end = await call(`${visit}/finish`, { message: missing ? addTo(story.message, missing) : story.message, who });
+  const { adds, lines = [], left = steps.findLast((step) => step.he).left, serious } = seen;
+  steps.push({ done: { adds, lines, left, serious, plan: answer.plan } });
+  const [first] = adds; // the example taps the first one
+  if (first) steps.push({ add: first.words });
+  const end = await call(`${visit}/finish`, { message: first ? addTo(story.message, first.words) : story.message, who });
   const { proof } = await call(`${visit}/proof`);
   if (!proof) throw new Error(`${id}: nobody has confirmed that his computer is gone`);
   steps.push({ end: { name: end.who?.label ?? who, letter: end.letter, seconds: proof.seconds } }, { next: end.who ?? whoIn(end.letter) });
   runs[id] = steps;
-  console.log(id, "seen:", list.length, "missing:", missing || "-", "bold:", out[0] ?? "-", "gone after", proof.seconds, "s");
+  console.log(id, "offered:", adds.map(({ words }) => words).join(" + ") || "-", "gone after", proof.seconds, "s");
 }
 
 const day = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Africa/Lagos" });

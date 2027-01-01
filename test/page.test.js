@@ -14,14 +14,16 @@ const example = file("example.js");
 const puts = (code, box) => [...code.matchAll(new RegExp(`(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(?:value|textContent|innerHTML|innerText|defaultValue)\\s*([+*/?&|-]*=)(?!=)\\s*([^;\\n]+)|(?:\\b${box}|\\$\\("#${box}"\\))\\s*\\.\\s*(setRangeText|append|prepend|replaceChildren|insertAdjacent\\w+|setAttribute)`, "gu"))].map(([, how, value, other]) => (other ? other : how === "=" ? value.trim() : `${how} ${value}`));
 
 test("his words can never get into your message box: the page only puts your own words there", () => {
-  // nothing, what you typed before a reload, what you told him (in a ready story: its text), and what you told him and left out
-  const allowed = ['""', 'before.message ?? ""', "story() ? exampleText() : now.own", "addTo(message.value, now.missing)"];
+  // nothing, what you typed before a reload, what you told him (in a ready story: its text), and a line of yours that you have tapped
+  const allowed = ['""', 'before.message ?? ""', "story() ? exampleText() : now.own", "isIn ? without : addTo(message.value, words)"];
   assert.match(app, /const story = \(\) => STORIES\[now\.story\];/u); // only from shared/stories.js, and then the page says "Example"
   assert.match(app, /\$\("#story"\)\.hidden = !story\(\);/u);
   const found = scripts.filter((name) => name !== "example.js").flatMap((name) => puts(file(name), "message"));
   assert.deepEqual([...new Set(found)].sort(), [...allowed].sort());
   assert.deepEqual([...new Set(puts(app, "now").concat([...app.matchAll(/now\.own\s*([+?&|]*=)(?!=)\s*([^;]+);/gu)].map(([, how, value]) => (how === "=" ? value.trim() : how))))].sort(), ['""', "words"]);
-  assert.deepEqual([...app.matchAll(/now\.missing\s*=(?!=)\s*([^;]+);/gu)].map(([, value]) => value), ['now.slips.some((text) => text.replace(/\\s+/gu, " ").includes(missing)) ? missing : ""']);
+  // The lines to tap: only if you have typed them, and the text comes from the button that you have tapped
+  assert.match(app, /const mine = \[\.\.\.now\.slips, now\.plan\?\.answer \?\? ""\][\s\S]{0,120}const own = adds\.filter\(\(\{ from \}\) => mine\.some\(\(text\) => text\.includes\(from\)\)\);/u);
+  assert.match(app, /const chip = target\.closest\("button"\);\s+if \(!chip\) return;\s+const words = chip\.textContent,/u);
   // The check itself has to notice it if somebody lets him write.
   for (const trick of ['message.value = now.line;', '$("#message").value = now.line;', "message.value += line;", 'message.setRangeText(line);', "message.textContent = line;"]) assert.ok(puts(trick, "message").some((value) => !allowed.includes(value)), trick);
   // The example types its own story. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.
@@ -89,7 +91,7 @@ test("the free copy for GitHub Pages has every file that it asks for, and says t
   const copy = inCopy("index.html");
   assert.match(copy, /<html lang="en" data-copy>/u);
   assert.match(copy, /The AI friend can't come here, and nothing that you type is sent/u);
-  assert.doesNotMatch(copy, /sprites\.app|An AI reads this, at the company Groq/u);
+  assert.doesNotMatch(copy, /sprites\.app|An AI reads this/u);
   const asked = [...copy.matchAll(/(?:src|href)="([^"#:]+)"/gu)].map(([, name]) => name);
   for (const css of ["tokens.css", "style.css"]) asked.push(...[...inCopy(css).matchAll(/url\(["']?([^)"']+)["']?\)/gu)].map(([, name]) => name).filter((name) => !name.startsWith("data:")));
   for (const script of [...scripts, ...readdirSync(join(folder, "shared")).map((name) => `shared/${name}`)]) asked.push(...[...inCopy(script).matchAll(/(?:from |import\()"(\.[^"]+)"/gu)].map(([, name]) => join(script, "..", name)));
@@ -134,7 +136,8 @@ test("the true sentence before you send: it fits the message, or there is none, 
     kind("i need to tell my boss i'm quitting", "i'm leaving at the end of the month"),
     kind("my brother is getting married"), kind("she paid for my exam"), kind("my neighbour's music is too loud", "please turn it down after 10"), kind(""),
   ], ["ask", "ask", "ask", "no", "no", "thanks", "miss", "miss", "honest", "honest", "honest", null, null, null, null]);
-  for (const [found, address] of Object.values(FACTS)) {
+  for (const [afraid, found, address] of Object.values(FACTS)) {
+    assert.match(afraid, /^Afraid .*\?$/u); // it says why this note is there
     assert.match(found, /^[a-z].*\.$/u);
     assert.match(address, /^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov|www\.apa\.org|news\.uchicago\.edu)\//u);
   }
