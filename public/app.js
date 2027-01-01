@@ -14,6 +14,7 @@ import { STARTS, what } from "./what.js";
 import { addTo } from "./shared/add.js";
 import { hello } from "./shared/hello.js";
 import { hisWordsIn } from "./shared/his-words.js";
+import { theySay } from "./shared/they-say.js";
 import { TIMES, choices } from "./shared/times.js";
 import { SHEET, countWords, isToThem } from "./shared/words.js";
 
@@ -171,6 +172,13 @@ function helpAbove() {
   if (near) $("#real-help").hidden = true;
 }
 
+/** He looks at what you type, as somebody does who is curious. */
+addEventListener("input", ({ target }) => {
+  if (!target.matches?.("#say, #message")) return;
+  const line = target.value.slice(0, target.selectionStart).split("\n").at(-1).length % 40;
+  desk.street.looks(line / 20 - 1, 1);
+});
+
 /** On a phone this would open the keyboard over his words, so there you tap the box yourself. */
 function focusOn(box) {
   if (!watching && !matchMedia("(hover: none)").matches) box?.focus({ preventScroll: true });
@@ -235,7 +243,8 @@ async function step(action, words, safe = false) {
     now.told++;
     ask(desk.part === "listen" ? "listen" : "talk", "");
     desk.slip(words);
-    desk.street.says(couldSay(words, asked));
+    const reply = theySay(words, asked); // what you are afraid of comes out of their window
+    desk.street.says(reply && now.who ? { to: them(now.who.label), text: reply } : null);
     desk.aside("He's reading", "reads");
   }
   busy(true);
@@ -263,6 +272,9 @@ function hear({ lines, tickets, left, phase, who: person, easy, more, went, refu
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
   else desk.aside("He shakes his head and saves his words.", "shakes");
+  if (refused && lines.length) desk.street.feels("no", 900);
+  desk.street.home(Boolean(person) && !serious && !afraid && phase !== "listen");
+  desk.street.looks(phase === "write" ? 0.9 : 0, phase === "write" ? -0.2 : 0); // "Tell Femi." He looks at the window
   said(lines, tickets);
   if (refused) $("[data-does=refuse]").textContent = AGAIN;
   if (phase === "write") {
@@ -272,14 +284,6 @@ function hear({ lines, tickets, left, phase, who: person, easy, more, went, refu
   }
   ask(phase);
   fillsIn();
-}
-
-/** "she will say it's too late": what you are afraid of, as if it came out of their window. Only if it is short. */
-const THEY_SAY = /^\W*(?:that )?(?:he|she|they|it)(?:['’](?:ll|d)|\s+(?:will|would|might|may|could|can|go))?\s+(?:just |probably |only )?(?:say|tell me|reply|answer)s?(?: that)?[\s,:“"]+/iu;
-function couldSay(words, asked) {
-  if (!/^What's the worst/u.test(asked) && !(/^What stops you/u.test(asked) && THEY_SAY.test(words))) return null;
-  const text = words.replace(THEY_SAY, "").replace(/["”]+$/u, "").trim();
-  return text && text.length < 34 ? { to: now.who ? them(now.who.label) : "them", text } : null;
 }
 
 /** What he has just said. It can also be heard, if the server has a voice for him. */
@@ -414,6 +418,8 @@ const DONE = "I'm done";
 function shows({ adds = [], lines = [], tickets, left = desk.left, serious = now.serious || now.unread }) {
   now.his.push(...lines);
   desk.stage = "ready";
+  desk.edited = false;
+  desk.street.looks();
   sayIt();
   offers(adds);
   facts(serious);
@@ -434,20 +440,22 @@ function offers(adds) {
   const own = adds.filter(({ from }) => mine.some((text) => text.includes(from)));
   $("#more .quiets").replaceChildren(...own.map(({ words }) => Object.assign(document.createElement("button"), { type: "button", textContent: words, ariaPressed: "false" })));
   const turned = own.some(({ words, from }) => words !== from);
-  $("#more .small").textContent = `These are your own words${turned ? `, turned to them: “${turnedFrom(own)}” is now “you”` : ""}.`;
+  $("#more .small").textContent = turned ? `These are your own words. Only “${turnedFrom(own)}” is now “you”.` : "";
 }
 /** Which word has become "you"? The first one that is not in the new line any more. */
 const turnedFrom = (own) => own.flatMap(({ words, from }) => (from.match(/\b(?:he|she|they|him|her|them|his|their)\b/giu) ?? []).filter((word) => !new RegExp(`\\b${word}\\b`, "iu").test(words)))[0]?.toLowerCase() ?? "she";
 $("#more .quiets").addEventListener("click", ({ target }) => {
   const chip = target.closest("button");
   if (!chip) return;
-  const words = chip.textContent, without = message.value.replace(new RegExp(`[.]?\\s*${words.replace(/[\\^$.*+?()[\]{}|/-]/gu, "\\$&")}`, "u"), "");
-  const isIn = chip.ariaPressed === "true";
-  message.value = isIn ? without : addTo(message.value, words);
-  chip.ariaPressed = String(!isIn);
+  const words = chip.textContent, before = message.value.trimEnd(), isIn = before.includes(words);
+  message.value = isIn ? before.replace(chip.dataset.added ?? words, "") : addTo(message.value, words);
+  if (!isIn) chip.dataset.added = message.value.slice(before.length); // with the full stop before it, if it needed one
+  marks();
   fits(message);
   remember();
 });
+/** A line that is in your message has a tick. */
+const marks = () => { for (const chip of $("#more .quiets").children) chip.ariaPressed = String(message.value.includes(chip.textContent)); };
 
 /** "Send it" or "Copy". Only here your words leave this page, and only because you tap. He writes his letter, and goes. */
 async function takes(send) {
@@ -726,7 +734,12 @@ $("#letter").addEventListener("close", () => {
 // ---- typing ----
 
 for (const box of [say, message, $("#ask-him")]) box.addEventListener("input", () => { fits(box); remember(); });
-message.addEventListener("input", () => { if (desk.stage) desk.stage = ""; sayIt(); }); // a new text, so he hasn't read it yet
+message.addEventListener("input", () => { // a new text, so he hasn't read it yet
+  if (desk.stage === "ready") desk.edited = true;
+  else desk.stage = "";
+  sayIt();
+  marks();
+});
 say.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();

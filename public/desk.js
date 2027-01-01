@@ -34,6 +34,12 @@ export class Desk {
 
   set stage(name) {
     this.main.dataset.stage = name;
+    if (!name) this.edited = false;
+  }
+
+  /** You have changed the message after he had read it. Then he reads it again before you send it. */
+  set edited(is) {
+    this.main.toggleAttribute("data-edited", is);
   }
 
   /** Puts everything on the desk that belongs to this part of the visit, and takes the rest away. */
@@ -83,8 +89,8 @@ export class Desk {
   speak(lines, left, place = this.his) {
     const mine = ++this.#writing;
     const spans = [];
-    const glad = lines.some((line) => /^(?:See\?|Good\.|It's all there)/u.test(line));
-    this.street.feels(glad ? "happy" : "open", glad ? 3200 : 0);
+    if (lines.some((line) => /^(?:See\?|Good\.|It's all there)/u.test(line))) this.street.feels("happy", 3200);
+    else if (lines.length) this.street.feels("open");
     place.replaceChildren(...lines.map((line) => {
       const row = make("p");
       // Two short sentences: if they need two lines, each gets its own. "Don't tell me." and "Tell Femi."
@@ -116,7 +122,8 @@ export class Desk {
 
   /** What the page says about him while he is quiet. Not his words, so it costs nothing. */
   aside(text, kind) {
-    if (kind) this.street.feels(kind === "reads" ? "reads" : "no", kind === "reads" ? 0 : 900);
+    if (kind === "reads") this.street.feels("reads");
+    if (kind === "shakes") this.street.feels("no", 900);
     this.#writing++;
     this.#count(this.#left);
     this.his.classList.remove("two");

@@ -45,7 +45,7 @@ h1 { font-size: var(--size-title); line-height: 1.04; }
 #steps[hidden] { display: none; }
 #steps li { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; align-content: start; padding-top: 7px; border-top: 3px solid var(--ink-line); counter-increment: step; font-size: 14.5px; line-height: 1.24; }
 #steps li::before { content: counter(step); font-weight: 700; }
-#steps b { font-weight: 680; }
+#steps b { font-weight: 680; white-space: nowrap; }
 #steps span { grid-column: 2; }
 #steps .over { border-color: var(--ink); }
 #steps .over::before { content: "\2713"; }
@@ -62,7 +62,7 @@ h1 { font-size: var(--size-title); line-height: 1.04; }
 .under { text-align: center; text-wrap: balance; }
 #then { margin: 0; }
 @media (max-height: 690px) and (max-width: 899px) { /* a low screen: the easy starts are one row that you can push aside */
-  #desk { --windows: 122px; }
+  #desk { --windows: 118px; }
   #starts { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
   #starts .quiet { flex: none; }
 }
@@ -143,12 +143,15 @@ form { display: flex; flex-direction: column; gap: 14px; }
 :is([data-part="talk"], [data-part="write"]) #steps .over { border-color: var(--on-wall); }
 :is([data-part="talk"], [data-part="write"]) #steps [aria-current] { border-color: var(--lamp); }
 
+:is([data-part="first"], [data-part="hello"]) header .quiet { background: var(--covered); }
+
 /* his sixty words: the dots are on his screen, and here is the number */
 #sheet { position: absolute; z-index: 10; top: calc(var(--street) - 27px); left: 0; right: 0; text-align: center; font-size: 15px; font-weight: 560; line-height: 25px; }
 .count b { font: 400 25px / 1 var(--hand); }
 
+@media (max-width: 379px) { #steps li { font-size: 12.5px; column-gap: 4px; } #front p { font-size: 16.5px; } }
 @media (max-width: 899px) {
-  #desk { --street: 214px; --windows: 156px; }
+  #desk { --street: 222px; --windows: 156px; }
   #desk[data-part="first"] { --street: calc(72px + 2.08 * var(--size-title) + var(--windows)); }
   #desk[data-stage="ready"] { --street: 158px; }
   #desk[data-stage="ready"] #steps { display: none; }
@@ -195,7 +198,8 @@ form { display: flex; flex-direction: column; gap: 14px; }
 /* ---- "I'm done": is this what you want to send? ---- */
 
 #sure, #more, #fact, #ready { display: none; }
-[data-stage="ready"] :is(#slips, #ways, .rule, #then, #write > .pill) { display: none; }
+[data-stage="ready"] :is(#slips, #ways, .rule, #then) { display: none; }
+[data-stage="ready"]:not([data-edited]) #write > .pill, [data-edited] #ready { display: none !important; }
 [data-stage="ready"] :is(#sure, #fact:not(:empty)) { display: block; }
 [data-stage="ready"] :is(#more:has(button), #ready) { display: flex; flex-direction: column; gap: 10px; }
 [data-stage="ready"] #his:empty { display: none; }
@@ -204,6 +208,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #sure { position: relative; z-index: 10; font-size: 27px; line-height: 1.1; }
 #more { position: relative; z-index: 10; }
 #more p { font-size: 16.5px; line-height: 1.34; }
+#more .small:empty { display: none; }
 #more p:first-child { font-weight: 640; }
 #more .quiets { justify-content: flex-start; gap: 8px; }
 #more button { display: inline-flex; align-items: baseline; gap: 7px; max-width: 100%; min-height: 44px; padding: 9px 16px 11px 13px; border: 0; border-radius: 22px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink), 0 6px 12px -4px var(--shadow); font-size: 17px; font-weight: 560; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
@@ -331,6 +336,7 @@ dialog form { margin-top: 20px; gap: 4px; }
   /* the first page: the house on both sides of the question */
   #desk[data-part="first"] { --street: clamp(276px, 34vh, 350px); align-content: start; gap: 18px; padding-top: 0; }
   [data-part="first"] #front { position: relative; z-index: 10; height: var(--street); display: flex; flex-direction: column; justify-content: center; align-items: center; color: var(--on-wall); }
+  [data-part="first"] h1 { max-width: 11.6em; }
   [data-part="first"] #front p { max-width: 27em; margin: 14px 0 0; }
 
   /* a visit: the window on the left, and your desk on the right */

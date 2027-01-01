@@ -15,7 +15,7 @@ const puts = (code, box) => [...code.matchAll(new RegExp(`(?:\\b${box}|\\$\\("#$
 
 test("his words can never get into your message box: the page only puts your own words there", () => {
   // nothing, what you typed before a reload, what you told him (in a ready story: its text), and a line of yours that you have tapped
-  const allowed = ['""', 'before.message ?? ""', "story() ? exampleText() : now.own", "isIn ? without : addTo(message.value, words)"];
+  const allowed = ['""', 'before.message ?? ""', "story() ? exampleText() : now.own", 'isIn ? before.replace(chip.dataset.added ?? words, "") : addTo(message.value, words)'];
   assert.match(app, /const story = \(\) => STORIES\[now\.story\];/u); // only from shared/stories.js, and then the page says "Example"
   assert.match(app, /\$\("#story"\)\.hidden = !story\(\);/u);
   const found = scripts.filter((name) => name !== "example.js").flatMap((name) => puts(file(name), "message"));
@@ -23,7 +23,7 @@ test("his words can never get into your message box: the page only puts your own
   assert.deepEqual([...new Set(puts(app, "now").concat([...app.matchAll(/now\.own\s*([+?&|]*=)(?!=)\s*([^;]+);/gu)].map(([, how, value]) => (how === "=" ? value.trim() : how))))].sort(), ['""', "words"]);
   // The lines to tap: only if you have typed them, and the text comes from the button that you have tapped
   assert.match(app, /const mine = \[\.\.\.now\.slips, now\.plan\?\.answer \?\? ""\][\s\S]{0,120}const own = adds\.filter\(\(\{ from \}\) => mine\.some\(\(text\) => text\.includes\(from\)\)\);/u);
-  assert.match(app, /const chip = target\.closest\("button"\);\s+if \(!chip\) return;\s+const words = chip\.textContent,/u);
+  assert.match(app, /const chip = target\.closest\("button"\);\s+if \(!chip\) return;\s+const words = chip\.textContent, before = message\.value\.trimEnd\(\), isIn = before\.includes\(words\);/u);
   // The check itself has to notice it if somebody lets him write.
   for (const trick of ['message.value = now.line;', '$("#message").value = now.line;', "message.value += line;", 'message.setRangeText(line);', "message.textContent = line;"]) assert.ok(puts(trick, "message").some((value) => !allowed.includes(value)), trick);
   // The example types its own story. It says that it is one, nobody can touch the page meanwhile, and it never asks the server or the clipboard.
@@ -60,7 +60,7 @@ test("the visits that can be watched are whole: his words are counted, the texts
     assert.ok(seconds > 0 && all("next")[0].label, id);
     assert.equal(hisWordsIn(story.message, all("he").flat()), 0, id);
   }
-  assert.deepEqual(RUNS.owe.find((step) => step.done).done.list.map(({ words }) => words), ["i owe femi 40k", "sorry i disappeared"]);
+  assert.deepEqual([RUNS.owe.find((step) => step.done).done.adds.map(({ words }) => words), RUNS.owe.find((step) => step.add).add], [["i was ashamed"], "i was ashamed"]); // and the example taps it
   assert.equal(RUNS.thanks.find((step) => step.done).done.lines[0], "It's all there.");
 });
 

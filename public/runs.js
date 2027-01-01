@@ -65,31 +65,26 @@ export const RUNS = {
   },
   {
    "done": {
-    "list": [
+    "adds": [
      {
-      "words": "i owe femi 40k",
-      "there": true
-     },
-     {
-      "words": "sorry i disappeared",
-      "there": true
+      "words": "i was ashamed",
+      "from": "i was ashamed"
      }
     ],
     "lines": [],
     "left": 19,
-    "missing": "",
-    "shows": true,
-    "out": [
-     "i was ashamed"
-    ],
+    "serious": false,
     "plan": null
    }
   },
   {
+   "add": "i was ashamed"
+  },
+  {
    "end": {
     "name": "Femi",
-    "letter": "Here's everything I've learned. It won't take long. Ask first, and talk later. Please ask how Femi is. Bye.",
-    "seconds": 1.7
+    "letter": "You're the next one. I was told a story, and I'm not repeating it. Please ask how Femi is.",
+    "seconds": 0.3
    }
   },
   {
@@ -147,31 +142,20 @@ export const RUNS = {
   },
   {
    "done": {
-    "list": [
-     {
-      "words": "thank you for the bed and the rice",
-      "there": true
-     },
-     {
-      "words": "the rice on sunday nights",
-      "there": true
-     }
-    ],
+    "adds": [],
     "lines": [
      "It's all there."
     ],
     "left": 28,
-    "missing": "",
-    "shows": true,
-    "out": [],
+    "serious": false,
     "plan": null
    }
   },
   {
    "end": {
     "name": "your aunt",
-    "letter": "You're the next one. I was told a story, and I'm not repeating it. I'd get it wrong. Ask how their aunt is. Take your time with it.",
-    "seconds": 1
+    "letter": "Hello, you. It gets easier after the first minute. I had sixty words and spent them like a tourist. You have sixty too. Ask how their aunt is.",
+    "seconds": 0.3
    }
   },
   {
@@ -279,12 +263,10 @@ export const RUNS = {
   },
   {
    "done": {
-    "list": [],
+    "adds": [],
     "lines": [],
     "left": 11,
-    "missing": "",
-    "shows": false,
-    "out": [],
+    "serious": false,
     "plan": {
      "fear": "that they need me there",
      "answer": "then i come on sunday"
@@ -294,8 +276,8 @@ export const RUNS = {
   {
    "end": {
     "name": "your boss",
-    "letter": "Here's everything I've learned. Please ask how their boss is. Bye.",
-    "seconds": 1
+    "letter": "You're the next one. Ask how their boss is. That's all.",
+    "seconds": 0.3
    }
   },
   {
