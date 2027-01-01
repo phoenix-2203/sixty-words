@@ -10,12 +10,12 @@ import * as keep from "./keep.js";
 import { wait } from "./motion.js";
 import { canWake, remind, whenHeComes } from "./remind.js";
 import * as his from "./voice.js";
-import { STARTS, isToThem, what } from "./what.js";
+import { STARTS, what } from "./what.js";
 import { addTo } from "./shared/add.js";
 import { hello } from "./shared/hello.js";
 import { hisWordsIn } from "./shared/his-words.js";
 import { TIMES, choices } from "./shared/times.js";
-import { SHEET, countWords } from "./shared/words.js";
+import { SHEET, countWords, isToThem } from "./shared/words.js";
 
 const $ = (selector) => document.querySelector(selector);
 const [say, message, who, notice] = ["#say", "#message", "#who", "#notice"].map($);
@@ -52,7 +52,7 @@ let now = {};
 let STORIES = {}; // the ready stories. They are fetched when somebody wants one
 let visit = null; // the friend who is here. Null if there is none
 
-const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", story: "", tricked: false, gaveUp: false, comes: null });
+const blank = () => ({ id: null, part: "first", first: "", slips: [], said: [], who: null, easy: false, own: "", message: "", his: [], met: false, more: false, went: "", refused: false, unread: false, afraid: false, copied: false, shared: false, over: 0, computer: null, sent: false, missing: "", plan: null, light: false, told: 0, story: "", tricked: false, gaveUp: false, comes: null });
 const remember = () => keep.unfinished.write({ ...now, part: desk.part, say: say.value, message: message.value || now.message });
 
 // ---- the first page, or the next friend ----
@@ -97,7 +97,7 @@ async function chooses(id) {
 
 /** His question is there, and so is the answer of the story. You only tap, or you change it first. */
 function fillsIn() {
-  const answer = story()?.answers[now.slips.length - 1];
+  const answer = story()?.answers[now.told - 1];
   if (answer && desk.part === "talk" && !say.value) say.value = answer;
   fits(say);
 }
@@ -144,7 +144,7 @@ const HERE_ALONE = ["Who is it for, and what happened?", "The AI friend can't co
 const FILLED_IN = ["Filled in for this example. Just tap the button", "You can change every word", "your words"];
 /** What to write here, above the box. */
 function asksFor(part, start = "") {
-  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, went: now.went, question: now.his.at(-1), told: now.slips.join(" "), name: now.who ? them(now.who.label) : "" });
+  const [label, like, empty] = story() && !now.more ? FILLED_IN : IS_COPY && part === "first" ? HERE_ALONE : what(part, { start, more: now.more, question: now.his.at(-1), told: now.slips.join(" "), name: now.who ? them(now.who.label) : "" });
   $("#asked-for").textContent = label;
   $("#like").textContent = like;
   say.placeholder = empty;
@@ -166,7 +166,7 @@ function begins({ value }) {
 
 /** No AI has read your words for danger. Then the link to real people stands right above the box. */
 function helpAbove() {
-  const near = now.unread && ["talk", "listen", "write", "alone"].includes(desk.part);
+  const near = (now.unread || now.afraid) && ["talk", "listen", "write", "alone"].includes(desk.part);
   for (const link of document.querySelectorAll(".above")) link.hidden = !near;
   if (near) $("#real-help").hidden = true;
 }
@@ -225,6 +225,7 @@ async function step(action, words) {
   if (words) {
     if (now.easy && countWords(words) > 2 && isToThem(words)) now.own = words; // what you would say if it was easy is nearly the message
     now.slips.push(words);
+    now.told++;
     ask(desk.part === "listen" ? "listen" : "talk", "");
     desk.slip(words);
     desk.aside("He's reading", "reads");
@@ -236,6 +237,8 @@ async function step(action, words) {
     if (answer.care) return help(answer.care);
     if (answer.phase === "done") return keepsLetter(answer);
     if (words && answer.refused && now.own === words) now.own = ""; // "just write it for me" is not a message
+    if (words && answer.aside) now.slips.pop(); // what you are afraid of is between you and him. It isn't for the message
+    if (words && answer.went === "unsent") now.slips = []; // now it is about the message itself
     hear(answer);
   } catch (error) {
     if (!(error instanceof api.Refused)) throw error;
@@ -246,8 +249,8 @@ async function step(action, words) {
   }
 }
 
-function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread }) {
-  Object.assign(now, { who: person, easy, more, went, unread, refused: now.refused || Boolean(refused) });
+function hear({ lines, tickets, left, phase, who: person, easy, more, went, refused, unread, afraid, light, plan }) {
+  Object.assign(now, { who: person, easy, more, went, unread, afraid, light, plan: plan ?? null, refused: now.refused || Boolean(refused) });
   if (["good", "bad", "heard", "unclear"].includes(went)) keep.letter.write(null); // he has asked, and you have answered
   now.his.push(...lines);
   if (lines.length) desk.speak(lines, left);
@@ -291,6 +294,27 @@ function startWriting() {
   if (desk.part !== "write") paper(now.who);
 }
 
+/** One true sentence that fits your message, with the study it comes from. Not on a serious day, and not if no AI has read what you typed. */
+async function facts() {
+  $("#fact").hidden = true;
+  const fact = now.light && !now.unread && (await import("./facts.js")).factFor([now.first, ...now.slips]);
+  if (!fact) return;
+  const [found, address] = fact;
+  $("#fact").replaceChildren(`In experiments, ${found} `, Object.assign(document.createElement("a"), { href: address, target: "_blank", rel: "noopener noreferrer", textContent: "The study" }));
+  $("#fact").hidden = false;
+}
+
+/** What you are afraid of, and what you would say then. Both are your own words, and they stay beside you until the end. */
+function plans() {
+  const line = (label, words) => {
+    const span = document.createElement("span");
+    span.append(Object.assign(document.createElement("b"), { textContent: label }), ` “${words}”`);
+    return span;
+  };
+  const both = () => [line("If this comes back:", now.plan.fear), line("You say:", now.plan.answer)];
+  for (const place of document.querySelectorAll(".plan")) place.replaceChildren(...(now.plan ? both() : []));
+}
+
 const AGAIN = "Ask the AI again"; // he has said no
 
 /**
@@ -317,6 +341,8 @@ function paper(person) {
   $("[data-does=refuse]").textContent = now.refused ? AGAIN : "Make the AI write it";
   $("[data-does=cant]").textContent = `I can't tell ${short(person?.label)}`;
   sayIt(person);
+  plans();
+  facts();
   desk.show("write");
   helpAbove();
   fits(message);
@@ -513,6 +539,7 @@ function showTheEnd({ first, slips, message: words, name, met, his = [], letter,
   $("#meet").textContent = letter ? "Meet the next AI friend" : "Another message";
   $("#last [data-does=letter]").hidden = !letter;
   $("#copied").textContent = status || (now.sent ? SENT : letter && !watching ? didYou() : ""); // after a reload too
+  plans();
   $("#proof").textContent = gone ? IS_GONE(gone) : "";
   notice.hidden = true;
   desk.show("last");
@@ -624,8 +651,9 @@ async function watch(id = "owe", why = "") {
   $("#example p").textContent = `${why}A real visit, ${why ? "written down on " : ""}${DAY}`;
   $("#example .quiet").textContent = "Stop";
   await play(RUNS[id], {
-    desk, ask, paper, adds,
-    shows: (seen, slips) => { now.slips = slips; return shows(seen); },
+    desk, ask, adds,
+    paper: (person, slips) => { Object.assign(now, { slips, light: true, unread: false }); paper(person); },
+    shows: (seen, slips) => { Object.assign(now, { slips, plan: seen.plan ?? null }); plans(); return shows(seen); },
     end: (visit) => { now.name = visit.name; showTheEnd(visit, pasteIt()); },
     next: (person) => { desk.fresh(); ask("hello", ""); desk.speak([hello(person)], SHEET - countWords(hello(person))); },
   }, watching.signal).catch(() => {});
@@ -761,12 +789,12 @@ async function comeBack() {
   say.value = before.say ?? "";
   try {
     visit = api.visit(before.id);
-    const { talk, tickets, left, phase, who: person, easy, more, unread } = await looksAgain();
+    const { talk, tickets, left, phase, who: person, easy, more, unread, afraid, light, plan } = await looksAgain();
     desk.set(left);
     const last = talk.findLastIndex(({ you }) => you);
     now.his = talk.slice(0, last + 1).filter(({ he }) => he).map(({ he }) => he);
     const lines = talk.slice(last + 1).map(({ he }) => he);
-    hear({ lines, tickets: tickets?.slice(last + 1), left, phase, who: person, easy, more, unread });
+    hear({ lines, tickets: tickets?.slice(last + 1), left, phase, who: person, easy, more, unread, afraid, light, plan });
   } catch (error) {
     alone(error.reason);
   }

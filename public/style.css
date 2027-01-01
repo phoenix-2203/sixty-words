@@ -134,7 +134,8 @@ form { display: flex; flex-direction: column; gap: 14px; }
 /* ---- his sixty words: a dot of ink for each one that is left ---- */
 
 #sheet { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 8px 12px 8px 10px; rotate: -0.4deg; background: var(--paper) url("art/paper.webp"); color: var(--ink); border-radius: 2px; box-shadow: 0 0 1px var(--shadow-near), 0 7px 14px -4px var(--shadow); }
-.dots { flex: 1; display: grid; grid-template-columns: repeat(20, 1fr); background: var(--paper); }
+.dots { flex: 1; display: grid; grid-template-columns: repeat(20, 1fr); font-size: 0; background: var(--paper); }
+.dots > :not(i) { display: none; } /* some browsers' helpers write into the page. Here are only dots */
 .dots i { position: relative; aspect-ratio: 1; background: var(--covered); transition: background-color 0.5s; }
 .dots i::after { content: ""; position: absolute; inset: 29%; border-radius: 50%; background: var(--ink); transition: scale 0.28s var(--ease), opacity 0.28s; }
 .dots i.gone { background: transparent; }
@@ -171,6 +172,10 @@ form { display: flex; flex-direction: column; gap: 14px; }
 .for { display: flex; align-items: baseline; gap: 0.36em; font-size: 17px; font-weight: 640; }
 .for input { flex: 1; font-weight: 640; text-decoration: underline 1.5px var(--ink-line); text-underline-offset: 0.26em; }
 #message { min-height: 5.44em; margin: 9px 0 10px; }
+@media (max-width: 899px) { /* the button stays in sight */
+  [data-part="write"] #slips p:not(:last-child) { display: none; }
+  #write:has(#fact:not([hidden])) #message { min-height: 4.08em; }
+}
 #to-them { font-size: 15.5px; font-weight: 520; line-height: 1.35; margin-bottom: 4px; }
 .rule { font-size: 15.5px; font-weight: 520; line-height: 1.35; }
 
@@ -188,6 +193,13 @@ form { display: flex; flex-direction: column; gap: 14px; }
 #beside { max-height: 34vh; overflow: auto; }
 #beside p { font-size: 18px; line-height: 1.36; white-space: pre-wrap; overflow-wrap: anywhere; }
 #beside p + p { margin-top: 5px; }
+.plan:empty { display: none; }
+.plan { overflow-wrap: anywhere; }
+.plan span { display: block; }
+#check .plan { margin-top: 11px; padding-top: 10px; border-top: 1.5px solid var(--ink-line); font-size: 17px; line-height: 1.38; }
+#state .plan { max-width: 30rem; margin: 14px auto 0; text-align: center; font-size: 17px; line-height: 1.4; text-wrap: balance; }
+#fact { padding: 2px 0 2px 12px; border-left: 3px solid var(--mark); text-align: left; }
+#fact a { color: inherit; }
 #check li { display: grid; grid-template-columns: 26px 1fr; align-items: baseline; padding: 3px 0; font-size: 18px; line-height: 1.36; overflow-wrap: anywhere; }
 #check li::before { content: "\2713"; font-weight: 700; }
 #check li.not { font-weight: 640; }

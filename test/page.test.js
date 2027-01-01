@@ -99,10 +99,11 @@ test("the free copy for GitHub Pages has every file that it asks for, and says t
 });
 
 test("above every box stands what to write there, and every question of his has an example that fits", async () => {
-  const { STARTS, exampleFor, isToThem, what } = await import("../public/what.js");
+  const { STARTS, exampleFor, what } = await import("../public/what.js");
+  const { isToThem } = await import("../shared/words.js");
   const lines = await import("../friend/lines.js");
   const fill = (line) => line.replace("{Does}", "Does").replace("{he}", "she").replace("{him}", "her").replace("{gone}", "your mum");
-  for (const question of [lines.EASY, lines.WHO, lines.NOTHING, lines.ALONE, lines.OTHER, lines.ABOUT_THEM, lines.WHO_ELSE, ...Object.values(lines.SECOND).map(([line]) => line)].map(fill)) {
+  for (const question of [lines.EASY, lines.WHO, lines.NOTHING, lines.ALONE, lines.OTHER, lines.ABOUT_THEM, lines.WHO_ELSE, lines.STOPS, lines.WORST, lines.THEN, lines.MIRROR, lines.HOW_LONG, ...Object.values(lines.SECOND).map(([line]) => line)].map(fill)) {
     assert.ok(exampleFor(question).length > 3, question);
     assert.match(what("talk", { question, name: "Femi" })[1], /^Nothing is sent to Femi\. For example: .+$/u, question);
   }
@@ -112,7 +113,6 @@ test("above every box stands what to write there, and every question of his has 
     assert.ok(what("first", { start })[1].endsWith(text + like));
   }
   assert.deepEqual(what("talk", { more: true }), what("first"));
-  assert.match(what("talk", { more: true, went: "unsent", name: "Femi" }).join(" "), /try it again.* to Femi/u);
   // Somebody else has paid, so they don't owe anything. Or it is their own money
   const easy = (told) => exampleFor(lines.EASY, told);
   assert.match(easy("i owe femi 40k and i keep avoiding him"), /pay/u);
@@ -121,4 +121,21 @@ test("above every box stands what to write there, and every question of his has 
   // What stands in their message already is something that they say to the person, never something about them
   for (const words of ["sorry i disappeared", "thank you for the bed and the rice", "sorry, i can't work on saturday", "i miss our walks", "no, i can't come", "i dont know how to say it but i miss you"]) assert.ok(isToThem(words), words);
   for (const words of ["that i failed and i lied because i was ashamed", "she did night shifts for me", "i would say sorry", "i'd tell him the truth", "i dont know", "thank him for the ride"]) assert.ok(!isToThem(words), words);
+});
+
+test("the true sentence before you send: it fits the message, or there is none, and it only links to the study", async () => {
+  const { FACTS, factFor } = await import("../public/facts.js");
+  const kind = (...typed) => Object.keys(FACTS).find((name) => FACTS[name] === factFor(typed)) ?? null;
+  assert.deepEqual([
+    kind("i want my money back from my aunt", "can i have my money back"), kind("my cousin owes me 20k"), kind("i want to ask my boss for a raise"),
+    kind("i have to tell my boss that i can't work on saturday"), kind("i have to say no to my sister"),
+    kind("my aunt let me stay with her for a year. i never thanked her"), kind("i miss ada"), kind("we haven't talked since she moved"),
+    kind("i owe femi 40k and i keep avoiding him", "sorry i disappeared"), kind("i lied to my brother about the car"),
+    kind("i need to tell my boss i'm quitting", "i'm leaving at the end of the month"),
+    kind("my brother is getting married"), kind("she paid for my exam"), kind("my neighbour's music is too loud", "please turn it down after 10"), kind(""),
+  ], ["ask", "ask", "ask", "no", "no", "thanks", "miss", "miss", "honest", "honest", "honest", null, null, null, null]);
+  for (const [found, address] of Object.values(FACTS)) {
+    assert.match(found, /^[a-z].*\.$/u);
+    assert.match(address, /^https:\/\/(?:pubmed\.ncbi\.nlm\.nih\.gov|www\.apa\.org|news\.uchicago\.edu)\//u);
+  }
 });

@@ -42,7 +42,7 @@
     <!-- where you are, and what comes next -->
     <ol id="steps" data-in="first talk write">
       <li><b>Your story</b> <span>You tell the AI friend</span></li>
-      <li><b>His questions</b> <span>One or two, and short</span></li>
+      <li><b>His questions</b> <span>What stops you?</span></li>
       <li><b>Your message</b> <span>You write it, you send it</span></li>
     </ol>
 
@@ -74,7 +74,7 @@
 
     <!-- "I'm done": everything that you told him next to your message. What is in both is underlined -->
     <div id="check" data-in="write">
-      <div class="paper"><p id="in-it"></p><div id="beside"></div><ul aria-live="polite"></ul><p class="hand" id="asks"></p></div>
+      <div class="paper"><p id="in-it"></p><div id="beside"></div><ul aria-live="polite"></ul><p class="hand" id="asks"></p><p class="plan"></p></div>
       <div id="add">
         <button type="button" class="pill" data-does="add">I'll add it</button>
         <button type="button" class="quiet" data-does="leave">Leave it out</button>
@@ -101,6 +101,7 @@
         <p class="rule">He won't write it for you. It should sound like you.</p>
       </div>
       <p class="small under" id="then" data-in="write">Nothing is sent yet. First the AI friend compares it with what you told him.</p>
+      <p class="small" id="fact" data-in="write" hidden></p>
       <button type="submit" class="pill">I'm done</button>
       <div id="ready">
         <button type="button" class="pill" data-does="send" id="send">Choose an app to send it</button>
@@ -137,6 +138,7 @@
           <button type="button" class="quiet" data-does="share" id="share" hidden>Not yet. Choose an app</button>
         </div>
         <p class="people" role="status" hidden></p>
+        <p class="plan"></p>
       </div>
       <div class="both">
         <div class="paper rough"><h3>What you told him</h3><div id="rough"></div></div>
@@ -208,7 +210,7 @@
     <h2 id="how-title" tabindex="-1">How it works</h2>
     <ol>
       <li>You tell the AI friend who it is for, and what happened.</li>
-      <li>He asks you one or two short questions.</li>
+      <li>He asks what stops you, and helps you past it.</li>
       <li>You write your message. He shows you what you left out, and you send it yourself.</li>
     </ol>
     <p>He never writes it for you. It should sound like you.</p>
