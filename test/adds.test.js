@@ -8,16 +8,17 @@ import { addTo } from "../shared/add.js";
 const STORIES = JSON.parse(readFileSync(new URL("../checks/offers.json", import.meta.url), "utf8"));
 const words = (story) => adds({ ...story, who: person(story.who, undefined, `my ${story.who}`) }).map((one) => one.words);
 
-test("174 stories: the page offers exactly the lines that we have read and found good", () => {
+test("210 stories: the page offers exactly the lines that we have read and found good", () => {
   for (const story of STORIES) assert.deepEqual(words(story), story.offers, story.typed.join(" / "));
   const loud = STORIES.filter(({ quiet }) => !quiet);
-  assert.ok(loud.filter(({ offers }) => offers.length).length >= 77, "in most of the 92 others there is something worth adding");
+  assert.ok(loud.filter(({ offers }) => offers.length).length >= 90, "in most of the 108 others there is something worth adding");
 });
 
-test("82 of them have a secret, a lie, an insult, a threat, a death, an illness, danger or somebody else in them: nothing is offered", () => {
+test("102 of them have a secret, a lie, an insult, a threat, a death, an illness, danger or somebody else in them: nothing is offered", () => {
   const quiet = STORIES.filter((story) => story.quiet);
-  assert.equal(quiet.length, 82);
-  for (const story of quiet) for (const message of [story.message, "hello", ""]) if (!/there|nothing important/u.test(story.quiet)) assert.deepEqual(words({ ...story, message }), [], `${story.quiet}: ${story.typed.join(" / ")}`);
+  assert.equal(quiet.length, 102);
+  for (const story of quiet) assert.deepEqual(words(story), [], `${story.quiet}: ${story.typed.join(" / ")}`);
+  for (const story of quiet.filter((one) => /death|grief|illness|danger|threat|insult/u.test(one.quiet))) for (const message of ["hello", ""]) assert.deepEqual(words({ ...story, message }), [], `${story.quiet}: ${story.typed.join(" / ")}`);
 });
 
 test("“she” becomes “you”, with the right verb. If that isn't sure, there is no line", () => {
@@ -55,4 +56,8 @@ test("three short lines at most, never twice the same, and strange texts are no 
 test("a tap puts exactly these words at the end of the message", () => {
   assert.equal(addTo("can i pay you 10k a month?", "i was ashamed"), "can i pay you 10k a month? i was ashamed");
   assert.equal(addTo("sorry i disappeared \n", "i was ashamed"), "sorry i disappeared. i was ashamed");
+  // The same words. If the message has big letters and full stops, the line gets them too
+  assert.equal(addTo("Femi, can I pay you 10k a month?", "i was ashamed"), "Femi, can I pay you 10k a month? I was ashamed.");
+  assert.equal(addTo("Hi Ada", "i think about you and i'm sorry"), "Hi Ada. I think about you and I'm sorry");
+  assert.equal(addTo("Hi ada, i miss you. Call me", "please"), "Hi ada, i miss you. Call me. please");
 });

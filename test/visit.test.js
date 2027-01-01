@@ -66,6 +66,10 @@ test("he asks what stops them, and goes where their answer leads", () => {
     [["idk", "nothing really"], ["What stops you from telling her?", "What's the worst she could say?", "Then nothing is in the way.", "Tell your aunt."]],
     [["do you think she will pay?", "no", "ok"], ["What stops you from telling her?", "I don't know her. You do.", "What's the worst she could say?", "And then you say?", "See? You have an answer.", "Tell your aunt."]], // "no" is the worst that most people can think of
     [["nothing, i just dont know how she will react", "she will shout", "she will shout more"], ["What stops you from telling her?", "What's the worst she could say?", "And then you say?", "You know her. You'll think of something.", "Tell your aunt."]],
+    [["i don't want to hurt her", "yes, i would"], ["What stops you from telling her?", "If it was you, would you want to know?", "Then she does too.", "Tell your aunt."]], // it's kind, and a no still needs to be said
+    [["she's so nice", "no, i'd hate it"], ["What stops you from telling her?", "If it was you, would you want to know?", "Waiting hurts longer.", "Tell your aunt."]],
+    [["i feel bad for her", "hm"], ["What stops you from telling her?", "If it was you, would you want to know?", "Don't tell me. Tell your aunt."]],
+    [["no courage", "she will be hurt", "sure"], ["What stops you from telling her?", "What's the worst she could say?", "If it was you, would you want to know?", "Then she does too.", "Tell your aunt."]],
     [["stop asking me"], ["What stops you from telling her?", "Don't tell me. Tell your aunt."]],
     [["nothing, i'm ready"], ["What stops you from telling her?", "Don't tell me. Tell your aunt."]],
   ]) {
@@ -82,6 +86,32 @@ test("a warm message gets a better detail first. Then he asks what stops them", 
 
 test("if they have said already what stops them, he doesn't ask for it", () => {
   assert.deepEqual(goes("sorry i disappeared", ["no"], { text: "i owe femi 40k and i'm ashamed", who: person("Femi", "he") }).went, ["If he sent you this, would you be angry?", "Then why would he be?", "Tell Femi."]);
+});
+
+test("if they don't know how to say it, that isn't what stops them: he still asks", () => {
+  const visit = goes("i'm not interested", ["he's really nice", "yeah i guess"], { text: "this guy at work asked me out and i dont know how to say no", who: person("guy", "he", "this guy") });
+  assert.deepEqual(visit.went, ["What stops you from telling him?", "If it was you, would you want to know?", "Then he does too.", "Tell the guy."]);
+});
+
+test("a longer answer is never taken for a name: only the one right after he has asked for it", () => {
+  const visit = new Visit();
+  visit.hears("i want to tell somebody something");
+  visit.answer();
+  assert.ok(visit.asksForAName);
+  visit.hears("i just want to say no thank you");
+  visit.answer();
+  assert.ok(!visit.asksForAName, his(visit).at(-1));
+});
+
+test("he learns from their answers if a friend is a she or a he, and a name on the paper doesn't change that", () => {
+  const visit = goes("i love you as a friend", ["i will lose him"], { text: "my friend proposed to me", who: person("friend") });
+  assert.equal(his(visit).at(-1), "What's the worst he could say?");
+  visit.rename(person("your friend"));
+  assert.equal(visit.who.word, "he");
+  visit.rename(person("Tolu"));
+  assert.deepEqual(visit.who, { label: "Tolu", word: "they" });
+  const other = goes("i love you as a friend", ["my mum says she is wrong for me"], { text: "my friend proposed to me", who: person("friend") });
+  assert.equal(other.who.word, "they"); // that "she" can be their mum
 });
 
 test("what is between them and him never belongs to the message, but a feeling does", () => {
@@ -114,6 +144,7 @@ test("the plain rules know what is in the way, and words that only look like it 
     late: ["it's been so long", "my pride", "i'm ashamed", "she should call first", "she never writes first", "it's my fault", "it's awkward"],
     told: ["she will be angry", "what if he says no", "she'd laugh", "he has no money", "rejection", "she go vex"],
     start: ["i don't know how to start", "i can't find the words", "what if i say the wrong thing"],
+    kind: ["i don't want to hurt her", "he will be sad", "she's a nice person", "i feel bad for him", "it will break his heart", "i don't want to let her down", "he has been good to me"],
     fear: ["no courage", "i'm shy", "i'm scared of her answer", "maybe she forgot me", "we work together", "last time she cried", "we fought last night", "i'm tired of asking", "i don't know how she will react", "she helped me before", "idk", "i don't want a fight", "i don't have enough money"],
     contact: ["i lost her number", "i don't have his contact"],
     blocked: ["she blocked me", "he told me not to write"],

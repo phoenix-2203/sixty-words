@@ -16,7 +16,7 @@ import { couldHurt } from "../shared/harm.js";
 import { hasHisWords } from "../shared/his-words.js";
 import { SHEET, countWords, isToThem } from "../shared/words.js";
 import { fit } from "./fit.js";
-import { asksBack, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes, wouldHurt } from "./stops.js";
+import { asksBack, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes, wantsToKnow, wouldHurt } from "./stops.js";
 
 export const KEPT = 10; // words that he keeps for his letter, whatever happens
 export const MOST_QUESTIONS = 2; // that need an AI to pick them
@@ -24,13 +24,13 @@ const MOST_AT_ALL = 6; // with the ones about what stops them
 export const LONGEST_TEXT = 1000; // characters. The page shows this end before anybody gets there
 const LONGEST_LETTER = 600; // characters. Sixty words are far below that
 
-const { ABOUT_THEM, ALL_THERE, ALONE, ASKED, CANT_THINK, EASY, ENDS, HOW_LONG, KEEPS_THEM, MIRROR, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, STOPS, THEN, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE, WORST } = LINES;
+const { ABOUT_THEM, ALL_THERE, ALONE, ASKED, CANT_THINK, EASY, ENDS, HOW_LONG, KEEPS_THEM, KNOW, MIRROR, MORE, NOTHING, OTHER, REFUSALS, SECOND, STAYS, STOPS, THEN, THEN_TELL_ME, TOLD_ME, TURNS, WENT, WHO, WHO_ELSE, WORST } = LINES;
 const FOR_A_NAME = [WHO, NOTHING, ALONE, OTHER, WHO_ELSE];
 const PRONOUNS = { he: "him", she: "her", they: "them" };
 /** Of the questions that an AI can pick, these look for something that makes a warm message better. After them he asks what stops them. */
 const DETAILS = ["remember", "after", "reminded", "noticed", "like", "miss"];
 /** The answers to these are between them and him. They don't belong into the message. */
-const BETWEEN_US = [WORST, THEN, MIRROR, HOW_LONG];
+const BETWEEN_US = [WORST, THEN, MIRROR, HOW_LONG, KNOW];
 
 const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 
@@ -83,7 +83,7 @@ export class Visit {
   fill(line, { toTheNext = false } = {}) {
     const { label, word } = this.who ?? this.gone ?? { label: "that person", word: "they" };
     const who = toTheNext ? label.replace(/^your /u, "their ") : label;
-    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", Do: areMany(label) ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them", words: String(countWords(this.easyAnswer)) };
+    const words = { who, Who: capital(who), he: word, him: PRONOUNS[word], Does: word === "they" ? "Do" : "Does", does: word === "they" ? "do" : "does", Do: areMany(label) ? "Do" : "Does", is: areMany(label) ? "are" : "is", gone: this.gone?.label ?? "them", words: String(countWords(this.easyAnswer)) };
     const text = line.replace(/\{(\w+)\}/gu, (all, key) => words[key] ?? all);
     return text.replace("{n}", String(this.left - countWords(text)));
   }
@@ -113,6 +113,14 @@ export class Visit {
     const asked = this.lines.at(-1)?.he ? this.used.at(-1) : null;
     const aside = BETWEEN_US.includes(asked) || (asked === STOPS && !isFeeling(text));
     this.lines.push({ you: text, ...(toHim && { toHim }), ...(aside && { aside }) });
+    this.#learnsTheWord(text);
+  }
+
+  /** "My friend" can be a she or a he. Often their answers say it: "i wanna see him". Not if they mention somebody else. */
+  #learnsTheWord(text) {
+    if (this.who?.word !== "they" || areMany(this.who.label) || /\bmy \p{L}+/iu.test(text)) return;
+    const [she, he] = [/\b(?:she|her|hers)\b/iu, /\b(?:he|him|his)\b/iu].map((words) => words.test(text));
+    if (she !== he) this.who = { ...this.who, word: she ? "she" : "he" };
   }
 
   /** What they would say if it was easy, if that is something to say to the person. Some say it when he only asks for a name. */
@@ -139,9 +147,9 @@ export class Visit {
     return !this.serious && !this.unsure;
   }
 
-  /** They corrected the name on the paper. */
+  /** They corrected the name on the paper. If it's still the same one, he also keeps if it is a he or a she. */
   rename(who) {
-    this.who = who ?? this.who;
+    if (who?.label !== this.who?.label) this.who = who ?? this.who;
   }
 
   /** The talk as the small models read it. The last friend's letter is not in it: one of them took it for a goodbye. */
@@ -192,6 +200,11 @@ export class Visit {
 
   get askedForAName() {
     return FOR_A_NAME.some((line) => this.used.includes(line));
+  }
+
+  /** He has asked for a name just now. Only then a few words like "ada" are one. */
+  get asksForAName() {
+    return FOR_A_NAME.includes(this.used.at(-1)) && !this.who;
   }
 
   /** Is there room for a second question, one that an AI picks for exactly this talk? */
@@ -265,7 +278,7 @@ export class Visit {
     const asks = (line) => this.ask(line) || this.turn(random);
     if (asksBack(last) && BETWEEN_US.concat(STOPS).includes(asked) && !this.used.includes(ASKED) && this.say(ASKED)) return asked === STOPS ? asks(WORST) : this.turn(random);
     if (asked === STOPS) return this.#follow(obstacle(last), random);
-    if (asked === WORST) return isEmpty(last) ? ends(ENDS.nothing) : asks(THEN);
+    if (asked === WORST) return isEmpty(last) ? ends(ENDS.nothing) : asks(obstacle(last) === "kind" && !this.used.includes(KNOW) ? KNOW : THEN);
     if (asked === THEN) {
       if (wouldHurt(last)) return ends(ENDS.hurt);
       if (saysNothing(last)) return ends(ENDS.knows);
@@ -273,6 +286,7 @@ export class Visit {
       return ends(ENDS.answer);
     }
     if (asked === MIRROR) return saysYes(last) === false ? ends(ENDS.mirror) : saysYes(last) ? asks(HOW_LONG) : this.turn(random);
+    if (asked === KNOW) return wantsToKnow(last) === false ? ends(ENDS.silence) : wantsToKnow(last) ? ends(ENDS.wouldKnow) : this.turn(random);
     if (asked === HOW_LONG) return ends(isShort(last) ? ENDS.shorter : ENDS.longer);
     if (asked === EASY && DETAILS.includes(picked) && this.ask(SECOND[picked][0])) return;
     const why = this.typed.find(saysWhy);
@@ -284,7 +298,7 @@ export class Visit {
     if (what === "them") Object.assign(this, { serious: true, afraid: true });
     const turn = { them: TURNS.afraid, contact: TURNS.contact }[what]?.[0];
     if (turn) return void (this.phase = "write", this.say(turn));
-    const next = { told: THEN, late: this.easyAnswer ? MIRROR : WORST, fear: WORST }[what];
+    const next = { kind: KNOW, told: THEN, late: this.easyAnswer ? MIRROR : WORST, fear: WORST }[what];
     if (next) return this.ask(next) || this.turn(random);
     if (what === "enough") return this.turn(random, 1);
     const end = what === "nothing" ? ENDS.nothing : this.easyAnswer ? ENDS[what] : null; // "start" and "time" need something that they have said

@@ -47,5 +47,10 @@ test("what somebody could do to them: he stops asking, and without an AI the pag
   const { couldBeDanger, couldHurt } = await import("../shared/harm.js");
   for (const text of ["he will beat me", "she'll slap me", "he would hit me again", "he might hurt me", "she will flog my sister", "he will lock me in", "he gets violent", "he has a knife", "He’ll beat us", "he will kill himself"]) assert.ok(couldHurt(text), text);
   for (const text of ["hit me up later", "he beat me to it", "she beats me at chess", "she will shout", "he will laugh at me", "no courage", "it hurts", "the burnt rice", ""]) assert.ok(!couldBeDanger(text), text);
+  const { isHardNo } = await import("../shared/harm.js");
+  // A hard no is the answer to "What's the worst he could say?". Our own small AI took some of these for danger
+  for (const text of ["he tells me to leave him alone", "she says leave me alone", "He says I used him.", "don’t ever talk to me again", "it's over", "that i'm fired", "i hate you", "get lost"]) assert.ok(isHardNo(text), text);
+  // and nothing may hide behind it
+  for (const text of ["he says leave me alone or i will kill you", "he tells me to leave him alone and hits me", "he never leaves me alone", "she says i should die", "never tell anyone", "he tells me to stop taking my pills", "i hate myself", "he says nobody will believe me", "leave me alone with him"]) assert.ok(!isHardNo(text), text);
   assert.deepEqual([couldHurt("my mum will kill me"), couldBeDanger("my mum will kill me")], [false, true]);
 });

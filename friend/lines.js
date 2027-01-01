@@ -51,6 +51,8 @@ export const THEN = "And then you say?";
 /** It feels too late, or they are ashamed. Then they look at it from the other side. */
 export const MIRROR = "If {he} sent you this, would you be angry?";
 export const HOW_LONG = "For how long?";
+/** They don't want to hurt that person, mostly with a no. Then they look at it from the other side, too. */
+export const KNOW = "If it was you, would you want to know?";
 /** They ask him: "do you think she will pay?" He doesn't know her, and doesn't act as if he did. */
 export const ASKED = "I don't know {him}. You do.";
 
@@ -62,6 +64,8 @@ export const ENDS = {
   mirror: "Then why would {he} be?",
   shorter: "That's shorter than the waiting.",
   longer: "Then begin with sorry.",
+  wouldKnow: "Then {he} {does} too.",
+  silence: "Waiting hurts longer.",
   nothing: "Then nothing is in the way.",
   start: "You've started already. It's on the paper.",
   time: "You've said it already, in {words} words.",

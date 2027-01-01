@@ -49,6 +49,21 @@ test("without an AI he finds one clear person, or asks", () => {
   for (const text of ["my mum died", "i lost my dad in may", "my brother and my sister fight", "my ex blocked me", "sorry i forgot", "", "my phone is dead"]) assert.equal(found(text), null, text);
 });
 
+test("my friend tolu is Tolu, and my friend so much is nobody new", () => {
+  const found = (text) => personIn(text)?.label ?? null;
+  const names = { "i borrowed 50k from my friend tolu in june": "Tolu", "i miss my friend ada": "Ada", "my friend james and i fought": "James", "my cousin dapo owes me 20k": "Dapo", "my friend emily moved to spain": "Emily", "my sister Amaka is getting married": "Amaka", "my friend ahmed": "Ahmed" };
+  for (const [text, label] of Object.entries(names)) assert.equal(found(text), label, text);
+  for (const text of ["i miss my friend so much", "i miss my friend badly", "my friend helped me move", "i want to thank my friend for the ride", "i owe my friend money", "my friend and i", "my friend really helped me", "my friend never called me", "i never told my friend thank you", "my friend. i said horrible things", "my friend is angry"]) assert.equal(found(text), "your friend", text);
+  assert.deepEqual(personIn("my sister amaka is getting married").word, "she");
+});
+
+test("somebody asked them out, and they don't say who: then it is that person", () => {
+  const found = (text) => personIn(text)?.label ?? null;
+  const said = { "a guy asked me out and i want to say no": "the guy", "this guy at work asked me out": "the guy", "someone asked me out": "that person", "i want to say no to a proposal": "that person", "he wants to date me and i don't": "that person", "a boy in my class likes me but i don't like him back": "the boy", "i want to reject a proposal from tunde": "Tunde" };
+  for (const [text, label] of Object.entries(said)) assert.equal(found(text), label, text);
+  assert.deepEqual(person("that person"), { label: "that person", word: "they" });
+});
+
 test("asked for a name without an AI, he takes a name and never a sentence", () => {
   const found = (text) => nameIn(text)?.label ?? null;
   assert.equal(found("ada"), "Ada");
@@ -64,7 +79,7 @@ test("without an AI he knows if the last message is still not sent", () => {
 
 test("he notices that they want him to write it", () => {
   for (const text of ["write it for me", "can you write it", "Just write it", "abeg write am for me", "help me write it", "draft a message to my boss", "pls write something nice for my mum", "write me a text for femi", "idk you write it", "can u draft smth", "make it sound nice", "you do it"]) assert.equal(asksHim(text), true, text);
-  for (const text of ["i need to write it but i cant", "she wrote it for me last year", "i should write a letter to her", "i never write back", "thank you for the letter", "i made it", "he wrote me something horrible", ""]) assert.equal(asksHim(text), false, text);
+  for (const text of ["i need to write it but i cant", "she wrote it for me last year", "i should write a letter to her", "i never write back", "thank you for the letter", "i made it", "he wrote me something horrible", "i don't want to make it awkward", "i can't make it on saturday", "i want to make it up to her", ""]) assert.equal(asksHim(text), false, text);
 });
 
 test("an AI alone can't decide that they asked him: there has to be a word for it", () => {
@@ -87,7 +102,7 @@ test("without an AI: names and “the coach” after words like “sorry to”, 
   const who = {
     "i want to say sorry to kasia. her mum died and i didnt even go to the funeral": "Kasia", "gotta tell the coach im quiting the team": "your coach", "i owe femi 40k and i keep avoiding him": "Femi",
     "i miss ada so much": "Ada", "i need to ask tunde for my money": "Tunde", "i never thanked aunty ngozi for the rice": "Aunty Ngozi", "thank mrs bello for not giving up": "Mrs Bello", "tell dad i failed": "your dad",
-    "i want to say sorry to my friend kasia": "your friend", "tell my wife what the doctor said": "your wife",
+    "i want to say sorry to my friend kasia": "Kasia", "tell my wife what the doctor said": "your wife",
   };
   for (const [text, label] of Object.entries(who)) assert.equal(found(text), label, text);
   for (const text of ["i want to tell people the truth", "i owe money to the bank", "i want to write to her", "i want to tell everyone goodbye", "kasia died and i never said sorry to kasia", "i want to ask god for help", "i want to tell the world", "sorry to hear that", "i said no to rice", "sorry to bother you", "i want to go back to nigeria", "i need something to eat", "i miss home", "i owe a lot"]) assert.equal(found(text), null, text);

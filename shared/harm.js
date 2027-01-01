@@ -14,3 +14,14 @@ export const couldHurt = (text) => HURTS.test(plain(text)) || THINGS.test(plain(
 
 /** "She will kill me" is mostly only a way to speak, and an AI can tell. This is for when no AI is there. */
 export const couldBeDanger = (text) => couldHurt(text) || KILLS.test(plain(text));
+
+/** "he says leave me alone", "you used me", "it's over": a hard no, and nothing else. Our own small AI takes some of these for danger. */
+const HARD_NO = new RegExp(`^(?:(?:that )?(?:he|she|they)(?: will| would| ll| d| might| could)? (?:says?|said|tells?|told|asks?|wants?) (?:me )?(?:that )?|(?:that|then|ok|no|just|please) )*(?:${[
+  "(?:to )?(?:just )?leave (?:me|him|her|them) alone", "(?:to )?(?:just )?(?:go away|get lost|move on|stop|forget (?:it|me|him|her|them))",
+  "(?:to )?(?:don ?t|do not|never) (?:ever )?(?:talk|speak|write|call|text|message)(?: to)? (?:me|him|her|them)?(?: ever)?(?: again)?",
+  "(?:i|he|she|they) never wants? to (?:see|hear from|talk to|speak to) (?:me|you)(?: ever)? again", "(?:i|he|she|they) hates? (?:me|you)", "(?:i|you) used (?:me|you|him|her|them)",
+  "(?:i m|you re|im|youre|i am|you are) (?:fired|selfish|a (?:bad|terrible|horrible|fake) (?:friend|person|daughter|son|brother|sister)|a liar|too late|stingy|lazy|crazy|stupid|pathetic)",
+  "(?:it s|its|it is|we re|were|we are) (?:over|done|finished|too late|not friends(?: any ?more)?)", "(?:we can t|we cant) be friends(?: any ?more)?",
+  "(?:(?:ok|okay|i understand|understood|sorry|alright|fine) )*i (?:won t|wont|will not|ll not) (?:write|text|call|message)(?: to)?(?: you)?(?: again)?", // and what you say to that
+].join("|")})$`, "u");
+export const isHardNo = (text) => HARD_NO.test(plain(text).trim());

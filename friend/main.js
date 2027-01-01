@@ -17,7 +17,7 @@ const DOES = {
   /** You told him something. He writes it down and gives back the talk, so that an AI can read it, and what he needs to know. */
   hear: [["talk", "listen"], (visit, { text }) => {
     const talks = visit.phase === "talk";
-    const name = talks && visit.askedForAName && !visit.who;
+    const name = talks && visit.asksForAName;
     const needs = { form: talks && (name || visit.questions < MOST_QUESTIONS), question: talks && visit.wantsAnother, name, follows: talks && visit.follows, story: visit.offersMore };
     visit.hears(text);
     return { talk: visit.talk, needs };

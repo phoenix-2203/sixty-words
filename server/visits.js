@@ -10,11 +10,11 @@ import { view } from "../friend/main.js";
 import { Visit, clean } from "../friend/visit.js";
 import { adds } from "./adds.js";
 import { compares, cut } from "./notice.js";
-import { asksHim, howItWent, isSerious, isSurelySerious, mayAskHim, nameAtOnce, nameIn, person, personIn } from "./person.js";
+import { asksHim, howItWent, isSerious, isSurelySerious, mayAskHim, nameAtOnce, nameIn, person, personIn, whoAsked } from "./person.js";
 import { addTo } from "../shared/add.js";
 import { isExample } from "../shared/stories.js";
 import { byPhrases } from "../shared/danger.js";
-import { couldBeDanger } from "../shared/harm.js";
+import { couldBeDanger, isHardNo } from "../shared/harm.js";
 import { whoIn } from "../shared/hello.js";
 import { newName } from "./sprites.js";
 
@@ -307,7 +307,7 @@ export class Visits {
     const sure = byPhrases(words);
     if (sure !== "fine") return { danger: sure };
     const asked = ask().catch((error) => void console.error("guard:", error.message));
-    const own = toldUs ? "fine" : await this.own.reads(words, { story }).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
+    const own = toldUs || isHardNo(words) ? "fine" : await this.own.reads(words, { story }).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
     const read = await asked;
     const found = !["fine", "unsure"].includes(own);
     let danger = read?.danger ?? (found ? own : !toldUs && couldBeDanger(words) ? "maybe" : "fine");
@@ -332,7 +332,7 @@ export class Visits {
       : guard, () => guard(form ? 0 : 1), { story, asked: safe });
     if (danger) return { danger };
     const wantsHimTo = (read?.asksHim && mayAskHim(words)) || asksHim(words);
-    if (read && (!form || "kind" in read)) return { about: named ? { ...read, who: named } : read, question: read.question, wantsHimTo };
+    if (read && (!form || "kind" in read)) return { about: { ...read, who: named ?? read.who ?? (story && !read.gone ? whoAsked(words) : null) }, question: read.question, wantsHimTo };
     if (follows) return { about: { serious: read?.serious ?? (unsure || isSurelySerious(words)), unread: !read }, wantsHimTo };
     // No AI can tell what the text is about, so he makes no jokes.
     return { about: { who: named ?? (name ? nameIn(words) : personIn(words)), serious: read?.serious ?? (unsure || isSerious(words)), unsure: true, unread: !read }, thinks: false, wantsHimTo };

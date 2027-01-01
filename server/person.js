@@ -31,6 +31,7 @@ export function person(name, word, text = name) {
     .replace(/^(?:(?:to|tell|for|maybe|probably|i think|i guess|just|only|um+|its|it's|it is|thats|that's)\s+)+/iu, "")
     .replace(/[.,!?;:]+$/u, "")
     .replace(/^(?:my|your|our|the|a|an)\s+/iu, "");
+  if (/^that person$/iu.test(who)) return { label: "that person", word: "they" };
   if (!/^\p{L}[\p{L}\p{M}'.\- ]{0,39}$/u.test(who) || who.split(" ").length > 5 || NOBODY.test(who) || NOT_A_NAME.test(who)) return null;
   if (/^\p{Ll}/u.test(who) && Object.hasOwn(TYPED, who.split(" ").at(-1))) return person(who.replace(/\S+$/u, (last) => TYPED[last]), word, text);
   const sure = endsWith(SHE).test(who) || /^(?:mrs|ms|miss|madam|girl|woman|lady)\b|^(?:aunt|aunty|auntie|sister|mama|mummy|grandma) /iu.test(who) ? "she" : endsWith(HE).test(who) || /^(?:mr|sir|guy|man|boy)\b|\b(?:guy|man)$|^(?:uncle|brother|papa) /iu.test(who) ? "he" : null;
@@ -85,7 +86,7 @@ export function isAboutOthers(text, who, { strict = true } = {}) {
 const DOES = /(?:^|[,.;:!?]\s*|\b(?:and|but|because|cos|coz|cuz|so|when|if|that|like|since|while|then|now|how|what|why)\s)(\p{L}{3,}) (?:is|was|has|had|does|did|never|always|keeps?|kept|says|said|left|took|went|wants?|wanted|thinks?|thought|told|tells|knows?|knew|came|comes|got|gave|gives|made|makes|saw|drinks?|asked|asks|still|also|dey|don|go)\b/giu;
 const NO_NAME = new Set("you she they that this half there here what who which where when how why everything nothing something anything everybody everyone nobody noone somebody someone people things life money work school food time today tomorrow yesterday tonight love rent church home christmas easter monday tuesday wednesday thursday friday saturday sunday morning night dinner lunch breakfast rice tea coffee music football traffic nepa light power one two all none both some most many much more less sorry thanks thank please and but because just maybe even only also still never always not now then well yes okay true english maths writing talking sleeping cooking".split(" "));
 
-const A_SENTENCE = /(?:^|\s)(?:i|im|i'm|we|you|that|it|its|is|was|are|be|been|so|no|not|dont|don't|because|when|how|what|why|just|please|sorry|late|make|say|tell|have|had|has|do|did|want|need|like|love|miss)(?:\s|$)/iu;
+const A_SENTENCE = /(?:^|\s)(?:i|im|i'm|we|you|he|she|they|he's|she's|hes|shes|they're|that|it|its|is|was|are|be|been|so|no|not|dont|don't|because|when|how|what|why|just|please|sorry|late|make|say|tell|have|had|has|do|did|want|need|like|love|miss)(?:\s|$)/iu;
 
 /** "kasia?? i just said that", "well, my sister": the first part that is a person. Null if there is a longer sentence before it. */
 export const nameAtOnce = (text) => {
@@ -116,6 +117,7 @@ const TO_WHOM = [
   /\bask (WHO)(?= (?:if|for|to|out|about|whether|why)\b|[.,;!?]|$)/iu,
   /\bthank(?:ed|ing)? (WHO)(?= (?:for|because|and|properly|yet)\b|[.,;!?]|$)/iu,
   /\bowe (WHO)(?= (?:[\d#$₦€£]|an? |some|money|so |lots|my |for))/iu,
+  /\b(?:proposal|invitation|offer|gift|present|message|letter|request) from (WHO)(?=[\s.,;!?]|$)/iu,
   /\b(?:miss|avoid(?:ing)?|ignor(?:e|ed|ing)) (WHO)(?= (?:so|a lot|and|but|since|very|for|because)\b|[.,;!?]|$)/iu,
 ];
 const NOT_WHOM = new Set("him her them me us you it that this these those the a an my his hers their our your all some if about off out up back again jokes lies goodbye bye hello god jesus allah others another each only mine yours someone's myself yourself strangers hear say tell ask bother disturb interrupt inform see know have keep leave make let write call come meet help trouble burden disappoint invite change lend give buy pay marriage drugs alcohol sex questions".split(" "));
@@ -136,6 +138,28 @@ const THEIRS = new RegExp(`\\bmy (${BEFORE}(?:${SHE}|${HE}|${THEY}))(?:'s|s) (?:
 /** "the nurse who looked after my baby": then it isn't for the baby. */
 const WHO_DID = new RegExp(`\\b(?:thank(?:ed|ing)?|tell|ask|sorry to|thanks to|miss|find) (the (?:[\\p{L}-]+ )?(?:${SHE}|${HE}|${THEY}|${SOMEBODY})) (?:who|that)\\b`, "iu");
 
+/** "my friend tolu", "from my cousin Ada in june": then it is Tolu. Only if the word after it can't be anything else. */
+const WITH_A_NAME = new RegExp(`\\bmy (?:${BEFORE})(?:friend|bestie|cousin|brother|sister|colleague|co.?worker|classmate|roommate|flatmate|neighbou?r|boss|manager|boyfriend|girlfriend|husband|wife|son|daughter|ex),? (?!and\\b)(\\p{L}{3,14})(?=$|[.,;!?\\n]|\\s+(?:and|but|so|since|because|who|from|in|on|at|for|when|after|before|about|a|an|the|some|money|last|this|that|is|was|has|had|does|did|owes?|owed|borrowed|moved|helped|gave|paid|lent|told|said|asked|left|stopped|called|never|always|got|keeps?|still|works|lives|wants|needs|again|now|[\\d#$₦€£])(?![\\p{L}]))`, "iu");
+const FITS_AFTER = new Set("a about after again ago all am an and are at be been being by for in is of on so to almost alone alot already also although always another any anymore anyway around as asap away back bad because before big birthday both but by bye call calls can cash congrats congratulations could dearly did does dollars done down each else enough even ever every everyday everything except face far fast first food forever forgive free from full gave get gist give goodbye good got had happy hard has hate have hello help her here him his home hope how hug if instead into job just know last late lately later laugh left less lent like likes long lost lots love loves luck many married may maybe meet merry might miss moved much must myself naira never new news next nice not nothing now off often once only or our out over own owe owes paid past pay please plenty pounds quick quit rather real really rent right sad safe said same saw say says school see sent she should sick since sleep some something sometimes soon sorry still stop stuff such support talk tell text than thank thanks that the their them then there they things think this though thought through time today together told tomorrow tonight too took true truth two under until upset vex very via visit wait want wants was welcome well went were what whenever where while who whole why will wish with without work works would write wrong yesterday yet you young your".split(" "));
+const NAMES_LIKE_WORDS = new Set("ahmed mohammed mohamed muhammed fred ted jared saeed waheed rasheed majeed hamed hameed khaled waleed alfred emily sally molly billy lily kelly carly holly polly ally willy nelly beverly kimberly sterling james chris thomas dennis agnes charles lucas marcus nicholas tobias elias matthias jonas andreas iris alexis travis curtis louis lewis francis frances doris gladys idris yunus abbas silas".split(" "));
+function withAName(plain) {
+  const [, name] = plain.match(WITH_A_NAME) ?? [];
+  const word = name?.toLowerCase();
+  if (!word || FITS_AFTER.has(word) || NO_NAME.has(word) || NOT_WHOM.has(word) || A_SENTENCE.test(word)) return null;
+  return NAMES_LIKE_WORDS.has(word) || !/(?:ly|ing|ed|s)$/u.test(word) ? name : null;
+}
+
+/** Somebody has asked them out, proposed or offered something, and they don't say who: "a guy asked me out". Then it is "the guy", or "that person". */
+const ASKED_THEM = new RegExp(`\\b(?:(someone|somebody|a person|he|she|they)|(?:a|an|this|that|the|some|one) ((?:[\\p{L}-]+ )?(?:${SOMEBODY}|friend|colleague|neighbou?r|classmate|co-?worker)))(?: (?:who|that|from [\\p{L} ]{2,20}|in [\\p{L} ]{2,20}|at [\\p{L} ]{2,20}))?(?: (?:just|really|has|have|keeps?|kept|always|still|again))* (?:asked me (?:out|to (?:marry|be|go out|date))|asking me out|propos\\w+|(?:wants?|wanted) (?:to (?:marry|date|be with|go out with|kiss|see)|me)\\b|likes? me|loves? me|fell for me|has a crush|have a crush|flirts?)`, "iu");
+const A_PROPOSAL = /\b(?:(?:a|an|the|his|her|this|that|my|some) )?(?:marriage |love |business |job )?(?:proposals?|love letter|date request)\b|\basked me out\b|\bpropos(?:ed|es|ing) to me\b/iu;
+export function whoAsked(text) {
+  const plain = String(text).replace(/[’`]/gu, "'");
+  const [whole, , somebody] = plain.match(ASKED_THEM) ?? [];
+  if (!whole && !A_PROPOSAL.test(plain)) return null;
+  const word = /\b(?:she|her|girl|woman|lady)\b/iu.test(plain) ? "she" : /\b(?:he|him|his|guy|man|boy)\b/iu.test(plain) ? "he" : "they";
+  return (somebody && person(somebody, word, plain)) || { label: "that person", word };
+}
+
 /** Finds "my aunt" in a text, or "kasia" in "say sorry to kasia". Null if there is nobody or more than one, or any word for a death: then he asks. */
 export function personIn(text) {
   const all = typed(String(text).replace(/[’`]/gu, "'"));
@@ -150,10 +174,12 @@ export function personIn(text) {
   if (theirs) found.delete(`${theirs.toLowerCase().split(" ").at(-1)}s`); // "my best friends birthday" is about one friend
   if (found.size + (theirs ? 1 : 0) > 1) return null;
   const whom = theirs ?? (found.size ? null : whomIn(plain));
-  if (!found.size && !whom) return null;
+  if (!found.size && !whom) return whoAsked(plain);
   const she = /\b(?:she|her|hers)\b/iu.test(plain);
   const he = /\b(?:he|him|his)\b/iu.test(plain);
-  return person(whom ?? [...found.values()][0], she === he ? undefined : she ? "she" : "he");
+  const word = she === he ? undefined : she ? "she" : "he";
+  const named = !theirs && found.size ? withAName(plain) : null;
+  return named ? person(named, word ?? person([...found.values()][0])?.word) : person(whom ?? [...found.values()][0], word);
 }
 
 /** Without an AI: is the last message still not sent? */
@@ -173,7 +199,8 @@ export function howItWent(text) {
 
 // "write it for me", "can you draft something", "abeg write am", "help me write it"
 const ASKS = [
-  /\b(?:write|draft|compose|word|type|phrase|finish|make) (?:it|this|that|one|something|smth|sth|am|the (?:message|text|email|letter)|a (?:message|text|email|letter|reply|note)|me (?:a|the|something))\b(?!.*\b(?:to|for) (?:me|us) (?:last|yesterday|every))/iu,
+  /\b(?:write|draft|compose|word|type|phrase) (?:it|this|that|one|something|smth|sth|am|the (?:message|text|email|letter)|a (?:message|text|email|letter|reply|note)|me (?:a|the|something))\b(?!.*\b(?:to|for) (?:me|us) (?:last|yesterday|every))/iu,
+  /\b(?:finish|make) (?:(?:it|this|that|one|something) (?:for me|pls|please|sound|look|read|nicer?|better)|(?:me )?(?:a|the) (?:message|text|email|letter|reply|note))\b/iu, // never "i don't want to make it awkward"
   /\b(?:can|could|will|would|pls|please|abeg) (?:you |u )?(?:pls |please |just )?(?:write|draft|compose)\b/iu,
   /\bhelp me (?:to )?(?:write|draft|word|phrase)\b/iu,
   /\byou (?:write|do) it\b/iu,
