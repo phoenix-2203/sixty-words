@@ -38,7 +38,7 @@ const OURS = new URLSearchParams(location.search).has("test");
 const REASONS = {
   busy: "Two people are talking to him right now, and there are only two places. Your words are safe here: write it now, or try him again in a few minutes.",
   day: "All the friends for today are gone. New ones come tomorrow. Your words are safe here: you can still write it and copy it.",
-  visitor: "You have met four friends today. The next one comes tomorrow. Your words are safe here: you can still write it and copy it.",
+  visitor: "You have met eight friends today. The next one comes tomorrow. Your words are safe here: you can still write it and copy it.",
   cleared: "He had to go, because it was quiet here for so long. Your words are safe here: write it, and copy it.",
   offline: "This page can't reach him. Your words are safe here: write it, and copy it.",
   trouble: "He can't answer right now, and that is not your fault. Your words are safe here: write it, and copy it.",
@@ -349,10 +349,13 @@ function startWriting() {
   if (desk.part !== "write") paper(now.who);
 }
 
-/** One true sentence against the fear, with the study that it comes from. Not on a serious day. */
+/** One true sentence against the fear, with the study that it comes from. Not on a serious day. serious: what the server thinks. Without it, plain words decide */
 async function facts(serious) {
   $("#fact").replaceChildren();
-  const fact = !serious && (await import("./facts.js").catch(() => null))?.factFor([now.first, ...now.slips]);
+  const told = [now.first, ...now.slips];
+  const sounds = () => import("./shared/serious.js").then(({ isSerious }) => isSerious([...told, message.value].join("\n")), () => true);
+  if (serious ?? (now.serious || (await sounds()))) return;
+  const fact = (await import("./facts.js").catch(() => null))?.factFor(told);
   if (!fact || desk.stage !== "ready") return;
   const [afraid, found, address] = fact;
   const note = document.createElement("p");
@@ -452,7 +455,7 @@ async function reads(safe = false) {
 const DONE = "I'm done";
 
 /** Is this what you want to send? adds: your own words from before that are not in it. He may say that it's all there. */
-function shows({ adds = [], lines = [], tickets, left = desk.left, serious = now.serious || now.unread }) {
+function shows({ adds = [], lines = [], tickets, left = desk.left, serious }) {
   now.his.push(...lines);
   desk.stage = "ready";
   desk.edited = false;

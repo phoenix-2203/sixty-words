@@ -22,7 +22,7 @@ export const CHECKERS = ["openai/gpt-oss-safeguard-20b", "openai/gpt-oss-20b", "
 export const PLACES = 2;
 export const QUIET_MINUTES = 10;
 export const VISITS_PER_DAY = 60;
-export const VISITS_PER_BROWSER = 4;
+export const VISITS_PER_BROWSER = 8; // somebody who writes four messages also comes back to say how they went
 export const VISITS_PER_ADDRESS = 12; // many people on one mobile network can share one address
 /** Sentences that Deepgram may make in a day, at most about 30 cents of its free credit. The recorded ones cost nothing. */
 export const SENTENCES_PER_DAY = 300;

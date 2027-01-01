@@ -46,7 +46,7 @@ export const letters = {
   },
 };
 
-/** A random number that says nothing about you. The server uses it to count four visits a day. */
+/** A random number that says nothing about you. The server uses it to count your visits of one day. */
 export function browserNumber() {
   const known = read(browser, "sixty-browser");
   if (known) return known;

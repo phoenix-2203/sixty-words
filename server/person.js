@@ -1,6 +1,8 @@
 // The person a message is for. "aunt" becomes "your aunt", "femi" becomes "Femi",
 // "girl from Spanish class" becomes "the girl from Spanish class".
 
+import { isSerious } from "../shared/serious.js";
+
 const SHE = "aunt|aunty|auntie|mum|mom|mummy|mommy|mama|mumsy|mother|sister|sis|grandma|gran|granny|nana|grandmother|wife|daughter|girlfriend|gf|niece|landlady|stepmother|stepmum|stepmom|mother.in.law|sister.in.law|daughter.in.law|godmother|madam";
 const HE = "dad|daddy|popsie|father|papa|brother|bro|uncle|grandpa|grandad|granddad|grandfather|husband|hubby|son|boyfriend|bf|nephew|stepfather|stepdad|father.in.law|brother.in.law|son.in.law|godfather";
 const THEY = "parents|grandparents|in.laws|kids|children|siblings|cousins?|friends?|mate|bestie|twin|partner|fianc[eé]e?|ex|oga|boss|manager|supervisor|colleagues?|co.?workers?|team|neighbou?rs?|flatmates?|roommates?|housemates?|landlord|teachers?|lecturer|professor|tutor|coach|pastor|imam|priest|doctor|nurse|therapist|client|customer|tenant|classmates?|students?|child|baby|family";
@@ -52,15 +54,7 @@ const small = (who) => who.split(" ").map((part) => (/^\p{Lu}.*'s$/u.test(part) 
 // ---- without any AI ----
 
 const ENDED = /\b(?:died|dead|death|dying|dies|passed (?:away|on)|late|lost|funeral|burial|buried|grave|blocked|not to (?:write|call|text))\b/iu;
-const SERIOUS = /\b(?:died|dead|death|dying|dies|die|kill\w*|funeral|burial|buried|grave|grief|griev\w*|mourn\w*|passed (?:away|on)|cancer|tumou?r|leuk\w*|chemo\w*|terminal|hospice|coma|transplant|dialysis|diabet\w*|epilep\w*|seizures?|asthma|malaria|typhoid|covid|infection|bleed\w*|paralys\w*|wheelchair|heart attack|heart failure|kidneys?|(?:lost|losing) (?:the|her|his|our|my|a) (?:baby|babies|child|son|daughter|mum|mom|dad|mother|father|husband|wife|brother|sister|friend)|stroke|dementia|alzheimer\w*|parkinson\w*|hiv|sickle|diagnos\w*|hospi\w*|icu|surgery|operation|blood tests?|test results?|biops\w*|lumps?|(?:body|brain|ct|mri) scans?|ill|illness|sick|sickness|disease|miscarr\w*|stillborn|abort\w*|suicid\w*|self.?harm\w*|overdos\w*|hurts? me|hits?|hitting|beats?|beating|slap\w*|punch\w*|rap(?:e|ed|ist)|abus\w*|molest\w*|assault\w*|threat\w*|stalk\w*|violen\w*|unsafe|danger\w*|blackmail\w*|accident|crash\w*|kidnap\w*|depress\w*|addict\w*|rehab)\b/iu;
-/** These can be serious or not: "i was scared you would laugh". If an AI has read the text, it decides. */
-const PERHAPS = /\b(?:scared|afraid|panic|alone|lonely)\b/iu;
-
-/** Death, danger or illness is in the text. Then he makes no jokes, whatever an AI thinks. */
-export const isSurelySerious = (text) => SERIOUS.test(text);
-
-/** The same if no AI has read it. Then he is more careful. */
-export const isSerious = (text) => SERIOUS.test(text) || PERHAPS.test(text);
+export { isSerious, isSurelySerious } from "../shared/serious.js";
 
 const PRONOUN = /^(?:he|she|him|her|his|hers|they|them|their|theirs)$/u;
 const OTHERS = new RegExp(`\\b(?:he|she|him|her|his|hers|they|them|their|theirs|somebody|someone|nobody|no.?one|girl|woman|lady|guy|man|boy|${SHE}|${HE}|${THEY})(?:'s|s)?\\b`, "giu");

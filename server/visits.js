@@ -81,7 +81,7 @@ export class Visits {
     if (!words) throw new Refusal("empty");
     if (this.now() - this.#closedAt < CLOSED_MS) throw new Refusal("closed");
     if (this.#computers.size >= this.places) throw new Refusal("busy");
-    // The ready stories use up no answers of the AI, so they don't count for the four visits of a browser.
+    // The ready stories use up no answers of the AI, so they don't count for the visits of a browser.
     const example = isExample(words);
     if (example) visitor = { ...visitor, browser: "" };
     const refused = this.limits.take(visitor);
