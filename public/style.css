@@ -257,6 +257,11 @@ dialog { width: min(calc(100vw - 28px), 540px); max-height: calc(100dvh - 40px);
 dialog::backdrop { background: var(--night); }
 dialog h2 { font-size: 25px; }
 dialog p { margin-top: 11px; }
+dialog h3 { margin-top: 20px; font-size: 17.5px; font-weight: 680; }
+dialog h3 + p { margin-top: 4px; }
+dialog ol { margin: 12px 0 0; padding-left: 1.35em; }
+dialog li { padding-left: 0.25em; margin-top: 6px; }
+dialog li::marker { font-weight: 680; }
 #look { margin-top: 14px; }
 #look .quiet { background: var(--covered); }
 #computer { max-height: 42vh; margin-top: 12px; padding: 12px 14px; overflow: auto; overscroll-behavior: contain; border-radius: 3px; background: var(--ink-deep); color: var(--paper); font: 13.5px / 1.45 ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }

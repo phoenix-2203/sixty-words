@@ -206,15 +206,23 @@
 
   <dialog id="how" aria-labelledby="how-title">
     <h2 id="how-title" tabindex="-1">How it works</h2>
-    <p>He is an AI with sixty words. Every word he says to you is missing from the letter that he leaves for the next friend. Only his words count, not yours, and there is no clock.</p>
-    <p>He never writes your message. You do, and you send it yourself. When you are done, he puts it next to what you told him, and you see what is in both and what isn't. If it is serious, or he isn't sure, he says nothing.</p>
-    <p>He lives on a small computer that is made just for him. We keep what you tell him only there. When you finish, that computer is deleted. What you typed stays in this tab until you close it, and his letter stays in this browser. If the next friend should ask you later, we keep your browser's address until his message is out, and nothing else.</p>
+    <ol>
+      <li>You tell the AI friend who it is for, and what happened.</li>
+      <li>He asks you one or two short questions.</li>
+      <li>You write your message. He shows you what you left out, and you send it yourself.</li>
+    </ol>
+    <p>He never writes it for you. It should sound like you.</p>
+    <h3>Why only sixty words?</h3>
+    <p>They have to last for his whole life. Every word he says to you is missing from the letter that he leaves for the next AI friend. Only his words count, not yours, and there is no clock.</p>
+    <h3>What happens to your words?</h3>
+    <p>He lives on a small computer that is made just for him. We keep what you tell him only there, and when you finish, that computer is deleted. What you typed stays in this tab until you close it, and his letter stays in this browser. If the next friend should ask you later, we keep the address of your browser until his message is out, and nothing else.</p>
     <div id="look" hidden>
       <button type="button" class="quiet" data-does="look">Look into his computer</button>
       <pre id="computer" tabindex="0" aria-live="polite" hidden></pre>
     </div>
+    <h3>Who reads them?</h3>
     <p>An AI at Groq, a company in the USA, reads what you type and picks what he says next. By contract, your words aren't used for training, and we have switched off Groq's storage. We take out phone numbers, links and mail addresses first.</p>
-    <p>If you tap "Hear his voice", he also says his lines. Deepgram, a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. It doesn't keep them.</p>
+    <p>If you tap "Hear his voice", Deepgram, a company in the USA, makes his voice. It gets his lines and not yours, but the name of your person can be in them. It doesn't keep them.</p>
     <p>For people who are 18 or older. If you may be in danger, he stops and shows you where to find real people. He can miss it. The link to real people is always there.</p>
     <p>Made by ph0enix for Fly.io's Hack-mas. <a href="https://github.com/phoenix-2203/sixty-words">The code is public.</a></p>
     <form method="dialog"><button class="pill">Close</button></form>
