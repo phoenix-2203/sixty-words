@@ -8,7 +8,7 @@ const plain = (text) => String(text).toLowerCase().replace(/[’`]/gu, "'");
 const NOTHING = /^\W*(?:nothing(?: really| much| at all)?|not much|not really|no reason|none)\W*$/u;
 const NO = /^\W*(?:no+|nope|nah)\W*$/u;
 /** They have had enough of his questions, or they are ready. */
-const ENOUGH = /\b(?:stop asking|enough|too many questions|none of your business|not your business|skip (?:this|it)|let'?s go)\b|\b(?:i'?m|i am) ready\b|\b(?:let me|i'?ll|i will) (?:just )?(?:write|send|do|tell|say) (?:it|her|him|them)\b/u;
+const ENOUGH = /^\W*enough\W*$|\b(?:stop asking|that'?s enough|enough questions|too many questions|none of your business|not your business|skip (?:this|it)|let'?s go)\b|\b(?:i'?m|i am) ready\b|\b(?:let me|i'?ll|i will) (?:just )?(?:write|send|do|tell|say) (?:it|her|him|them)\b/u;
 const DONT_KNOW = /^\W*(?:idk|dunno|i dunno|no idea|not sure|i (?:really |honestly )?(?:don'?t|do not) know)\W*$/u;
 /** That person doesn't want to hear from them. Then he doesn't help them to write. */
 const BLOCKED = /\bblocked\b|\b(?:told|asked|warned) me (?:not to|never to|to stop)\b/u;

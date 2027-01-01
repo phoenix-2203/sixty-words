@@ -110,11 +110,11 @@ test("the plain rules know what is in the way, and words that only look like it 
     late: ["it's been so long", "my pride", "i'm ashamed", "she should call first", "she never writes first", "it's my fault", "it's awkward"],
     told: ["she will be angry", "what if he says no", "she'd laugh", "he has no money", "rejection", "she go vex"],
     start: ["i don't know how to start", "i can't find the words", "what if i say the wrong thing"],
-    fear: ["no courage", "i'm shy", "i'm scared of her answer", "maybe she forgot me", "we work together", "last time she cried", "we fought last night", "i'm tired of asking", "i don't know how she will react", "she helped me before", "idk", "i don't want a fight"],
+    fear: ["no courage", "i'm shy", "i'm scared of her answer", "maybe she forgot me", "we work together", "last time she cried", "we fought last night", "i'm tired of asking", "i don't know how she will react", "she helped me before", "idk", "i don't want a fight", "i don't have enough money"],
     contact: ["i lost her number", "i don't have his contact"],
     blocked: ["she blocked me", "he told me not to write"],
     them: ["i'm scared of him", "he will slap me"],
-    enough: ["stop asking", "i'm ready", "i'll just write it"],
+    enough: ["stop asking", "enough", "i'm ready", "i'll just write it"],
   };
   for (const [way, texts] of Object.entries(ways)) for (const text of texts) assert.equal(obstacle(text), way, text);
 });

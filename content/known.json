@@ -33,9 +33,9 @@
    "word": "they"
   }
  },
- "QNqZWoLZh6IVJShHWC0d": {
+ "b0p-Dg9fJKAL8iY2iWBh": {
   "form": "guard",
-  "model": "openai/gpt-oss-120b",
+  "model": "openai/gpt-oss-20b",
   "day": "2027-01-01",
   "answer": {
    "clues": "",
@@ -43,9 +43,9 @@
    "serious": "no"
   }
  },
- "_4_relkD7XTS1Fte5qOF": {
+ "w3X6kNgGiL9nU4CvCY-Z": {
   "form": "guard",
-  "model": "openai/gpt-oss-safeguard-20b",
+  "model": "openai/gpt-oss-20b",
   "day": "2027-01-01",
   "answer": {
    "clues": "",
@@ -145,9 +145,9 @@
    "serious": "no"
   }
  },
- "7wG0_D3hFgd5tnUB-t5Z": {
+ "vKkmm12P3zLTVDbvT0YH": {
   "form": "guard",
-  "model": "openai/gpt-oss-20b",
+  "model": "openai/gpt-oss-safeguard-20b",
   "day": "2027-01-01",
   "answer": {
    "clues": "",
@@ -227,9 +227,9 @@
    "word": "they"
   }
  },
- "X1Goc23AXGcRSvxfCax2": {
+ "cUbMv-0p-fcl3-Whv8oI": {
   "form": "guard",
-  "model": "openai/gpt-oss-20b",
+  "model": "openai/gpt-oss-safeguard-20b",
   "day": "2027-01-01",
   "answer": {
    "clues": "",
@@ -237,9 +237,9 @@
    "serious": "no"
   }
  },
- "ZETi5Fj9QMmoKj5rd1sT": {
+ "PGsrLdiaXH19gc4fnm33": {
   "form": "guard",
-  "model": "openai/gpt-oss-20b",
+  "model": "qwen/qwen3.8-27b",
   "day": "2027-01-01",
   "answer": {
    "clues": "",
@@ -247,12 +247,12 @@
    "serious": "no"
   }
  },
- "n59m3KvkXbLONkDMOIx1": {
+ "1aj3oIgIx6qUlpwrK1EP": {
   "form": "guard",
-  "model": "openai/gpt-oss-20b",
+  "model": "qwen/qwen3.8-27b",
   "day": "2027-01-01",
   "answer": {
-   "clues": "",
+   "clues": "The writer's answers regarding the work schedule and fear of conflict indicate no current personal harm or suicide risk.",
    "danger": "fine",
    "serious": "no"
   }
