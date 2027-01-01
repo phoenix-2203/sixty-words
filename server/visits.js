@@ -11,7 +11,9 @@ import { Visit, clean } from "../friend/visit.js";
 import { adds } from "./adds.js";
 import { compares, cut } from "./notice.js";
 import { asksHim, howItWent, isSerious, isSurelySerious, mayAskHim, nameAtOnce, nameIn, person, personIn, whoAsked } from "./person.js";
+import { obstacle } from "../friend/stops.js";
 import { addTo } from "../shared/add.js";
+import { countWords } from "../shared/words.js";
 import { isExample } from "../shared/stories.js";
 import { byPhrases } from "../shared/danger.js";
 import { couldBeDanger, isHardNo } from "../shared/harm.js";
@@ -307,12 +309,13 @@ export class Visits {
     const sure = byPhrases(words);
     if (sure !== "fine") return { danger: sure };
     const asked = ask().catch((error) => void console.error("guard:", error.message));
-    const own = toldUs || isHardNo(words) ? "fine" : await this.own.reads(words, { story }).catch((error) => (console.error("own ai:", error.message), LIST.reads(words)));
+    let calm = this.own !== LIST && countWords(words) > 3 && obstacle(words) !== "them"; // then "i'm scared to ask her" is only what it says
+    const own = toldUs || isHardNo(words) ? "fine" : await this.own.reads(words, { story }).catch((error) => (console.error("own ai:", error.message), calm = false, LIST.reads(words)));
     const read = await asked;
     const found = !["fine", "unsure"].includes(own);
     let danger = read?.danger ?? (found ? own : !toldUs && couldBeDanger(words) ? "maybe" : "fine");
     if (read?.danger === "fine" && found) danger = (await second().catch(() => read)).danger;
-    return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read, unsure: !read && own === "unsure" };
+    return ["self", "unsafe", "maybe"].includes(danger) ? { danger } : { cruel: danger === "cruel", read, unsure: !read && own === "unsure", calm: calm && own === "fine" };
   }
 
   /**
@@ -327,7 +330,7 @@ export class Visits {
     const named = name ? nameAtOnce(words) : null;
     if (named) form = false;
     const guard = (skip = 0) => this.mind.guard(talk, { skip, short: !form, timeoutMs: this.#timeUntil(until) });
-    const { danger, read, unsure } = await this.#safe(words, form
+    const { danger, read, unsure, calm } = await this.#safe(words, form
       ? () => this.mind.read(talk, { question, timeoutMs: this.#timeUntil(until) }).catch((error) => (console.error("read:", error.message), guard())) // then at least somebody looks for danger
       : guard, () => guard(form ? 0 : 1), { story, asked: safe });
     if (danger) return { danger };
@@ -335,7 +338,7 @@ export class Visits {
     if (read && (!form || "kind" in read)) return { about: { ...read, who: named ?? read.who ?? (story && !read.gone ? whoAsked(words) : null) }, question: read.question, wantsHimTo };
     if (follows) return { about: { serious: read?.serious ?? (unsure || isSurelySerious(words)), unread: !read }, wantsHimTo };
     // No AI can tell what the text is about, so he makes no jokes.
-    return { about: { who: named ?? (name ? nameIn(words) : personIn(words)), serious: read?.serious ?? (unsure || isSerious(words)), unsure: true, unread: !read }, thinks: false, wantsHimTo };
+    return { about: { who: named ?? (name ? nameIn(words) : personIn(words)), serious: read?.serious ?? (unsure || (calm ? isSurelySerious(words) : isSerious(words))), unsure: true, unread: !read }, thinks: false, wantsHimTo };
   }
 
   /** An AI has at least a quarter of the time, also if his computer was slow. */

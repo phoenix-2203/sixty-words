@@ -16,7 +16,7 @@ import { couldHurt } from "../shared/harm.js";
 import { hasHisWords } from "../shared/his-words.js";
 import { SHEET, countWords, isToThem } from "../shared/words.js";
 import { fit } from "./fit.js";
-import { asksBack, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes, wantsToKnow, wouldHurt } from "./stops.js";
+import { asksBack, isAboutOther, isEmpty, isFeeling, isShort, obstacle, saysNothing, saysWhy, saysYes, stopsAsking, wantsToKnow, wouldHurt } from "./stops.js";
 
 export const KEPT = 10; // words that he keeps for his letter, whatever happens
 export const MOST_QUESTIONS = 2; // that need an AI to pick them
@@ -111,7 +111,7 @@ export class Visit {
   /** toHim: they try to make him write it. That is not for the person, so he doesn't look for it in the message. */
   hears(text, { toHim = false } = {}) {
     const asked = this.lines.at(-1)?.he ? this.used.at(-1) : null;
-    const aside = BETWEEN_US.includes(asked) || (asked === STOPS && (!isFeeling(text) || obstacle(text) === "kind")); // "i don't want to hurt him"
+    const aside = BETWEEN_US.includes(asked) || (asked === STOPS && (!isFeeling(text) || ["kind", "told"].includes(obstacle(text)))); // "i don't want to hurt him", "she will be embarrassed"
     this.lines.push({ you: text, ...(toHim && { toHim }), ...(aside && { aside }) });
     this.#learnsTheWord(text);
   }
@@ -137,7 +137,7 @@ export class Visit {
     this.gone = gone ?? this.gone;
     if (this.who && (mustNot(this.who) || (gone && sameName(gone.label, this.who.label)))) this.who = null;
     // Somebody new only counts if they were named just now. A sister who was also there doesn't take the brother's place.
-    if (who && !mustNot(who) && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
+    if (who && !mustNot(who) && !this.lines.findLast(({ you }) => you)?.aside && (!this.who || nameOf(who.label).some((part) => last.includes(part)))) this.who = who;
     if (this.questions === 0 && kind) this.kind = kind;
     this.serious ||= Boolean(serious);
     Object.assign(this, { unsure: unsure || (unread && this.unsure), unread }); // no AI has read the story yet
@@ -195,7 +195,8 @@ export class Visit {
     if (this.questions >= MOST_QUESTIONS) return null;
     if (this.who) return this.used.includes(EASY) || this.used.includes(STOPS) ? null : EASY;
     if (this.gone) return this.used.includes(ABOUT_THEM) ? WHO_ELSE : ABOUT_THEM;
-    return this.askedForAName ? null : ({ nothing: NOTHING, alone: ALONE, other: OTHER }[this.kind] ?? WHO);
+    if (this.askedForAName) return this.used.includes(EASY) || this.serious || countWords(this.lines.findLast(({ you }) => you)?.you ?? "") < 4 || this.easyAnswer ? null : EASY;
+    return ({ nothing: NOTHING, alone: ALONE, other: OTHER }[this.kind] ?? WHO);
   }
 
   get askedForAName() {
@@ -273,11 +274,11 @@ export class Visit {
     const last = this.lines.at(-1).you;
     const asked = this.used.at(-1);
     if (couldHurt(last)) return this.#follow("them", random);
-    if (obstacle(last) === "enough") return this.turn(random, 1); // "i can write that myself"
+    if (obstacle(last) === "enough" && !([EASY, THEN].includes(asked) && stopsAsking(last))) return this.turn(random, 1); // "i can write that myself"
     const ends = (line) => this.#end(line, random);
     const asks = (line) => this.ask(line) || this.turn(random);
     if (asksBack(last) && BETWEEN_US.concat(STOPS).includes(asked) && !this.used.includes(ASKED) && this.say(ASKED)) return asked === STOPS ? asks(WORST) : this.turn(random);
-    if (asked === STOPS) return this.#follow(obstacle(last), random);
+    if (asked === STOPS) return this.#follow(isAboutOther(last, this.who?.label) && ["told", "kind"].includes(obstacle(last)) ? "fear" : obstacle(last), random);
     if (asked === WORST) return isEmpty(last) ? ends(ENDS.nothing) : asks(obstacle(last) === "kind" && !this.used.includes(KNOW) ? KNOW : THEN);
     if (asked === THEN) {
       if (wouldHurt(last)) return ends(ENDS.hurt);

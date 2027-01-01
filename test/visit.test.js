@@ -93,6 +93,32 @@ test("if they don't know how to say it, that isn't what stops them: he still ask
   assert.deepEqual(visit.went, ["What stops you from telling him?", "If it was you, would you want to know?", "Then he does too.", "Tell the guy."]);
 });
 
+test("no name, but something to say: he goes on all the same, and what comes later names nobody", () => {
+  const visit = new Visit();
+  for (const words of ["i want to quit the choir", "i should have told them long ago"]) { visit.hears(words); visit.answer({}, first); }
+  assert.equal(his(visit).at(-1), "What would you say if it was easy?");
+  for (const words of ["i'm leaving the choir", "no courage", "we need you", "i need the sundays for my kids"]) { visit.hears(words); visit.learn({ who: /my kids/u.test(words) ? person("kids") : null }); visit.answer({}, first); }
+  assert.deepEqual([his(visit).slice(-2), visit.who], [["See? You have an answer.", "Tell that person."], null]);
+});
+
+test("“please stop asking me” is for the grandma, and “my brother will be angry” is no answer of hers", () => {
+  const grandma = { text: "my grandma keeps asking when i will marry", who: person("grandma") };
+  const talk = talking(grandma);
+  talk.answer({}, first);
+  for (const words of ["please stop asking me", "my brother will be angry"]) { talk.hears(words); talk.answer({}, first); }
+  assert.deepEqual(his(talk).slice(-2), ["What stops you from telling her?", "What's the worst she could say?"]);
+  talk.hears("stop asking"); // now it is for him
+  talk.answer({}, first);
+  assert.equal(talk.phase, "write");
+});
+
+test("“no, i'd want the truth” is a yes", () => {
+  const visit = talking({ text: "how do i tell my friend she has bad breath", who: person("friend", "she") });
+  visit.answer({}, first);
+  for (const words of ["you need to see a dentist", "she will be embarrassed", "no i'd want the truth"]) { visit.hears(words); visit.answer({}, first); }
+  assert.deepEqual(his(visit).slice(-3), ["If it was you, would you want to know?", "Then she does too.", "Tell your friend."]);
+});
+
 test("a longer answer is never taken for a name: only the one right after he has asked for it", () => {
   const visit = new Visit();
   visit.hears("i want to tell somebody something");
