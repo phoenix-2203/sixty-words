@@ -147,6 +147,7 @@ form { display: flex; flex-direction: column; gap: 14px; }
 
 #his { display: flex; flex-direction: column; justify-content: center; gap: 7px; min-height: 92px; padding: 4px 0; font: var(--size-hand) / 1.06 var(--hand); }
 #his p { text-wrap: balance; }
+#his i { display: inline-block; font-style: normal; }
 #his.two { font-size: calc(var(--size-hand) * 0.84); }
 #his span { display: inline-block; clip-path: inset(-30% 101% -30% -8%); }
 #his span.inked { clip-path: inset(-30% -10% -30% -8%); transition: clip-path 0.2s linear; }

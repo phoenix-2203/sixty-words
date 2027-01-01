@@ -91,10 +91,17 @@ export class Desk {
     const spans = [];
     place.replaceChildren(...lines.map((line) => {
       const row = make("p");
-      for (const word of splitWords(line)) {
-        const span = make("span", { textContent: word });
-        spans.push(span);
-        row.append(span, " ");
+      // Two short sentences: if they need two lines, each gets its own. "Don't tell me." and "Tell Femi."
+      const sentences = line.match(/[^.?!]+[.?!]*/gu) ?? [line];
+      const short = sentences.length === 2 && sentences.every((one) => splitWords(one).length < 6);
+      for (const one of short ? sentences : [line]) {
+        const place = short ? make("i") : row;
+        for (const word of splitWords(one)) {
+          const span = make("span", { textContent: word });
+          spans.push(span);
+          place.append(span, " ");
+        }
+        if (short) row.append(place, " ");
       }
       return row;
     }));
