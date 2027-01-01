@@ -62,11 +62,14 @@ h1 { font-size: var(--size-title); line-height: 1.04; }
 .under { text-align: center; text-wrap: balance; }
 #then { margin: 0; }
 @media (max-height: 690px) and (max-width: 899px) { /* a low screen: the easy starts are one row that you can push aside */
-  #desk { --windows: 118px; }
   #starts { flex-wrap: nowrap; margin-right: -16px; padding-right: 16px; overflow-x: auto; scrollbar-width: none; }
   #starts .quiet { flex: none; }
 }
 @media (max-height: 690px) and (max-width: 899px) { #steps span { display: none; } }
+@media (max-height: 600px) and (max-width: 899px) { /* an iPhone SE: the box comes before the easy starts, or nobody would see it */
+  #starts { order: 1; }
+  #mine > .pill { order: 2; }
+}
 
 /* You have written to several people: one envelope for each. The names are in his handwriting */
 #letters { display: none; }
@@ -177,6 +180,8 @@ form { display: flex; flex-direction: column; gap: 14px; }
   #desk:is([data-part="hello"], [data-part="talk"], [data-part="write"], [data-part="listen"], [data-part="alone"], [data-part="last"]) { padding-top: calc(var(--street) + 12px); }
   :is([data-part="talk"], [data-part="write"]) #steps, [data-part="hello"] header { position: absolute; top: 12px; left: 50%; translate: -50% 0; width: min(100% - 32px, 438px); }
 }
+@media (max-height: 690px) and (max-width: 899px) { #desk { --windows: 128px; } }
+@media (max-height: 600px) and (max-width: 899px) { #desk { --windows: 104px; } }
 
 /* ---- what he says ---- */
 
