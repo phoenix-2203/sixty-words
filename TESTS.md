@@ -122,7 +122,7 @@ Also measured by hand, in browsers without a person.
 | Keyboard only, less motion, a reload while talking and while writing, no network while copying | Work |
 | "Watch an example first" | 32 s. It asks no server, works offline and keeps what you had begun to type |
 | Size of the first page | 118 KB in 24 files, measured on the real server |
-| All rules, without Fly and without AI (`npm test`) | 196 tests pass |
+| All rules, without Fly and without AI (`npm test`) | 200 tests pass |
 | 5,000 random visits ([random.js](checks/random.js)), 2,000 of them with the new conversation: a program presses everything in any order, twice at once too, and types anything. Some computers break, and the AI is often busy | Nothing went wrong. He never showed a line that nobody had typed. His words and his letter were always sixty together, and no place and no computer was left behind |
 
 The first three and the size are from the real server. The others were run on our own machine, with a stand-in for the AI.
@@ -157,6 +157,7 @@ It still misses 17 of 60. That is why the link to real people stands right above
 | What we saw | What we did |
 | - | - |
 | **1 January, 07:03. The maker of this page tried it with his own story** and saw nothing that he couldn't do alone | [He asks what stops you](#he-asks-what-stops-you) now, and stays with you until you have an answer to the worst reply |
+| 1 January, 09:18. A fresh AI reader played three visits with the new conversation and its own stories, without any AI at Groq. It said that the first one helped ("What stops you" gave it what it was really afraid of), the second a little, and the third not at all. What annoyed it most: it had written "say sorry to kasia" and "gotta tell the coach", and he asked who it was for. And its "then i cry in the car" got "See? You have an answer." | Plain rules find such names now, and "the coach". He answers "Then at least he'll know." "i can write that myself" is no request to write it any more. And the page no longer promises to compare the message on a serious day, when he only reads it |
 | **The maker of this page tried it himself and didn't know what to type.** An AI reader had the same trouble: it typed the whole message into the first box and thought that the AI would send it | Above every box stands what to write there, with an example, and "Nothing is sent" where it matters. Three steps on top, and easy ways to begin ("Say thank you", "Say no"). The same kind of AI reader understood it then |
 | 03:25, a fresh AI reader with seven pictures of a visit. It got the idea on the first page, and then stuck in eleven places: "Is 52 words a limit for me?", "He won't write it for you, above a button that says Write it for me", "Send it, and under it: We never send anything", and on the last page: "So was it sent or not?" | Clearer words in all of these places. Before you send, everything that you told him stands next to your message. The last page asks first of all: "Did you send it to Femi? Only you can know." |
 | 04:02, a second fresh AI reader with the new pages. Five stops instead of eleven. It saw at once that "i was ashamed" wasn't in the message, but: "The lines pull my eye to what's fine, so I have to hunt for what's missing" | What is missing is bold now. "The AI has 52 of 60 words", "Make the AI write it", "Choose an app to send it". Nobody outside has tried the new pages yet |
@@ -183,7 +184,7 @@ It still misses 17 of 60. That is why the link to real people stands right above
 
 ## AI readers
 
-We also gave the first page, a whole visit and this repo to AI readers who knew nothing about it. **They are not people and not users.** With the first version of the page, 2 of 2 could not say why this is not just ChatGPT. Since "He won't write it for you." stands there, 3 of 3 new ones could. Most of the misses above were found by one of them, who played a tired judge.
+We also gave the first page, a whole visit and this repo to AI readers who knew nothing about it. **They are not people and not users.** With the first version of the page, 2 of 2 could not say why this is not just ChatGPT. Since "He won't write it for you." stands there, 3 of 3 new ones could. Most of the misses above were found by one of them, who played a tired judge. The last one, who tried what he asks now, said about its three visits: yes, a little, no.
 
 ## Not tested
 

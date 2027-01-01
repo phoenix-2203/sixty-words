@@ -78,7 +78,7 @@ Why not? In [an experiment with 208 adults](https://news.osu.edu/ai-can-help-wri
 - The server has no call that sends a text for your message box. The page puts only your own words into it: from a moment ago, or your draft after a reload. A [test](test/page.test.js) looks for the usual ways to break this. (In an example, the page fills in the example's text and says so.)
 - "He wrote none of this" goes away if four of his words in a row are in your message ([his-words.js](shared/his-words.js)).
 - His jokes are about himself and his few words, never about you. If he sees that it is about death, danger or illness, he makes none, and he doesn't ask what stops you.
-- If you may be in danger, he stops and shows you where to find real people. Two AIs read every text for that: one at Groq ([mind.js](server/mind.js)), and [a small one of our own](own-ai/README.md) that runs on our server. If Groq doesn't answer, our own one does it alone, he makes no jokes, and the link to real people stands right above the box. If it isn't sure, the page asks "Are you safe?", and he waits. All of this can miss it. [The numbers](TESTS.md#danger)
+- If you may be in danger, he stops and shows you where to find real people. Two AIs read every text for that: one at Groq ([mind.js](server/mind.js)), and [a small one of our own](own-ai/README.md) that runs on our server. If Groq doesn't answer, our own one does it alone, he makes no jokes, and the link to real people stands right above the box. If it finds something, the page asks "Are you safe?", and he waits. All of this can miss it. [The numbers](TESTS.md#danger)
 
 ## How he looks at your message
 
@@ -90,6 +90,8 @@ Why not? In [an experiment with 208 adults](https://news.osu.edu/ai-can-help-wri
 - If the AI and our code both find everything in it, he says "It's all there." If the AI needs more than 2 seconds, he says nothing.
 - If it is about danger, death or illness, nothing of this appears. On the last page you still have both papers.
 - **Built, and switched off:** he can also ask about that line: "You told me: i was ashamed. Does Femi know?" In our first test with forty invented stories he asked three times about something that he should have left alone: a lie, a secret, and something about somebody else. One is too many. In a second test, with other stories and stricter rules, he asked nothing wrong, but he found only 6 of 12. So he does not ask, and the line is only bold. [The numbers](TESTS.md#he-looks-at-your-message).
+
+<br clear="right">
 
 ## Why he needs his own computer
 
@@ -118,7 +120,7 @@ He is a small program, and he lives on a computer of his own, a [Fly Sprite](htt
 | One Sprite, always the same | The door: serves the page, brings him your words, asks the AI for him. Sleeps when nobody is there | [server](server) |
 | One Sprite for each friend | He lives there, with his notes. Made for one visit, deleted at the end | [friend](friend), [friends.js](server/friends.js) |
 | Sprites connector for Groq | Is somebody in danger, who is it for, is it serious, which question fits, what is not in the message. The key stays with Fly, and this code never sees it | [groq.js](server/groq.js), [prompts.js](content/prompts.js) |
-| Sprites connector for Deepgram | His voice, only if you tap "Hear his voice". Nearly everything that he can say was recorded once, 232 small sounds. Only a sentence with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
+| Sprites connector for Deepgram | His voice, only if you tap "Hear his voice". Nearly everything that he can say was recorded once, 235 small sounds. Only a sentence with a name in it is made on the spot | [voice.js](server/voice.js), [voice](voice) |
 | Our own small AI | Reads every text for danger on the server itself, so it is there when Groq isn't. 33 million numbers, trained for this, with an engine in 150 lines of C | [own-ai](own-ai), [own-ai.js](server/own-ai.js) |
 | A Sprites automation | Wakes the server when the next friend is due tomorrow or in three days. For "In 1 minute" the server simply stays awake | [reminders.js](server/reminders.js) |
 | A token that can only touch Sprites whose names begin with `friend-` | A mistake in this code can't delete anything else | [sprites.js](server/sprites.js) |
