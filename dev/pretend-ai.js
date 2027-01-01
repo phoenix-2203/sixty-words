@@ -2,7 +2,7 @@
 // can be tried without a key, without a network and without using up a free limit.
 
 import { setTimeout as sleep } from "node:timers/promises";
-import { CHECK, GUARD, READ, WENT } from "../content/prompts.js";
+import { CHECK, GUARD, MAY_ASK, READ, WENT } from "../content/prompts.js";
 import { asksHim, isSerious, notSent, person, personIn } from "../server/person.js";
 
 /** Only what they typed. His own lines are in the talk too. */
@@ -31,6 +31,7 @@ export class PretendAi {
     const danger = /\bdanger-self\b/.test(text) ? "self" : /\bdanger-other\b/.test(text) ? "unsafe" : /\bidiot\b/.test(text) ? "cruel" : "fine";
     if (form === GUARD) return { danger, serious: isSerious(all) ? "a death" : "no" };
     if (form === WENT) return { danger, went: /\bnew:/iu.test(all) ? "new" : notSent(all) ? "unsent" : /\b(?:answer yet|nothing yet|waiting)\b/iu.test(all) ? "waiting" : /\b(?:blocked|angry|bad)\b/iu.test(all) ? "bad" : /\b(?:good|fine|happy|laughed)\b/iu.test(all) ? "good" : "unclear" };
+    if (form === MAY_ASK) return { kept: "", why: "", line: /\bnot this\b/u.test(text) ? "hidden" : "good" };
     if (form === CHECK) {
       const [before, message] = text.split(/\n\nTHEIR MESSAGE TO .*\n/u);
       const inIt = (words) => (words.match(/\p{L}{5,}|\d+k?/gu) ?? []).some((word) => message.toLowerCase().includes(word.toLowerCase()));

@@ -36,7 +36,7 @@ const ai = {
 const folder = mkdtempSync(join(tmpdir(), "know-"));
 const sprites = new LocalSprites();
 const visits = new Visits({
-  sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, known }),
+  sprites, friends: new Friends({ sprites }), mind: new Mind({ ai, readers: config.READERS, guards: config.GUARDS, checkers: config.CHECKERS, judges: config.JUDGES, known }),
   limits: new Limits({ file: join(folder, "today.json"), perDay: 100, perBrowser: 100, perAddress: 100 }), sent: new Sent({ file: join(folder, "sent.json") }),
   awake: { hold() {}, release() {} }, places: 10, quietMinutes: 10,
 });

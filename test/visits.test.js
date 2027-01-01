@@ -447,3 +447,9 @@ test("“I'm done”: danger stops everything, and an insult stays with him", as
   assert.equal(sprites.computers.size, 0);
   await assert.rejects(visits.check(await talked(visits, FEMI), { message: "  " }), refused("empty"));
 });
+
+test("“I'm done”: if the second look says no, or is too slow, he only shows what is there", async (t) => {
+  const { visits } = open(t);
+  const seen = await visits.check(await talked(visits, [`${FEMI[0]}. not this`, ...FEMI.slice(1)]), { message: MESSAGE, who: "Femi" });
+  assert.deepEqual([seen.missing ?? "", seen.list.some(({ there }) => !there)], ["", false]);
+});

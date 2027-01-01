@@ -80,3 +80,13 @@ test("if a model is slow, the next one is asked too, and the first answer counts
   assert.deepEqual(await askOneOf(quick, ["one", "two"], { timeoutMs: 5000, patienceMs: 200 }), { by: "one" });
   assert.deepEqual(quick.asked, ["one"]); // the second one isn't needed, so it isn't asked
 });
+
+test("he may only ask about a line if the second look finds nothing against it", async () => {
+  const may = (form, line = "i was ashamed") => new Mind({ ai: filling(form), readers: ["one"], guards: ["two"], judges: ["three"] }).mayAsk({ typed: ["sorry", line], message: "sorry", line, who: "Femi" });
+  assert.equal(await may({ kept: "", why: "", line: "good" }), true);
+  assert.equal(await may({ kept: "Ashamed", why: "", line: "good" }), true); // what he asks about is nothing that they hide
+  assert.equal(await may({ kept: "told him it was the cat", why: "", line: "good" }), false);
+  for (const line of ["hidden", "hurts", "said", "small", "others", "unsure", undefined]) assert.equal(await may({ kept: "", why: "", line }), false, line);
+  assert.equal(await may({}), false);
+  assert.equal(await may(new Error("busy")), false);
+});

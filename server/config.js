@@ -17,6 +17,8 @@ export const GUARDS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-os
 
 /** Reads the message next to everything that they typed. The first one is quick, and it is hardly needed for anything else. */
 export const CHECKERS = ["openai/gpt-oss-safeguard-20b", "openai/gpt-oss-20b", "openai/gpt-oss-120b"];
+/** Says if he may ask about a line. Only the strongest one: if it has no time, he says nothing. */
+export const JUDGES = ["openai/gpt-oss-120b"];
 
 /** Fly's free plan allows 3 Sprites: this server and two friends. */
 export const PLACES = 2;

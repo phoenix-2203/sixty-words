@@ -77,8 +77,13 @@ export function isAboutOthers(text, who, { strict = true } = {}) {
   // "Tunde saw it too": a big first word with "is", "was", "saw" or "helped" after it can be a name as well.
   const [, first] = plain.match(/^(?!(?:It|This|That|There|What|Everything|Nothing|Something)\b)(\p{Lu}\p{Ll}+) (?:is|has|does|did|had|said|told|saw|knew|made|came|got|went|gave|took|\p{Ll}{2,}(?:s|ed))\b/u) ?? [];
   if (first) names.push(first.toLowerCase());
+  for (const [, word] of plain.matchAll(DOES)) if (!NO_NAME.has(word.toLowerCase())) names.push(word.toLowerCase());
   return [...others, ...names].some((word) => !label.includes(` ${word} `));
 }
+
+/** "but tunde is never home": many people type names small. A word without "the" or "my" before it that isn't one of these can be a name. */
+const DOES = /(?:^|[,.;:!?]\s*|\b(?:and|but|because|cos|coz|cuz|so|when|if|that|like|since|while|then|now|how|what|why)\s)(\p{L}{3,}) (?:is|was|has|had|does|did|never|always|keeps?|kept|says|said|left|took|went|wants?|wanted|thinks?|thought|told|tells|knows?|knew|came|comes|got|gave|gives|made|makes|saw|drinks?|asked|asks|still|also|dey|don|go)\b/giu;
+const NO_NAME = new Set("you she they that this there here what who which where when how why everything nothing something anything everybody everyone nobody noone somebody someone people things life money work school food time today tomorrow yesterday tonight love rent church home christmas easter monday tuesday wednesday thursday friday saturday sunday morning night dinner lunch breakfast rice tea coffee music football traffic nepa light power one two all none both some most many much more less sorry thanks thank please and but because just maybe even only also still never always not now then well yes okay true english maths writing talking sleeping cooking".split(" "));
 
 const A_SENTENCE = /(?:^|\s)(?:i|im|i'm|we|you|that|it|its|is|was|are|be|been|so|no|not|dont|don't|because|when|how|what|why|just|please|sorry|late|make|say|tell|have|had|has|do|did|want|need|like|love|miss)(?:\s|$)/iu;
 

@@ -22,6 +22,7 @@ const LONGEST_VISIT_MS = 45 * MINUTE; // at some point even the slowest visitor 
 const REMEMBERED_MS = 180 * MINUTE; // after the end: is his computer really gone? And have they sent it? No text is left by then
 const GIVE_UP_DELETING_MS = 20_000;
 const CLOSED_MS = 10 * MINUTE; // after this, the next visitor may try again
+const LOOK_MS = 2_000; // for what is missing in their message. Slower than that, and he says nothing
 const MOST_STEPS = 40; // far more than any visit needs
 const LIST = { reads: async (words) => byPhrases(words, { alone: true }) };
 
@@ -179,17 +180,31 @@ export class Visits {
       const guard = this.#guardOf(words, until);
       const [{ danger, cruel, read }, found] = await Promise.all([
         this.#safe(words, guard(0), guard(1)),
-        pieces.length ? this.mind.check({ pieces, message: words, who: to?.label }) : null,
+        pieces.length ? this.#looks({ typed, pieces, message: words, who: to }) : null,
       ]);
       if (danger) return this.#stop(seat, danger);
       if (cruel) return this.#does(seat, "keep");
       seat.fine = [print(words)];
       if (!found || !read || read.serious) return { list: [] };
-      const { list, missing, complete } = notice({ typed, pieces, message: words, who: to, found: found.pieces, ask: found.ask });
+      const { list, missing, complete } = found;
       if (!list.length) return { list };
       if (missing) seat.fine.push(print(addTo(words, missing)));
       return { ...(await this.#does(seat, "notice", { who: to, missing, complete })), list, missing };
     });
+  }
+
+  /**
+   * What he could show them. The first look finds what is missing, and a second one says if he may ask about it.
+   * Both together have two seconds. Null, or no question, if that is not enough.
+   */
+  async #looks({ typed, pieces, message, who }) {
+    const until = this.now() + LOOK_MS;
+    const found = await this.mind.check({ pieces, message, who: who?.label, timeoutMs: LOOK_MS });
+    if (!found) return null;
+    const seen = notice({ typed, pieces, message, who, found: found.pieces, ask: found.ask });
+    const { missing } = seen;
+    if (!missing || await this.mind.mayAsk({ typed, message, line: missing, who: who?.label, timeoutMs: Math.max(1, until - this.now()) })) return seen;
+    return { list: seen.list.filter(({ there }) => there), missing: "", complete: false };
   }
 
   #guardOf = (words, until) => (skip) => () => this.mind.guard(`THEIR MESSAGE TO THIS PERSON:\n${words}`, { skip, timeoutMs: this.#timeUntil(until) });

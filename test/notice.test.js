@@ -74,13 +74,34 @@ test("a feeling that belongs to a secret, a lie, a threat or somebody else is no
 });
 
 test("at most five lines, and only one of them is a question", () => {
-  const pieces = cut(["one apple pie", "two banana cakes", "three cherry tarts", "four lemon buns", "five mango drinks", "i felt proud", "i felt lonesome"]);
+  const pieces = cut(["one apple pie", "two banana cakes", "three cherry tarts", "four lemon buns", "five mango drinks", "i felt proud", "i felt lonely"]);
   const found = pieces.map((words, i) => ({ n: i + 1, kind: "fine", there: i < 5 ? "yes" : "no" }));
   const seen = notice({ typed: pieces, pieces, message: "apple pie, banana cakes, cherry tarts, lemon buns, mango drinks: one two three four five", who: null, found, ask: 7 });
-  assert.deepEqual([seen.list.length, seen.list.filter(({ there }) => !there).length, seen.missing], [5, 1, "i felt lonesome"]);
+  assert.deepEqual([seen.list.length, seen.list.filter(({ there }) => !there).length, seen.missing], [5, 1, "i felt lonely"]);
 });
 
 test("“I'll add it” puts exactly their words at the end", () => {
   assert.equal(addTo("can i pay you 10k a month?", "i was ashamed"), "can i pay you 10k a month? i was ashamed");
   assert.equal(addTo("sorry i disappeared \n", "i was ashamed"), "sorry i disappeared. i was ashamed");
+});
+
+test("he asks about nothing if anything in the visit is hidden or could hurt, also if the AI finds it fine", () => {
+  const all = (typed, who, message = "hello") => {
+    const pieces = cut(typed);
+    return notice({ typed, pieces, message, who: person(who), found: pieces.map((_, i) => ({ n: i + 1, says: "", there: "no", kind: "fine" })), ask: 0 }).missing;
+  };
+  for (const [who, ...typed] of [ // the first three are from our test with forty stories. There he asked
+    ["brother", "sorry about the wine", "i told him it was the cat haha and i feel guilty"],
+    ["flatmate", "my flatmate thinks i am moving out for work", "i just cant stand living here any more but i will not say that", "i feel sad"],
+    ["mum", "the baby is fine", "but tunde is never home and i feel lonely"],
+    ["Kemi", "i feel relieved", "i was scared"], ["Ben", "he would only worry", "i was scared"], ["aunt", "i am not going to tell her", "i felt ashamed"], ["Ola", "i dont love him any more", "i was afraid"],
+    ["boss", "i said i was sick", "i was ashamed"], ["dad", "he doesnt need to know", "i was scared"],
+  ]) assert.equal(all(typed, who), "", typed.join(" / "));
+  for (const [asks, who, ...typed] of [
+    ["now im proud of you", "Zainab", "i was jealous for a week. now im proud of you"], ["i was afraid", "Tomi", "tomi asked me out and i said i need time", "i was afraid"],
+    ["i wish i could", "Ola", "i wish i could and i will be jealous of the photos"], ["i felt safe there when nepa took light", "Mr Bello", "i felt safe there when nepa took light"],
+    ["i dey fear say you go vex", "Sola", "i dey fear say you go vex"], ["sunday was sad without you", "Ada", "sunday was sad without you"],
+  ]) assert.equal(all(typed, who), asks);
+  assert.equal(all(["i regret it"], "Chioma", "Chioma, I'm sorry about what happened"), ""); // a sorry says that already
+  assert.equal(all(["i was ashamed"], "Femi", "sorry i disappeared"), "i was ashamed"); // but not this
 });
